@@ -81,5 +81,41 @@ class AuthControllerTest {
         assertTrue(passwordEncoder.matches(password, user.getPasswordHash()));
     }
 
+    @Test
+    void login_correctPasswordReturnsToken_wrongPasswordReturnsUnauthorized() throws Exception {
+        String email = "login-%s@example.com".formatted(UUID.randomUUID());
+        String password = "SecurePass123";
 
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name": "Maya Chen",
+                                  "email": "%s",
+                                  "password": "%s"
+                                }
+                                """.formatted(email, password)))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "%s",
+                                  "password": "%s"
+                                }
+                                """.formatted(email, password)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty());
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "%s",
+                                  "password": "WrongPassword123"
+                                }
+                                """.formatted(email)))
+                .andExpect(status().isUnauthorized());
+    }
 }
