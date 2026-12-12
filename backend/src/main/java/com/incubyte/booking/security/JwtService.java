@@ -1,6 +1,7 @@
 package com.incubyte.booking.security;
 
 import com.incubyte.booking.domain.User;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,5 +30,21 @@ public class JwtService {
                 .expiration(Date.from(now.plusSeconds(3600)))
                 .signWith(signingKey)
                 .compact();
+    }
+
+    public boolean isTokenValid(String token) {
+        if (token == null || token.isBlank()) {
+            return false;
+        }
+
+        try {
+            Jwts.parser()
+                    .verifyWith(signingKey)
+                    .build()
+                    .parseSignedClaims(token);
+            return true;
+        } catch (JwtException | IllegalArgumentException exception) {
+            return false;
+        }
     }
 }
