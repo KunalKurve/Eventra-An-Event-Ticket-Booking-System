@@ -1,13 +1,13 @@
-package dev.kunal.tixly;
+package com.incubyte.booking;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class TixlyApplication {
+public class BookingApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(TixlyApplication.class, args);
+        SpringApplication.run(BookingApplication.class, args);
     }
 
 }
