@@ -12,7 +12,7 @@ Implement the complete backend API described in the assessment PDF, with test-fi
 - Add `Event`, `Booking`, and `User` entities, repositories, services, request/response records, authentication/security components, migrations, and the shared JSON error response.
 - Keep business rules in services, database invariants in schema/entity constraints, and request validation/mapping/HTTP status handling in controllers.
 - Retain the single conditional seat-reservation update; use only `CONFIRMED` and `CANCELLED`; add no strategy interfaces, scheduled jobs, or threaded concurrency test.
-- Work under `backend/`, plus the root `README.md` for the requested development admin credentials; no frontend work or commits.
+- Work under `backend/` and `frontend/`, plus the root `README.md` for the requested development admin credentials; do not commit.
 
 ### Acceptance Criteria
 - Implement all 11 PDF operations: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/events`, `GET /api/events`, `GET /api/events/search`, `POST /api/events/{id}/book`, `POST /api/bookings/{id}/cancel`, `GET /api/bookings/me`, `PUT /api/events/{id}`, `DELETE /api/events/{id}`, and `POST /api/events/{id}/add-seats`.
@@ -133,14 +133,20 @@ An authenticated user can retrieve only their own bookings through `GET /api/boo
 - Extract the UUID from the authenticated principal in the controller and pass it as a plain `UUID userId` to the service.
 - Stop after the targeted test passes for the user's commit.
 
-### * Step 6: Implement admin event update and delete
+### ✓ Step 6: Implement admin event update and delete
 Admins can update and delete events, with event-code uniqueness preserved on updates and bookings protected from accidental history loss.
 - Test-first implement `PUT /api/events/{id}` and then `DELETE /api/events/{id}`, one endpoint red/green cycle at a time, stopping for the user's commit after each green.
 - Add the single designated event-code uniqueness-rule test after update is available; cover duplicate codes on both create and update, use an update pre-check that excludes the current event, retain the DB unique constraint as authority, and map conflicts to a human-readable error.
 - Restrict both routes to `ADMIN`; prevent deletion from cascading away booking history.
 
-###   Step 7: Implement admin add-seats
+### ✓ Step 7: Implement admin add-seats
 An admin can add seats to an event through `POST /api/events/{id}/add-seats`.
 - Add and run the endpoint test before implementation; require `ADMIN`, validate a positive seat count, and update the event transactionally.
 - Verify a non-admin is forbidden and that successful addition increases available seats by the requested amount.
 - Stop after the targeted green for the user's commit; do not add scheduled jobs, strategy interfaces, a threaded concurrency test, or a JaCoCo coverage gate.
+
+### ✓ Step 8: Scaffold frontend authentication foundation
+Create the requested Vite/React/Tailwind frontend with an Axios client that attaches the stored JWT and an AuthContext for login state.
+- Add the frontend scaffold under `frontend/` without changing backend files or unrelated root documentation.
+- Add a minimal API client and auth context that stores/clears the token and exposes login state.
+- Show the frontend file tree and stop; do not continue to pages or other frontend features.
