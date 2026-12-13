@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -33,14 +34,20 @@ public class BookingService {
 
     @Transactional
     public Booking book(UUID eventId, UUID userId, int tickets) {
-        Event event = eventRepository.findById(eventId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Event not found"));
+        Optional<Event> eventResult = eventRepository.findById(eventId);
+        if (eventResult.isEmpty()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Event not found");
+        }
+        Event event = eventResult.get();
         if (!event.getDateTime().isAfter(LocalDateTime.now())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Past events cannot be booked");
         }
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
+        Optional<User> userResult = userRepository.findById(userId);
+        if (userResult.isEmpty()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "User not found");
+        }
+        User user = userResult.get();
 
         int reserved = eventRepository.reserveSeats(eventId, tickets);
         if (reserved == 0) {
@@ -51,5 +58,37 @@ public class BookingService {
                 .multiply(BigDecimal.valueOf(tickets))
                 .setScale(2, RoundingMode.HALF_UP);
         return bookingRepository.save(new Booking(user, event, tickets, totalPrice, BookingStatus.CONFIRMED));
+    }
+
+    @Transactional
+    public Booking cancel(UUID bookingId, UUID userId) {
+        Optional<Booking> bookingResult = bookingRepository.findById(bookingId);
+        if (bookingResult.isEmpty()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Booking not found");
+        }
+        Booking booking = bookingResult.get();
+
+        if (!booking.getUser().getId().equals(userId)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "You can only cancel your own booking");
+        }
+        if (!booking.getEvent().getDateTime().isAfter(LocalDateTime.now())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Bookings can only be cancelled before the event starts");
+        }
+
+        int cancelled = bookingRepository.markCancelled(bookingId);
+        if (cancelled == 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Booking is already cancelled");
+        }
+
+        int restored = eventRepository.addSeats(booking.getEvent().getId(), booking.getTickets());
+        if (restored == 0) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Event not found");
+        }
+
+        Optional<Booking> cancelledBookingResult = bookingRepository.findById(bookingId);
+        if (cancelledBookingResult.isEmpty()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Booking not found");
+        }
+        return cancelledBookingResult.get();
     }
 }

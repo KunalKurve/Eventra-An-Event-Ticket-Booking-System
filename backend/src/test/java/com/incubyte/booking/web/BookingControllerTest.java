@@ -107,6 +107,27 @@ class BookingControllerTest {
     }
 
     @Test
+    void book_afterEventPriceChanges_keepsStoredTotal() throws Exception {
+        User user = userRepository.saveAndFlush(new User(
+                "Booking User", "booking-" + UUID.randomUUID() + "@example.com", "hashed-password", UserRole.USER));
+        Event event = eventRepository.saveAndFlush(new Event(
+                "BOOK-" + UUID.randomUUID(), "Booking Event", "Booking Hall", EventCategory.CONCERT,
+                LocalDateTime.now().plusDays(1), new BigDecimal("500.00"), 10));
+
+        mockMvc.perform(post("/api/events/{id}/book", event.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtService.generateToken(user))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"tickets\": 2}"))
+                .andExpect(status().isCreated());
+
+        jdbcTemplate.update("UPDATE events SET ticket_price = ? WHERE id = ?", new BigDecimal("800.00"), event.getId());
+        BigDecimal storedTotal = jdbcTemplate.queryForObject(
+                "SELECT total_price FROM bookings WHERE event_id = ?", BigDecimal.class, event.getId());
+
+        assertEquals(new BigDecimal("1000.00"), storedTotal);
+    }
+
+    @Test
     void book_nonPositiveTickets_returnsBadRequestWithoutChangingSeats() throws Exception {
         User user = userRepository.saveAndFlush(new User(
                 "Booking User", "booking-" + UUID.randomUUID() + "@example.com", "hashed-password", UserRole.USER));
@@ -173,6 +194,29 @@ class BookingControllerTest {
 
         assertEquals(5, jdbcTemplate.queryForObject(
                 "SELECT seats_available FROM events WHERE id = ?", Integer.class, eventId));
+    }
+
+    @Test
+    void cancelBooking_validOwner_returnsCancelledBooking() throws Exception {
+        User user = userRepository.saveAndFlush(new User(
+                "Booking User", "booking-" + UUID.randomUUID() + "@example.com", "hashed-password", UserRole.USER));
+        Event event = eventRepository.saveAndFlush(new Event(
+                "BOOK-" + UUID.randomUUID(), "Booking Event", "Booking Hall", EventCategory.CONCERT,
+                LocalDateTime.now().plusDays(1), new BigDecimal("500.00"), 10));
+
+        mockMvc.perform(post("/api/events/{id}/book", event.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtService.generateToken(user))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"tickets\": 2}"))
+                .andExpect(status().isCreated());
+
+        UUID bookingId = jdbcTemplate.queryForObject(
+                "SELECT id FROM bookings WHERE event_id = ?", UUID.class, event.getId());
+
+        mockMvc.perform(post("/api/bookings/{id}/cancel", bookingId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtService.generateToken(user)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELLED"));
     }
 
     @Test

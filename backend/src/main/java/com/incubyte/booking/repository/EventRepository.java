@@ -24,6 +24,12 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
             "WHERE event.id = :eventId AND event.seatsAvailable >= :tickets")
     int reserveSeats(@Param("eventId") UUID eventId, @Param("tickets") int tickets);
 
+    // The affected-row count decides whether seats were restored, not a prior read.
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE Event event SET event.seatsAvailable = event.seatsAvailable + :tickets " +
+            "WHERE event.id = :eventId")
+    int addSeats(@Param("eventId") UUID eventId, @Param("tickets") int tickets);
+
     @Query("""
             SELECT event FROM Event event
             WHERE event.dateTime > :dateTime
