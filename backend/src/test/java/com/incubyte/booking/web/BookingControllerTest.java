@@ -279,6 +279,36 @@ class BookingControllerTest {
     }
 
     @Test
+    void cancelBooking_twice_returnsBadRequestOnSecondAttempt() throws Exception {
+        User user = userRepository.saveAndFlush(new User(
+                "Booking User", "booking-" + UUID.randomUUID() + "@example.com", "hashed-password", UserRole.USER));
+        Event event = eventRepository.saveAndFlush(new Event(
+                "BOOK-" + UUID.randomUUID(), "Booking Event", "Booking Hall", EventCategory.CONCERT,
+                LocalDateTime.now().plusDays(1), new BigDecimal("500.00"), 10));
+
+        mockMvc.perform(post("/api/events/{id}/book", event.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtService.generateToken(user))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"tickets\": 2}"))
+                .andExpect(status().isCreated());
+
+        UUID bookingId = jdbcTemplate.queryForObject(
+                "SELECT id FROM bookings WHERE event_id = ?", UUID.class, event.getId());
+
+        mockMvc.perform(post("/api/bookings/{id}/cancel", bookingId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtService.generateToken(user)))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/bookings/{id}/cancel", bookingId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtService.generateToken(user)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Booking is already cancelled"));
+
+        assertEquals("CANCELLED", jdbcTemplate.queryForObject(
+                "SELECT status FROM bookings WHERE id = ?", String.class, bookingId));
+    }
+
+    @Test
     void unmappedRoute_returnsNotFoundWithStandardErrorJson() throws Exception {
         User user = new User("Test User", "test@example.com", "hashed-password", UserRole.USER);
         ReflectionTestUtils.setField(user, "id", UUID.randomUUID());
