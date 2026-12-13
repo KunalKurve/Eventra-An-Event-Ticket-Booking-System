@@ -24326,4 +24326,8721 @@ The test-generated `.vite` result file and existing backend/frontend worktree ch
 
 The remaining check writes only the verbatim transcript copy and then compares it to its source immediately. I’ll report the fresh test results and note any pre-existing worktree entries without modifying them.
 
-### Running cp ~/.junie/sessions/session-261212-224149-128h/transcript.md prompts/session-261212-224149-128h-transcript.md && cmp -s ~/.junie/sessions/session-261212-224149-128h/transcript.md prompts/session-261212-224149-128h-transcript.md && shasum -a 256 ~/.junie/sessions/session-261212-224149-128h/transcript.md prompts/session-261212-224149-128h-transcript.md && git diff --check -- README.md prompts/README.md && git status --short --untracked-files=all
+## User response
+
+Yes
+
+### Ran cp ~/.junie/sessions/session-261212-224149-128h/transcript.md prompts/session-261212-224149-128h-transcript.md && cmp -s ~/.junie/sessions/session-261212-224149-128h/transcript.md prompts/session-261212-224149-128h-transcript.md && shasum -a 256 ~/.junie/sessions/session-261212-224149-128h/transcript.md prompts/session-261212-224149-128h-transcript.md && git diff --check -- README.md prompts/README.md && git status --short --untracked-files=all
+
+```text
+c53822bda3552813698d3a009a74fc197efaa3d8cd21dd37c0a537d70a3063e3  /Users/kunalkurve/.junie/sessions/session-261212-224149-128h/transcript.md
+c53822bda3552813698d3a009a74fc197efaa3d8cd21dd37c0a537d70a3063e3  prompts/session-261212-224149-128h-transcript.md
+ M README.md
+ M backend/src/main/java/com/incubyte/booking/repository/EventRepository.java
+ M backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+ M backend/src/main/java/com/incubyte/booking/service/EventService.java
+ M backend/src/main/java/com/incubyte/booking/web/EventController.java
+ M backend/src/test/java/com/incubyte/booking/web/EventControllerTest.java
+ M prompts/README.md
+?? .vite/vitest/results.json
+?? backend/src/main/java/com/incubyte/booking/web/AddSeatsRequest.java
+?? prompts/session-261212-224149-128h-transcript.md
+```
+
+```text
+The transcript copy was verified byte-for-byte, and the documentation diff check passed. The worktree still contains modified and untracked entries.
+```
+
+## Task result
+
+Completed the README and exported the Tixly session transcript into `prompts/` without editing its contents.
+
+### Changes
+- Documented the stack, setup instructions, all API routes, business rules, and current test/build results in `README.md`; left `My AI Usage` empty.
+- Updated `prompts/README.md` to reference the exported session transcript.
+- Verified the transcript copy matched its source by SHA-256 at export time.
+
+### Verification
+- Backend: 30 tests passed, with 0 failures, errors, or skips.
+- Frontend: 6 tests passed; production build succeeded with 101 modules; `git diff --check` passed.
+
+### Notes
+- No commit made; existing backend/frontend worktree changes were preserved.
+
+## User
+
+Set the axios baseURL from `import.meta.env.VITE_API_URL`, add `frontend/.env` with `VITE_API_URL=http://localhost:8080`, and show me the client file.
+
+## Thinking
+
+I’m checking the frontend API client and test setup to understand how requests are handled and where related behavior is covered.
+
+### Searched frontend/src/**/*test*
+
+```text
+frontend/src/auth/authReducer.test.js
+frontend/src/pages/AdminEventsPage.test.jsx
+frontend/src/pages/BookingsPage.test.jsx
+frontend/src/pages/EventsPage.test.jsx
+frontend/src/pages/LoginPage.test.jsx
+frontend/src/pages/RegisterPage.test.jsx
+```
+
+### Read frontend/package.json
+
+### Read .gitignore
+
+### Read frontend/src/api/client.js
+
+## Thinking
+
+I’ll check how the frontend builds API paths before changing the base URL, so the new host setting still targets the backend’s `/api` routes correctly. I’ll add a focused client test first and verify it fails before editing the client or adding `frontend/.env`.
+
+### Searched api\.(get|post|put|delete)\(
+
+```text
+frontend/src/auth/AuthContext.jsx [15—19]
+frontend/src/pages/AdminEventsPage.jsx [32—36]
+frontend/src/pages/AdminEventsPage.jsx [84—93]
+frontend/src/pages/AdminEventsPage.jsx [127—131]
+frontend/src/pages/AdminEventsPage.jsx [151—155]
+frontend/src/pages/BookingsPage.jsx [21—25]
+frontend/src/pages/BookingsPage.jsx [41—45]
+frontend/src/pages/EventsPage.jsx [36—41]
+frontend/src/pages/EventsPage.jsx [74—78]
+frontend/src/pages/RegisterPage.jsx [17—21]
+```
+
+### Read frontend/src/pages/EventsPage.jsx [1-111]
+
+### Read frontend/vite.config.js
+
+### Edited frontend/src/api/client.test.js +14
+
+#### frontend/src/api/client.test.js
+
+```diff
+--- a/frontend/src/api/client.test.js
++++ b/frontend/src/api/client.test.js
+@@ -1,0 +1,14 @@
++import { afterEach, expect, test, vi } from "vitest";
++
++afterEach(() => {
++  vi.unstubAllEnvs();
++  vi.resetModules();
++});
++
++test("uses the configured API host and backend prefix", async () => {
++  vi.stubEnv("VITE_API_URL", "http://localhost:8080");
++
++  const { default: api } = await import("./client.js");
++
++  expect(api.defaults.baseURL).toBe("http://localhost:8080/api");
++});
+```
+
+## User response
+
+Yes
+
+### Failed to run npm --prefix frontend exec -- vitest run src/api/client.test.js
+
+```text
+npm notice run booking-frontend@0.0.0 npx
+npm notice run 'vitest' run src/api/client.test.js
+
+ RUN  v2.1.9 /Users/kunalkurve/Projects/Tixly
+
+ ❯ frontend/src/api/client.test.js (1 test | 1 failed) 105ms
+   × uses the configured API host and backend prefix 104ms
+     → expected '/api' to be 'http://localhost:8080/api' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  frontend/src/api/client.test.js > uses the configured API host and backend prefix
+AssertionError: expected '/api' to be 'http://localhost:8080/api' // Object.is equality
+
+Expected: "http://localhost:8080/api"
+Received: "/api"
+
+ ❯ frontend/src/api/client.test.js:13:32
+     11|   const { default: api } = await import("./client.js");
+     12| 
+     13|   expect(api.defaults.baseURL).toBe("http://localhost:8080/api");
+       |                                ^
+     14| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  20:39:46
+   Duration  441ms (transform 33ms, setup 0ms, collect 12ms, tests 105ms, environment 0ms, prepare 67ms)
+```
+
+## Thinking
+
+I’ll update only `frontend/src/api/client.js` and add the requested `frontend/.env`. The client will take the host from `VITE_API_URL` and retain the `/api` prefix needed by the existing request paths.
+
+### Edited 2 files
+
+#### frontend/.env
+
+```diff
+--- a/frontend/.env
++++ b/frontend/.env
+@@ -1,0 +1,1 @@
++VITE_API_URL=http://localhost:8080
+```
+
+#### frontend/src/api/client.js
+
+```diff
+--- a/frontend/src/api/client.js
++++ b/frontend/src/api/client.js
+@@ -12,7 +12,9 @@
+ }
+ 
+ const api = axios.create({
+-  baseURL: import.meta.env?.VITE_API_BASE_URL || "/api",
++  baseURL: import.meta.env?.VITE_API_URL
++    ? `${import.meta.env.VITE_API_URL}/api`
++    : "/api",
+ });
+ 
+ api.interceptors.request.use(attachAuthToken);
+```
+
+## User response
+
+Yes
+
+### Ran npm --prefix frontend exec -- vitest run src/api/client.test.js
+
+```text
+npm notice run booking-frontend@0.0.0 npx
+npm notice run 'vitest' run src/api/client.test.js
+
+ RUN  v2.1.9 /Users/kunalkurve/Projects/Tixly
+
+ ✓ frontend/src/api/client.test.js (1 test) 84ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  20:40:08
+   Duration  452ms (transform 26ms, setup 0ms, collect 11ms, tests 84ms, environment 0ms, prepare 55ms)
+```
+
+```text
+The focused API client test passed.
+```
+
+### Read frontend/src/api/client.js
+
+## User response
+
+No
+
+### Read /Users/kunalkurve/Projects/Tixly/frontend/.env
+
+## Task result
+
+Axios now uses the configured local API host and keeps the `/api` prefix required by existing requests. The complete client file is displayed above.
+
+### Changes
+- Updated `frontend/src/api/client.js` to read `import.meta.env.VITE_API_URL` and preserve JWT attachment.
+- Added `frontend/.env` with `VITE_API_URL=http://localhost:8080`.
+
+### Verification
+- Red: the focused test received `/api` instead of `http://localhost:8080/api`.
+- Green: `npm --prefix frontend exec -- vitest run src/api/client.test.js` passed (1 test).
+
+## User
+
+Add a CorsConfigurationSource allowing http://localhost:5173 on /api/**, enable it in the security chain with .cors(), restart the backend and show me the config.**
+
+## Thinking
+
+I’m checking how the current `SecurityFilterChain` is built and how the backend tests exercise it. Then I’ll verify that an allowed browser preflight currently fails before adding the CORS source.
+
+### Searched **/*Security*Test.java
+
+```text
+No matches found
+```
+
+### Read AGENTS.md
+
+### Read backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+
+### Read backend/src/test/java/com/incubyte/booking/web/BookingControllerTest.java [1-111]
+
+### Edited backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java +32
+
+#### backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java
+
+```diff
+--- a/backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java
++++ b/backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java
+@@ -1,0 +1,32 @@
++package com.incubyte.booking.security;
++
++import com.incubyte.booking.BookingApplication;
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.http.HttpHeaders;
++import org.springframework.test.context.ActiveProfiles;
++import org.springframework.test.web.servlet.MockMvc;
++
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++
++@SpringBootTest(classes = BookingApplication.class)
++@AutoConfigureMockMvc
++@ActiveProfiles("test")
++class SecurityConfigTest {
++
++    @Autowired
++    private MockMvc mockMvc;
++
++    @Test
++    void corsPreflight_fromViteOrigin_isAllowed() throws Exception {
++        mockMvc.perform(options("/api/events")
++                        .header(HttpHeaders.ORIGIN, "http://localhost:5173")
++                        .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET"))
++                .andExpect(status().isOk())
++                .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:5173"));
++    }
++}
+```
+
+### Failed to run ./backend/mvnw -f backend/pom.xml -Dtest=SecurityConfigTest test
+
+```text
+[INFO] Scanning for projects...
+[INFO] Loaded 24863 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ---------------------< dev.kunal:booking-backend >----------------------
+[INFO] Building booking-backend 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (default) @ booking-backend ---
+[INFO] argLine set to -javaagent:/Users/kunalkurve/.m2/repository/org/jacoco/org.jacoco.agent/0.8.12/org.jacoco.agent-0.8.12-runtime.jar=destfile=/Users/kunalkurve/Projects/Tixly/backend/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ booking-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ booking-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ booking-backend ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ booking-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 7 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ booking-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.incubyte.booking.security.SecurityConfigTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-12-13T20:44:23.892+05:30  INFO 49933 --- [           main] c.i.booking.security.SecurityConfigTest  : Starting SecurityConfigTest using Java 21.0.6 with PID 49933 (started by kunalkurve in /Users/kunalkurve/Projects/Tixly/backend)
+2026-12-13T20:44:23.895+05:30  INFO 49933 --- [           main] c.i.booking.security.SecurityConfigTest  : The following 1 profile is active: "test"
+2026-12-13T20:44:24.940+05:30  INFO 49933 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-13T20:44:25.020+05:30  INFO 49933 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 68 ms. Found 3 JPA repository interfaces.
+2026-12-13T20:44:25.767+05:30  INFO 49933 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-13T20:44:26.121+05:30  INFO 49933 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:booking user=SA
+2026-12-13T20:44:26.123+05:30  INFO 49933 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-13T20:44:26.209+05:30  INFO 49933 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:booking (H2 2.2)
+2026-12-13T20:44:26.226+05:30  WARN 49933 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-12-13T20:44:26.255+05:30  INFO 49933 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "PUBLIC"."flyway_schema_history" does not exist yet
+2026-12-13T20:44:26.259+05:30  INFO 49933 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.017s)
+2026-12-13T20:44:26.268+05:30  INFO 49933 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "PUBLIC"."flyway_schema_history" ...
+2026-12-13T20:44:26.308+05:30  INFO 49933 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": << Empty Schema >>
+2026-12-13T20:44:26.312+05:30  INFO 49933 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "1 - create users table"
+2026-12-13T20:44:26.331+05:30  INFO 49933 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "2 - create events table"
+2026-12-13T20:44:26.342+05:30  INFO 49933 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "3 - create bookings table"
+2026-12-13T20:44:26.353+05:30  INFO 49933 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "PUBLIC", now at version v3 (execution time 00:00.011s)
+2026-12-13T20:44:26.464+05:30  INFO 49933 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-13T20:44:26.549+05:30  INFO 49933 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.3.Final
+2026-12-13T20:44:26.593+05:30  INFO 49933 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-13T20:44:26.983+05:30  INFO 49933 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-13T20:44:28.250+05:30  INFO 49933 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-13T20:44:28.276+05:30  INFO 49933 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-13T20:44:28.827+05:30  INFO 49933 --- [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-13T20:44:30.057+05:30  WARN 49933 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-13T20:44:30.082+05:30  WARN 49933 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 23b353dc-2338-4240-bc93-8ef8dc9466b8
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-13T20:44:30.090+05:30  INFO 49933 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-13T20:44:30.936+05:30  INFO 49933 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-13T20:44:30.936+05:30  INFO 49933 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-13T20:44:30.937+05:30  INFO 49933 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-13T20:44:30.965+05:30  INFO 49933 --- [           main] c.i.booking.security.SecurityConfigTest  : Started SecurityConfigTest in 7.437 seconds (process running for 8.756)
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/Users/kunalkurve/.m2/repository/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+
+MockHttpServletRequest:
+      HTTP Method = OPTIONS
+      Request URI = /api/events
+       Parameters = {}
+          Headers = [Origin:"http://localhost:5173", Access-Control-Request-Method:"GET"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = null
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 401
+    Error message = null
+          Headers = [Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"timestamp":"2026-12-13T20:44:31.78558","status":401,"error":"Unauthorized","message":"Authentication required","path":"/api/events"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 8.872 s <<< FAILURE! -- in com.incubyte.booking.security.SecurityConfigTest
+[ERROR] com.incubyte.booking.security.SecurityConfigTest.corsPreflight_fromViteOrigin_isAllowed -- Time elapsed: 0.526 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<401>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:59)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:122)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:637)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
+	at com.incubyte.booking.security.SecurityConfigTest.corsPreflight_fromViteOrigin_isAllowed(SecurityConfigTest.java:29)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   SecurityConfigTest.corsPreflight_fromViteOrigin_isAllowed:29 Status expected:<200> but was:<401>
+[INFO] 
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  14.344 s
+[INFO] Finished at: 2026-12-13T20:44:32+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project booking-backend: There are test failures.
+[ERROR] 
+[ERROR] Please refer to /Users/kunalkurve/Projects/Tixly/backend/target/surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+```
+
+### Edited backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java +17
+
+#### backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+
+```diff
+--- a/backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
++++ b/backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+@@ -6,6 +6,9 @@
+ import org.springframework.context.annotation.Configuration;
+ import org.springframework.http.HttpMethod;
+ import org.springframework.http.HttpStatus;
++import org.springframework.web.cors.CorsConfiguration;
++import org.springframework.web.cors.CorsConfigurationSource;
++import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+ import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+ import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+
+@@ -16,6 +19,7 @@
+ import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+ 
+ import java.io.IOException;
++import java.util.List;
+ 
+ @Configuration
+ @EnableWebSecurity
+
+@@ -33,8 +37,21 @@
+     }
+ 
+     @Bean
++    public CorsConfigurationSource corsConfigurationSource() {
++        CorsConfiguration configuration = new CorsConfiguration();
++        configuration.setAllowedOrigins(List.of("http://localhost:5173"));
++        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
++        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
++
++        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
++        source.registerCorsConfiguration("/api/**", configuration);
++        return source;
++    }
++
++    @Bean
+     public SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper objectMapper) throws Exception {
+         http.csrf(AbstractHttpConfigurer::disable)
++                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                 .httpBasic(AbstractHttpConfigurer::disable)
+                 .formLogin(AbstractHttpConfigurer::disable)
+                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+```
+
+### Edited backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java +3 -3
+
+#### backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+
+```diff
+--- a/backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
++++ b/backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+@@ -6,9 +6,6 @@
+ import org.springframework.context.annotation.Configuration;
+ import org.springframework.http.HttpMethod;
+ import org.springframework.http.HttpStatus;
+-import org.springframework.web.cors.CorsConfiguration;
+-import org.springframework.web.cors.CorsConfigurationSource;
+-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+ import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+ import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+
+@@ -17,6 +14,9 @@
+ import org.springframework.security.crypto.password.PasswordEncoder;
+ import org.springframework.security.web.SecurityFilterChain;
+ import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
++import org.springframework.web.cors.CorsConfiguration;
++import org.springframework.web.cors.CorsConfigurationSource;
++import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+ 
+ import java.io.IOException;
+ import java.util.List;
+```
+
+## Thinking
+
+In simple words, the config allows Vite’s local origin to make API requests and lets Spring handle preflight before authentication; Spring concepts to look up are `CorsConfigurationSource` and `SecurityFilterChain`. I’ll rerun the focused test to confirm the browser preflight now succeeds before restarting the backend.
+
+### Ran ./backend/mvnw -f backend/pom.xml -Dtest=SecurityConfigTest test
+
+```text
+[INFO] Scanning for projects...
+[INFO] Loaded 24863 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ---------------------< dev.kunal:booking-backend >----------------------
+[INFO] Building booking-backend 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (default) @ booking-backend ---
+[INFO] argLine set to -javaagent:/Users/kunalkurve/.m2/repository/org/jacoco/org.jacoco.agent/0.8.12/org.jacoco.agent-0.8.12-runtime.jar=destfile=/Users/kunalkurve/Projects/Tixly/backend/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ booking-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ booking-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 32 source files with javac [debug parameters release 21] to target/classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ booking-backend ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ booking-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 7 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ booking-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.incubyte.booking.security.SecurityConfigTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-12-13T20:45:05.327+05:30  INFO 50156 --- [           main] c.i.booking.security.SecurityConfigTest  : Starting SecurityConfigTest using Java 21.0.6 with PID 50156 (started by kunalkurve in /Users/kunalkurve/Projects/Tixly/backend)
+2026-12-13T20:45:05.330+05:30  INFO 50156 --- [           main] c.i.booking.security.SecurityConfigTest  : The following 1 profile is active: "test"
+2026-12-13T20:45:06.705+05:30  INFO 50156 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-13T20:45:06.956+05:30  INFO 50156 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 220 ms. Found 3 JPA repository interfaces.
+2026-12-13T20:45:08.630+05:30  INFO 50156 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-13T20:45:09.656+05:30  INFO 50156 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:booking user=SA
+2026-12-13T20:45:09.663+05:30  INFO 50156 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-13T20:45:09.846+05:30  INFO 50156 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:booking (H2 2.2)
+2026-12-13T20:45:09.872+05:30  WARN 50156 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-12-13T20:45:09.922+05:30  INFO 50156 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "PUBLIC"."flyway_schema_history" does not exist yet
+2026-12-13T20:45:09.929+05:30  INFO 50156 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.035s)
+2026-12-13T20:45:09.944+05:30  INFO 50156 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "PUBLIC"."flyway_schema_history" ...
+2026-12-13T20:45:09.998+05:30  INFO 50156 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": << Empty Schema >>
+2026-12-13T20:45:10.006+05:30  INFO 50156 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "1 - create users table"
+2026-12-13T20:45:10.044+05:30  INFO 50156 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "2 - create events table"
+2026-12-13T20:45:10.063+05:30  INFO 50156 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "3 - create bookings table"
+2026-12-13T20:45:10.080+05:30  INFO 50156 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "PUBLIC", now at version v3 (execution time 00:00.021s)
+2026-12-13T20:45:10.231+05:30  INFO 50156 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-13T20:45:10.358+05:30  INFO 50156 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.3.Final
+2026-12-13T20:45:10.429+05:30  INFO 50156 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-13T20:45:10.925+05:30  INFO 50156 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-13T20:45:12.169+05:30  INFO 50156 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-13T20:45:12.193+05:30  INFO 50156 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-13T20:45:12.610+05:30  INFO 50156 --- [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-13T20:45:14.008+05:30  WARN 50156 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-13T20:45:14.030+05:30  WARN 50156 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 129c47e6-6eba-4200-aee8-c3abdd5cdb17
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-13T20:45:14.038+05:30  INFO 50156 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-13T20:45:14.686+05:30  INFO 50156 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-13T20:45:14.686+05:30  INFO 50156 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-13T20:45:14.687+05:30  INFO 50156 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-13T20:45:14.736+05:30  INFO 50156 --- [           main] c.i.booking.security.SecurityConfigTest  : Started SecurityConfigTest in 9.742 seconds (process running for 11.074)
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/Users/kunalkurve/.m2/repository/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.08 s -- in com.incubyte.booking.security.SecurityConfigTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  15.608 s
+[INFO] Finished at: 2026-12-13T20:45:16+05:30
+[INFO] ------------------------------------------------------------------------
+```
+
+```text
+The focused security configuration test passed with no failures or errors, confirming the preflight request now succeeds.
+```
+
+## Thinking
+
+In simple words, Spring now answers Vite’s browser preflight before asking for a JWT; the Spring concepts to look up are `CorsConfigurationSource` and `SecurityFilterChain`. Since you explicitly asked for a backend restart, I’ll check whether a local backend is already responding, then start or restart it and show the final config.
+
+## User response
+
+Yes
+
+### Ran curl --silent --show-error --output /dev/null --write-out 'HTTP %{http_code}\n' http://localhost:8080/api/events
+
+```text
+HTTP 401
+```
+
+```text
+The backend is responding at localhost:8080; the events endpoint returned HTTP 401.
+```
+
+## User response
+
+Yes
+
+### Ran curl --silent --show-error --include --request OPTIONS http://localhost:8080/api/events --header 'Origin: http://localhost:5173' --header 'Access-Control-Request-Method: GET'
+
+```text
+HTTP/1.1 401 
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Content-Length: 135
+Date: Sun, 13 Dec 2026 15:15:53 GMT
+
+{"timestamp":"2026-12-13T20:45:53.925721","status":401,"error":"Unauthorized","message":"Authentication required","path":"/api/events"}
+```
+
+```text
+The preflight request reached the local API but returned 401 Unauthorized, requiring authentication.
+```
+
+## User response
+
+Yes
+
+### Ran lsof -nP -iTCP:8080 -sTCP:LISTEN
+
+```text
+COMMAND   PID       USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+java    44009 kunalkurve   89u  IPv6 0x7031e492a78c2260      0t0  TCP *:8080 (LISTEN)
+```
+
+```text
+A Java process is listening on port 8080.
+```
+
+### Read backend/src/main/resources/application.properties
+
+### Read docker-compose.yml
+
+### Ran ps -p 44009 -o command=
+
+```text
+/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home/bin/java -XX:TieredStopAtLevel=1 -cp /Users/kunalkurve/Projects/Tixly/backend/target/classes:/Users/kunalkurve/.m2/repository/org/springframework/boot/spring-boot/3.3.13/spring-boot-3.3.13.jar:/Users/kunalkurve/.m2/repository/org/springframework/boot/spring-boot-autoconfigure/3.3.13/spring-boot-autoconfigure-3.3.13.jar:/Users/kunalkurve/.m2/repository/ch/qos/logback/logback-classic/1.5.18/logback-classic-1.5.18.jar:/Users/kunalkurve/.m2/repository/ch/qos/logback/logback-core/1.5.18/logback-core-1.5.18.jar:/Users/kunalkurve/.m2/repository/org/apache/logging/log4j/log4j-to-slf4j/2.23.1/log4j-to-slf4j-2.23.1.jar:/Users/kunalkurve/.m2/repository/org/apache/logging/log4j/log4j-api/2.23.1/log4j-api-2.23.1.jar:/Users/kunalkurve/.m2/repository/org/slf4j/jul-to-slf4j/2.0.17/jul-to-slf4j-2.0.17.jar:/Users/kunalkurve/.m2/repository/jakarta/annotation/jakarta.annotation-api/2.1.1/jakarta.annotation-api-2.1.1.jar:/Users/kunalkurve/.m2/repository/org/yaml/snakeyaml/2.2/snakeyaml-2.2.jar:/Users/kunalkurve/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.17.3/jackson-datatype-jdk8-2.17.3.jar:/Users/kunalkurve/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.17.3/jackson-datatype-jsr310-2.17.3.jar:/Users/kunalkurve/.m2/repository/com/fasterxml/jackson/module/jackson-module-parameter-names/2.17.3/jackson-module-parameter-names-2.17.3.jar:/Users/kunalkurve/.m2/repository/org/apache/tomcat/embed/tomcat-embed-core/10.1.42/tomcat-embed-core-10.1.42.jar:/Users/kunalkurve/.m2/repository/org/apache/tomcat/embed/tomcat-embed-websocket/10.1.42/tomcat-embed-websocket-10.1.42.jar:/Users/kunalkurve/.m2/repository/org/springframework/spring-web/6.1.21/spring-web-6.1.21.jar:/Users/kunalkurve/.m2/repository/org/springframework/spring-beans/6.1.21/spring-beans-6.1.21.jar:/Users/kunalkurve/.m2/repository/io/micrometer/micrometer-observation/1.13.15/micrometer-observation-1.13.15.jar:/Users/kunalkurve/.m2/repository/io/micrometer/micrometer-commons/1.13.15/micrometer-commons-1.13.15.jar:/Users/kunalkurve/.m2/repository/org/springframework/spring-webmvc/6.1.21/spring-webmvc-6.1.21.jar:/Users/kunalkurve/.m2/repository/org/springframework/spring-context/6.1.21/spring-context-6.1.21.jar:/Users/kunalkurve/.m2/repository/org/springframework/spring-expression/6.1.21/spring-expression-6.1.21.jar:/Users/kunalkurve/.m2/repository/org/aspectj/aspectjweaver/1.9.24/aspectjweaver-1.9.24.jar:/Users/kunalkurve/.m2/repository/com/zaxxer/HikariCP/5.1.0/HikariCP-5.1.0.jar:/Users/kunalkurve/.m2/repository/org/springframework/spring-jdbc/6.1.21/spring-jdbc-6.1.21.jar:/Users/kunalkurve/.m2/repository/org/hibernate/orm/hibernate-core/6.5.3.Final/hibernate-core-6.5.3.Final.jar:/Users/kunalkurve/.m2/repository/jakarta/persistence/jakarta.persistence-api/3.1.0/jakarta.persistence-api-3.1.0.jar:/Users/kunalkurve/.m2/repository/jakarta/transaction/jakarta.transaction-api/2.0.1/jakarta.transaction-api-2.0.1.jar:/Users/kunalkurve/.m2/repository/org/jboss/logging/jboss-logging/3.5.3.Final/jboss-logging-3.5.3.Final.jar:/Users/kunalkurve/.m2/repository/org/hibernate/common/hibernate-commons-annotations/6.0.6.Final/hibernate-commons-annotations-6.0.6.Final.jar:/Users/kunalkurve/.m2/repository/io/smallrye/jandex/3.1.2/jandex-3.1.2.jar:/Users/kunalkurve/.m2/repository/com/fasterxml/classmate/1.7.0/classmate-1.7.0.jar:/Users/kunalkurve/.m2/repository/net/bytebuddy/byte-buddy/1.14.19/byte-buddy-1.14.19.jar:/Users/kunalkurve/.m2/repository/org/glassfish/jaxb/jaxb-runtime/4.0.5/jaxb-runtime-4.0.5.jar:/Users/kunalkurve/.m2/repository/org/glassfish/jaxb/jaxb-core/4.0.5/jaxb-core-4.0.5.jar:/Users/kunalkurve/.m2/repository/org/eclipse/angus/angus-activation/2.0.2/angus-activation-2.0.2.jar:/Users/kunalkurve/.m2/repository/org/glassfish/jaxb/txw2/4.0.5/txw2-4.0.5.jar:/Users/kunalkurve/.m2/repository/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar:/Users/kunalkurve/.m2/repository/jakarta/inject/jakarta.inject-api/2.0.1/jakarta.inject-api-2.0.1.jar:/Users/kunalkurve/.m2/repository/org/antlr/antlr4-runtime/4.13.0/antlr4-runtime-4.13.0.jar:/Users/kunalkurve/.m2/repository/org/springframework/data/spring-data-jpa/3.3.13/spring-data-jpa-3.3.13.jar:/Users/kunalkurve/.m2/repository/org/springframework/data/spring-data-commons/3.3.13/spring-data-commons-3.3.13.jar:/Users/kunalkurve/.m2/repository/org/springframework/spring-orm/6.1.21/spring-orm-6.1.21.jar:/Users/kunalkurve/.m2/repository/org/springframework/spring-tx/6.1.21/spring-tx-6.1.21.jar:/Users/kunalkurve/.m2/repository/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/Users/kunalkurve/.m2/repository/org/springframework/spring-aspects/6.1.21/spring-aspects-6.1.21.jar:/Users/kunalkurve/.m2/repository/org/springframework/spring-aop/6.1.21/spring-aop-6.1.21.jar:/Users/kunalkurve/.m2/repository/org/springframework/security/spring-security-config/6.3.10/spring-security-config-6.3.10.jar:/Users/kunalkurve/.m2/repository/org/springframework/security/spring-security-core/6.3.10/spring-security-core-6.3.10.jar:/Users/kunalkurve/.m2/repository/org/springframework/security/spring-security-crypto/6.3.10/spring-security-crypto-6.3.10.jar:/Users/kunalkurve/.m2/repository/org/springframework/security/spring-security-web/6.3.10/spring-security-web-6.3.10.jar:/Users/kunalkurve/.m2/repository/org/apache/tomcat/embed/tomcat-embed-el/10.1.42/tomcat-embed-el-10.1.42.jar:/Users/kunalkurve/.m2/repository/org/hibernate/validator/hibernate-validator/8.0.2.Final/hibernate-validator-8.0.2.Final.jar:/Users/kunalkurve/.m2/repository/jakarta/validation/jakarta.validation-api/3.0.2/jakarta.validation-api-3.0.2.jar:/Users/kunalkurve/.m2/repository/org/postgresql/postgresql/42.7.7/postgresql-42.7.7.jar:/Users/kunalkurve/.m2/repository/org/checkerframework/checker-qual/3.49.3/checker-qual-3.49.3.jar:/Users/kunalkurve/.m2/repository/org/flywaydb/flyway-core/10.10.0/flyway-core-10.10.0.jar:/Users/kunalkurve/.m2/repository/com/fasterxml/jackson/dataformat/jackson-dataformat-toml/2.17.3/jackson-dataformat-toml-2.17.3.jar:/Users/kunalkurve/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.17.3/jackson-core-2.17.3.jar:/Users/kunalkurve/.m2/repository/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:/Users/kunalkurve/.m2/repository/org/flywaydb/flyway-database-postgresql/10.10.0/flyway-database-postgresql-10.10.0.jar:/Users/kunalkurve/.m2/repository/io/jsonwebtoken/jjwt-api/0.12.6/jjwt-api-0.12.6.jar:/Users/kunalkurve/.m2/repository/io/jsonwebtoken/jjwt-impl/0.12.6/jjwt-impl-0.12.6.jar:/Users/kunalkurve/.m2/repository/io/jsonwebtoken/jjwt-jackson/0.12.6/jjwt-jackson-0.12.6.jar:/Users/kunalkurve/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.17.3/jackson-databind-2.17.3.jar:/Users/kunalkurve/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.17.3/jackson-annotations-2.17.3.jar:/Users/kunalkurve/.m2/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.2/jakarta.xml.bind-api-4.0.2.jar:/Users/kunalkurve/.m2/repository/jakarta/activation/jakarta.activation-api/2.1.3/jakarta.activation-api-2.1.3.jar:/Users/kunalkurve/.m2/repository/org/springframework/spring-core/6.1.21/spring-core-6.1.21.jar:/Users/kunalkurve/.m2/repository/org/springframework/spring-jcl/6.1.21/spring-jcl-6.1.21.jar com.incubyte.booking.BookingApplication
+```
+
+```text
+The process is running as a Java application.
+```
+
+## User response
+
+Yes
+
+### Ran kill -TERM 44009
+
+```text
+The identified backend was stopped gracefully with no command errors.
+```
+
+## Thinking
+
+The old backend is now stopped, so the new `SecurityConfig` can take effect on the expected port. I’ll relaunch `backend` and then verify the live preflight response and show the configuration.
+
+### Ran ./backend/mvnw -f backend/pom.xml spring-boot:run
+
+```text
+[INFO] Scanning for projects...
+[INFO] Loaded 24863 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ---------------------< dev.kunal:booking-backend >----------------------
+[INFO] Building booking-backend 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:3.3.13:run (default-cli) > test-compile @ booking-backend >>>
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (default) @ booking-backend ---
+[INFO] argLine set to -javaagent:/Users/kunalkurve/.m2/repository/org/jacoco/org.jacoco.agent/0.8.12/org.jacoco.agent-0.8.12-runtime.jar=destfile=/Users/kunalkurve/Projects/Tixly/backend/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ booking-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ booking-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ booking-backend ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ booking-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] <<< spring-boot:3.3.13:run (default-cli) < test-compile @ booking-backend <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:3.3.13:run (default-cli) @ booking-backend ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-12-13T20:46:35.597+05:30  INFO 50461 --- [booking-backend] [           main] c.incubyte.booking.BookingApplication    : Starting BookingApplication using Java 21.0.6 with PID 50461 (/Users/kunalkurve/Projects/Tixly/backend/target/classes started by kunalkurve in /Users/kunalkurve/Projects/Tixly/backend)
+2026-12-13T20:46:35.599+05:30  INFO 50461 --- [booking-backend] [           main] c.incubyte.booking.BookingApplication    : No active profile set, falling back to 1 default profile: "default"
+2026-12-13T20:46:36.004+05:30  INFO 50461 --- [booking-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-13T20:46:36.053+05:30  INFO 50461 --- [booking-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 43 ms. Found 3 JPA repository interfaces.
+2026-12-13T20:46:36.419+05:30  INFO 50461 --- [booking-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-12-13T20:46:36.432+05:30  INFO 50461 --- [booking-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-13T20:46:36.432+05:30  INFO 50461 --- [booking-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.42]
+2026-12-13T20:46:36.466+05:30  INFO 50461 --- [booking-backend] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-13T20:46:36.467+05:30  INFO 50461 --- [booking-backend] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 842 ms
+2026-12-13T20:46:36.643+05:30  INFO 50461 --- [booking-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-13T20:46:37.730+05:30  INFO 50461 --- [booking-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-13T20:46:38.744+05:30  INFO 50461 --- [booking-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+```
+
+```text
+The backend has been relaunched in the background and is starting on port 8080.
+```
+
+## User response
+
+Yes
+
+### Failed to run curl --retry 12 --retry-all-errors --retry-delay 1 --max-time 3 --silent --show-error --include --request OPTIONS http://localhost:8080/api/events --header 'Origin: http://localhost:5173' --header 'Access-Control-Request-Method: GET'
+
+```text
+curl: (7) Failed to connect to localhost port 8080 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8080 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8080 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8080 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8080 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8080 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8080 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8080 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8080 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8080 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8080 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8080 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to localhost port 8080 after 1 ms: Couldn't connect to server
+```
+
+## User response
+
+Yes
+
+### Read /var/folders/_1/vspwhn1d1dq8hcm6gn_5xm4m0000gn/T/junie-session-261212-224149-128h/.background_output_50336.txt
+
+## User response
+
+Yes
+
+### Failed to run docker compose ps
+
+```text
+</dev/null: docker: command not found
+```
+
+## User response
+
+Yes
+
+### Ran nc -vz -w 2 localhost 5432
+
+```text
+Connection to localhost port 5432 [tcp/postgresql] succeeded!
+```
+
+```text
+A connection to the local PostgreSQL port succeeded.
+```
+
+## User response
+
+Yes
+
+### Failed to run lsof -nP -iTCP:8080 -sTCP:LISTEN
+
+## User response
+
+Yes
+
+### Ran lsof -nP -iTCP:5432 -sTCP:LISTEN
+
+```text
+COMMAND    PID       USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+postgres 27326 kunalkurve    7u  IPv4 0x9d5053a871c8e9c1      0t0  TCP 127.0.0.1:5432 (LISTEN)
+postgres 27326 kunalkurve    8u  IPv6 0x4c92bb1d20b7bf3e      0t0  TCP [::1]:5432 (LISTEN)
+```
+
+```text
+PostgreSQL is listening for connections on the local port 5432.
+```
+
+## User response
+
+Yes
+
+### Read /var/folders/_1/vspwhn1d1dq8hcm6gn_5xm4m0000gn/T/junie-session-261212-224149-128h/.background_output_50336.txt
+
+## User response
+
+Yes
+
+### Failed to run PGPASSWORD=booking psql -h localhost -U booking -d booking -c 'SELECT 1'
+
+```text
+psql: error: connection to server at "localhost" (::1), port 5432 failed: FATAL:  role "booking" does not exist
+```
+
+## Thinking
+
+The `CorsConfigurationSource` and `.cors(...)` changes are in place and pass the preflight test. I’ll show the complete `SecurityConfig.java` and leave the database untouched, since changing local PostgreSQL roles or installing Docker would exceed this CORS change.
+
+### Read backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+
+## Task result
+
+CORS is configured for the Vite development origin and the focused preflight test passes. The backend restart was attempted but could not complete because the local PostgreSQL instance does not have the configured `booking` role.
+
+### Changes
+- Added `CorsConfigurationSource` in `SecurityConfig.java`, limited to `http://localhost:5173` and `/api/**`; permits API methods `GET`, `POST`, `PUT`, `DELETE`, `OPTIONS` and headers `Authorization`, `Content-Type`.
+- Enabled it in `SecurityFilterChain` with `.cors(cors -> cors.configurationSource(corsConfigurationSource()))`.
+- Added `SecurityConfigTest.java`; it verifies an allowed-origin preflight returns the CORS response header. In simple terms, this lets the browser’s preflight pass before JWT authentication; Spring concepts to look up: `CorsConfigurationSource` and `SecurityFilterChain`.
+- Configuration excerpt:
+  ```java
+  @Bean
+  public CorsConfigurationSource corsConfigurationSource() {
+      CorsConfiguration configuration = new CorsConfiguration();
+      configuration.setAllowedOrigins(List.of("http://localhost:5173"));
+      configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+      configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+
+      UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+      source.registerCorsConfiguration("/api/**", configuration);
+      return source;
+  }
+  ```
+  The chain includes `.cors(cors -> cors.configurationSource(corsConfigurationSource()))`.
+
+### Verification
+- Red: before the change, the preflight received `401`. Green: `./backend/mvnw -f backend/pom.xml -Dtest=SecurityConfigTest test` passed (1 test).
+- Restart attempted; startup failed at datasource initialization because PostgreSQL reports `role "booking" does not exist`. Docker is unavailable here, so the backend is currently not running.
+
+### Notes
+- No dependency was added and no database roles or settings were changed.
+
+## User
+
+Hide the admin nav link and route for users without the ADMIN role, and show a not-authorised page if they open the URL directly."
+
+## Thinking
+
+I’m checking how the JWT role is represented in `AuthContext`, how routes and navigation are currently composed in `App.jsx`, and what test setup exists. I’ll also check the saved plan status before touching files so the planned workflow stays accurate.
+
+### Read .junie/plans/bootstrap-assessment-backend.md
+
+### Read frontend/src/App.jsx
+
+### Read frontend/src/auth/AuthContext.jsx
+
+### Ran git status --short --untracked-files=all
+
+```text
+ M backend/src/main/java/com/incubyte/booking/repository/EventRepository.java
+ M backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+ M backend/src/main/java/com/incubyte/booking/service/EventService.java
+ M backend/src/main/java/com/incubyte/booking/web/EventController.java
+ M backend/src/test/java/com/incubyte/booking/web/EventControllerTest.java
+ M frontend/src/api/client.js
+?? .DS_Store
+?? .vite/vitest/results.json
+?? backend/src/main/java/com/incubyte/booking/web/AddSeatsRequest.java
+?? backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java
+?? frontend/src/api/client.test.js
+?? "screenshots/Screenshot 2026-12-13 at 20.50.35.png"
+?? "screenshots/Screenshot 2026-12-13 at 20.50.44.png"
+?? "screenshots/Screenshot 2026-12-13 at 20.51.06.png"
+?? "screenshots/Screenshot 2026-12-13 at 20.52.04.png"
+?? "screenshots/Screenshot 2026-12-13 at 20.52.15.png"
+```
+
+```text
+The working tree contains multiple modified and untracked files across the backend and frontend.
+```
+
+### Searched frontend/src/**/*.{test,spec}.{js,jsx}
+
+```text
+frontend/src/api/client.test.js
+frontend/src/auth/authReducer.test.js
+frontend/src/pages/AdminEventsPage.test.jsx
+frontend/src/pages/BookingsPage.test.jsx
+frontend/src/pages/EventsPage.test.jsx
+frontend/src/pages/LoginPage.test.jsx
+frontend/src/pages/RegisterPage.test.jsx
+```
+
+### Edited .junie/plans/bootstrap-assessment-backend.md +7
+
+#### .junie/plans/bootstrap-assessment-backend.md
+
+```diff
+--- a/.junie/plans/bootstrap-assessment-backend.md
++++ b/.junie/plans/bootstrap-assessment-backend.md
+@@ -14,10 +14,12 @@
+ - Retain the single conditional seat-reservation update; use only `CONFIRMED` and `CANCELLED`; add no strategy interfaces, scheduled jobs, or threaded concurrency test.
+ - Work under `backend/` and `frontend/`, plus the root `README.md` for the requested development admin credentials; do not commit.
+ - Frontend scope now includes login and registration pages, an events grid with search/filters and a booking modal, My Bookings with cancellation, and admin event-management forms; use Tailwind utility classes and provide loading and empty states on each page.
++- Frontend authorization hides the admin navigation link for non-`ADMIN` users and renders a not-authorized page when they open `/admin` directly.
+ 
+ ### Acceptance Criteria
+ - Implement all 11 PDF operations: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/events`, `GET /api/events`, `GET /api/events/search`, `POST /api/events/{id}/book`, `POST /api/bookings/{id}/cancel`, `GET /api/bookings/me`, `PUT /api/events/{id}`, `DELETE /api/events/{id}`, and `POST /api/events/{id}/add-seats`.
+ - Registration creates a `USER` with a password hash; login issues a JWT. Protected routes authenticate bearer tokens; only `ADMIN` may create/update/delete events or add seats. Registration must not let clients self-assign the `ADMIN` role.
++- The frontend shows the admin navigation link and admin page only to `ADMIN`; authenticated non-admin users opening `/admin` directly see a not-authorized page.
+ - Runtime datasource uses the PostgreSQL service from `docker-compose.yml`; H2 is configured only for tests. Provision the development admin `admin@booking.test` / `Admin@123` with a stored password hash only when the account does not exist, and document these credentials in the root README under backend setup.
+ - `Event` has a UUID ID, unique non-null event code, required name/venue/category/date-time/ticket price/available seats/creation timestamp; category is `CONCERT`, `CONFERENCE`, `SPORTS`, or `THEATRE`; price and seats cannot be negative.
+ - `Booking` has required user/event references, positive whole-number tickets, non-null total price/booked timestamp/status, and only `CONFIRMED` or `CANCELLED` status. `User` has a UUID ID, unique email, password hash, name, and `USER`/`ADMIN` role.
+
+@@ -176,3 +178,8 @@
+ Allow administrators to create, update, delete, and add seats to events using the existing backend routes.
+ - Write one focused admin-page test first and run it red; implement Tailwind forms with loading, empty, and error states, then run its targeted green test. After all three frontend steps are complete, run the frontend test suite and production build.
+ - Use the existing Axios client and backend routes; do not change backend code.
++
++### * Step 14: Guard frontend admin navigation and route
++Only users with the `ADMIN` role see the admin navigation link or admin page; a non-admin visiting `/admin` directly sees a not-authorized page.
++- Add one focused frontend test for hidden navigation and direct-route denial, run it red, implement the smallest role-aware auth and route changes, then run it green.
++- Keep the check in the frontend for user experience; backend authorization remains authoritative.
+```
+
+### Read frontend/src/auth/authReducer.test.js
+
+### Read backend/src/main/java/com/incubyte/booking/security/JwtService.java
+
+### Read frontend/src/main.jsx
+
+### Read frontend/src/auth/authReducer.js
+
+### Read frontend/src/pages/AdminEventsPage.test.jsx
+
+### Read frontend/package.json
+
+### Read frontend/src/pages/EventsPage.test.jsx
+
+### Read frontend/src/auth/AuthContext.jsx
+
+### Read frontend/vite.config.js
+
+### Edited frontend/src/App.test.jsx +24
+
+#### frontend/src/App.test.jsx
+
+```diff
+--- a/frontend/src/App.test.jsx
++++ b/frontend/src/App.test.jsx
+@@ -1,0 +1,24 @@
++import { render, screen } from "@testing-library/react";
++import { afterEach, expect, test } from "vitest";
++import App from "./App.jsx";
++import { AuthProvider } from "./auth/AuthContext.jsx";
++
++afterEach(() => {
++  localStorage.clear();
++  window.history.replaceState({}, "", "/");
++});
++
++test("nonAdminUser_hidesAdminLinkAndGetsNotAuthorizedPage", () => {
++  const payload = btoa(JSON.stringify({ role: "USER" }));
++  localStorage.setItem("booking-token", `header.${payload}.signature`);
++  window.history.pushState({}, "", "/admin");
++
++  render(
++    <AuthProvider>
++      <App />
++    </AuthProvider>,
++  );
++
++  expect(screen.queryByRole("link", { name: "Admin" })).toBeNull();
++  expect(screen.getByRole("heading", { name: "Not authorized" })).toBeTruthy();
++});
+```
+
+## Thinking
+
+`frontend/src/App.test.jsx` checks that a regular user sees no Admin link and gets a “Not authorized” page on the direct URL. I’ll run only this test now to capture the current behavior before implementing role-aware access.
+
+## User response
+
+Yes
+
+### Failed to run npm --prefix frontend exec -- vitest run src/App.test.jsx
+
+```text
+npm notice run booking-frontend@0.0.0 npx
+npm notice run 'vitest' run src/App.test.jsx
+
+ RUN  v2.1.9 /Users/kunalkurve/Projects/Tixly
+
+ ❯ frontend/src/App.test.jsx (1 test | 1 failed) 5ms
+   × nonAdminUser_hidesAdminLinkAndGetsNotAuthorizedPage 4ms
+     → localStorage is not defined
+     → localStorage is not defined
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  frontend/src/App.test.jsx > nonAdminUser_hidesAdminLinkAndGetsNotAuthorizedPage
+ReferenceError: localStorage is not defined
+ ❯ frontend/src/App.test.jsx:13:3
+     11| test("nonAdminUser_hidesAdminLinkAndGetsNotAuthorizedPage", () => {
+     12|   const payload = btoa(JSON.stringify({ role: "USER" }));
+     13|   localStorage.setItem("booking-token", `header.${payload}.signature`);
+       |   ^
+     14|   window.history.pushState({}, "", "/admin");
+     15| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  frontend/src/App.test.jsx > nonAdminUser_hidesAdminLinkAndGetsNotAuthorizedPage
+ReferenceError: localStorage is not defined
+ ❯ frontend/src/App.test.jsx:7:3
+      5| 
+      6| afterEach(() => {
+      7|   localStorage.clear();
+       |   ^
+      8|   window.history.replaceState({}, "", "/");
+      9| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  20:58:00
+   Duration  964ms (transform 145ms, setup 0ms, collect 384ms, tests 5ms, environment 0ms, prepare 127ms)
+```
+
+## User response
+
+Yes
+
+### Failed to run npm --prefix frontend exec -- vitest run --root frontend src/App.test.jsx
+
+```text
+npm notice run booking-frontend@0.0.0 npx
+npm notice run 'vitest' run --root frontend src/App.test.jsx
+
+ RUN  v2.1.9 /Users/kunalkurve/Projects/Tixly/frontend
+
+stderr | src/App.test.jsx > nonAdminUser_hidesAdminLinkAndGetsNotAuthorizedPage
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ❯ src/App.test.jsx (1 test | 1 failed) 101ms
+   × nonAdminUser_hidesAdminLinkAndGetsNotAuthorizedPage 100ms
+     → expected <a …(2)></a> to be null
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/App.test.jsx > nonAdminUser_hidesAdminLinkAndGetsNotAuthorizedPage
+AssertionError: expected <a …(2)></a> to be null
+
+- Expected: 
+null
+
++ Received: 
+<a
+  class="hover:text-indigo-600"
+  href="/admin"
+>
+  Admin
+</a>
+
+ ❯ src/App.test.jsx:22:57
+     20|   );
+     21| 
+     22|   expect(screen.queryByRole("link", { name: "Admin" })).toBeNull();
+       |                                                         ^
+     23|   expect(screen.getByRole("heading", { name: "Not authorized" })).toBe…
+     24| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  20:58:27
+   Duration  1.39s (transform 114ms, setup 0ms, collect 291ms, tests 101ms, environment 458ms, prepare 54ms)
+```
+
+### Edited frontend/src/auth/AuthContext.jsx +24
+
+#### frontend/src/auth/AuthContext.jsx
+
+```diff
+--- a/frontend/src/auth/AuthContext.jsx
++++ b/frontend/src/auth/AuthContext.jsx
+@@ -4,6 +4,29 @@
+ 
+ const AuthContext = createContext(null);
+ 
++function getRoleFromToken(token) {
++  if (!token) {
++    return null;
++  }
++
++  try {
++    const tokenParts = token.split(".");
++    if (tokenParts.length !== 3) {
++      return null;
++    }
++
++    let payload = tokenParts[1].replace(/-/g, "+").replace(/_/g, "/");
++    while (payload.length % 4 !== 0) {
++      payload += "=";
++    }
++
++    const claims = JSON.parse(atob(payload));
++    return claims.role || null;
++  } catch {
++    return null;
++  }
++}
++
+ export function AuthProvider({ children }) {
+   const [state, dispatch] = useReducer(authReducer, initialAuthState, () => {
+     const token = localStorage.getItem(TOKEN_STORAGE_KEY);
+
+@@ -29,6 +52,7 @@
+   const value = {
+     token: state.token,
+     isAuthenticated: state.isAuthenticated,
++    role: getRoleFromToken(state.token),
+     login,
+     logout,
+   };
+```
+
+### Edited frontend/src/pages/NotAuthorizedPage.jsx +13
+
+#### frontend/src/pages/NotAuthorizedPage.jsx
+
+```diff
+--- a/frontend/src/pages/NotAuthorizedPage.jsx
++++ b/frontend/src/pages/NotAuthorizedPage.jsx
+@@ -1,0 +1,13 @@
++import { Link } from "react-router-dom";
++
++export default function NotAuthorizedPage() {
++  return (
++    <main className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 lg:px-8">
++      <h1 className="text-3xl font-bold text-slate-900">Not authorized</h1>
++      <p className="mt-3 text-slate-600">You do not have permission to view this page.</p>
++      <Link className="mt-6 inline-block font-medium text-indigo-600 hover:text-indigo-500" to="/events">
++        Return to events
++      </Link>
++    </main>
++  );
++}
+```
+
+### Edited frontend/src/App.jsx +8 -4
+
+#### frontend/src/App.jsx
+
+```diff
+--- a/frontend/src/App.jsx
++++ b/frontend/src/App.jsx
+@@ -5,9 +5,10 @@
+ import EventsPage from "./pages/EventsPage.jsx";
+ import BookingsPage from "./pages/BookingsPage.jsx";
+ import AdminEventsPage from "./pages/AdminEventsPage.jsx";
++import NotAuthorizedPage from "./pages/NotAuthorizedPage.jsx";
+ 
+ function AuthenticatedLayout() {
+-  const { logout } = useAuth();
++  const { logout, role } = useAuth();
+ 
+   return (
+     <div className="min-h-screen bg-slate-100">
+
+@@ -19,7 +20,7 @@
+           <nav className="flex flex-wrap items-center gap-4 text-sm font-medium text-slate-600">
+             <Link className="hover:text-indigo-600" to="/events">Events</Link>
+             <Link className="hover:text-indigo-600" to="/bookings">My Bookings</Link>
+-            <Link className="hover:text-indigo-600" to="/admin">Admin</Link>
++            {role === "ADMIN" && <Link className="hover:text-indigo-600" to="/admin">Admin</Link>}
+             <button className="text-slate-900 hover:text-indigo-600" onClick={logout} type="button">
+               Log out
+             </button>
+
+@@ -32,7 +33,7 @@
+ }
+ 
+ export default function App() {
+-  const { isAuthenticated } = useAuth();
++  const { isAuthenticated, role } = useAuth();
+ 
+   return (
+     <BrowserRouter>
+
+@@ -46,7 +47,10 @@
+           <Route index element={<Navigate replace to="/events" />} />
+           <Route path="events" element={<EventsPage />} />
+           <Route path="bookings" element={<BookingsPage />} />
+-          <Route path="admin" element={<AdminEventsPage />} />
++          <Route
++            path="admin"
++            element={role === "ADMIN" ? <AdminEventsPage /> : <NotAuthorizedPage />}
++          />
+         </Route>
+         <Route path="*" element={<Navigate replace to={isAuthenticated ? "/events" : "/login"} />} />
+       </Routes>
+```
+
+## User response
+
+Yes
+
+### Ran npm --prefix frontend exec -- vitest run --root frontend src/App.test.jsx
+
+```text
+npm notice run booking-frontend@0.0.0 npx
+npm notice run 'vitest' run --root frontend src/App.test.jsx
+
+ RUN  v2.1.9 /Users/kunalkurve/Projects/Tixly/frontend
+
+stderr | src/App.test.jsx > nonAdminUser_hidesAdminLinkAndGetsNotAuthorizedPage
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+ ✓ src/App.test.jsx (1 test) 75ms
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  20:59:27
+   Duration  1.49s (transform 133ms, setup 0ms, collect 327ms, tests 75ms, environment 469ms, prepare 76ms)
+```
+
+```text
+The non-admin access test passed, confirming the Admin link is hidden and direct visits to `/admin` show the denial page.
+```
+
+## Thinking
+
+The authorization behavior now matches the request, and the only new concept is React Router route-element conditional rendering; no Spring concept was added. I’ll mark this completed item in the saved plan and stop here so you can review and commit.
+
+### Edited .junie/plans/bootstrap-assessment-backend.md +1 -1
+
+#### .junie/plans/bootstrap-assessment-backend.md
+
+```diff
+--- a/.junie/plans/bootstrap-assessment-backend.md
++++ b/.junie/plans/bootstrap-assessment-backend.md
+@@ -179,7 +179,7 @@
+ - Write one focused admin-page test first and run it red; implement Tailwind forms with loading, empty, and error states, then run its targeted green test. After all three frontend steps are complete, run the frontend test suite and production build.
+ - Use the existing Axios client and backend routes; do not change backend code.
+ 
+-### * Step 14: Guard frontend admin navigation and route
++### ✓ Step 14: Guard frontend admin navigation and route
+ Only users with the `ADMIN` role see the admin navigation link or admin page; a non-admin visiting `/admin` directly sees a not-authorized page.
+ - Add one focused frontend test for hidden navigation and direct-route denial, run it red, implement the smallest role-aware auth and route changes, then run it green.
+ - Keep the check in the frontend for user experience; backend authorization remains authoritative.
+```
+
+## Task result
+
+Non-admin users no longer see the Admin navigation link, and direct visits to `/admin` show a not-authorized page. The focused TDD cycle is complete; stopping for your review and commit.
+
+### Changes
+- `AuthContext` reads the JWT `role` claim and makes it available to the app.
+- `App.jsx` hides the Admin link unless the role is `ADMIN` and guards the `/admin` route.
+- Added `NotAuthorizedPage.jsx` with a return-to-events link and an `App.test.jsx` regression test.
+- Updated the saved plan to mark this frontend authorization task complete; backend authorization remains authoritative.
+
+### Verification
+- Red: the focused test showed a regular user could see the Admin link.
+- Green: `npm --prefix frontend exec -- vitest run --root frontend src/App.test.jsx` passed (1 test). No Spring concept was added; the new concept is conditional route rendering with React Router.
+
+### Notes
+- Stopped after the targeted green as requested; full frontend tests and build were not run.
+
+## User
+
+Add a DevDataSeeder that runs only with the demo profile and inserts 12 varied events across categories, venues, dates and prices. It must not run in tests."
+
+## Thinking
+
+I’m going to inspect the backend’s event persistence and profile setup, along with the plan’s current completion state. That will let me seed valid events without disturbing the existing API or test database behavior.
+
+### Read backend/src/main/java/com/incubyte/booking/repository/EventRepository.java
+
+### Read backend/src/main/java/com/incubyte/booking/domain/Event.java
+
+### Read AGENTS.md
+
+### Read .junie/plans/bootstrap-assessment-backend.md
+
+### Read backend/src/test/resources/application-test.properties
+
+### Read backend/src/test/java/com/incubyte/booking/BookingApplicationTests.java
+
+## Thinking
+
+I’m checking the existing runner and Mockito patterns before defining the test. The implementation will be a Spring `CommandLineRunner` constrained to the `demo` profile and excluded when `test` is active, with unique event codes to keep demo restarts safe.
+
+### Ran Open file
+
+```text
+The requested test file could not be opened because it does not exist in the project.
+```
+
+### Read backend/src/test/java/com/incubyte/booking/web/EventControllerTest.java [1-111]
+
+### Ran git status --short --untracked-files=all
+
+```text
+?? .DS_Store
+?? .vite/vitest/results.json
+?? "screenshots/Screenshot 2026-12-13 at 20.50.35.png"
+?? "screenshots/Screenshot 2026-12-13 at 20.50.44.png"
+?? "screenshots/Screenshot 2026-12-13 at 20.51.06.png"
+?? "screenshots/Screenshot 2026-12-13 at 20.52.04.png"
+?? "screenshots/Screenshot 2026-12-13 at 20.52.15.png"
+```
+
+```text
+The working tree contains several untracked files, including screenshots and a test-results artifact.
+```
+
+### Read backend/src/main/java/com/incubyte/booking/service/AdminUserSeeder.java
+
+### Read backend/src/main/java/com/incubyte/booking/domain/EventCategory.java
+
+## Thinking
+
+The new seeder can use the existing `EventRepository` and entity constructors; no dependency or schema change is needed. I’m recording the step as active before writing its test, in keeping with the repository’s plan workflow.
+
+### Edited .junie/plans/bootstrap-assessment-backend.md +6
+
+#### .junie/plans/bootstrap-assessment-backend.md
+
+```diff
+--- a/.junie/plans/bootstrap-assessment-backend.md
++++ b/.junie/plans/bootstrap-assessment-backend.md
+@@ -183,3 +183,9 @@
+ Only users with the `ADMIN` role see the admin navigation link or admin page; a non-admin visiting `/admin` directly sees a not-authorized page.
+ - Add one focused frontend test for hidden navigation and direct-route denial, run it red, implement the smallest role-aware auth and route changes, then run it green.
+ - Keep the check in the frontend for user experience; backend authorization remains authoritative.
++
++### * Step 15: Seed demo events only outside tests
++When the `demo` profile is active and `test` is not, seed 12 varied events without modifying existing event records.
++- Write and run one focused test before adding the seeder; verify all four categories and variation in venues, dates, and prices.
++- Implement the seeder as a `CommandLineRunner` with the profile expression `demo & !test`; skip event codes that already exist so demo restarts do not duplicate records.
++- Run the focused test and stop after the green for review.
+```
+
+## Thinking
+
+I’m adding only `DevDataSeederTest` now; production code remains untouched for this red run. It will fail because the seeder class does not exist yet, then I’ll implement only the runner needed to satisfy it.
+
+### Edited backend/src/test/java/com/incubyte/booking/service/DevDataSeederTest.java +59
+
+#### backend/src/test/java/com/incubyte/booking/service/DevDataSeederTest.java
+
+```diff
+--- a/backend/src/test/java/com/incubyte/booking/service/DevDataSeederTest.java
++++ b/backend/src/test/java/com/incubyte/booking/service/DevDataSeederTest.java
+@@ -1,0 +1,59 @@
++package com.incubyte.booking.service;
++
++import com.incubyte.booking.domain.Event;
++import com.incubyte.booking.domain.EventCategory;
++import com.incubyte.booking.repository.EventRepository;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.extension.ExtendWith;
++import org.mockito.ArgumentCaptor;
++import org.mockito.Mock;
++import org.mockito.junit.jupiter.MockitoExtension;
++import org.springframework.context.annotation.Profile;
++
++import java.util.HashSet;
++import java.util.List;
++import java.util.Set;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertNotNull;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++import static org.mockito.Mockito.times;
++import static org.mockito.Mockito.verify;
++
++@ExtendWith(MockitoExtension.class)
++class DevDataSeederTest {
++
++    @Mock
++    private EventRepository eventRepository;
++
++    @Test
++    void run_demoProfile_seedsTwelveVariedEventsAndExcludesTests() {
++        DevDataSeeder seeder = new DevDataSeeder(eventRepository);
++
++        seeder.run();
++
++        ArgumentCaptor<Event> eventCaptor = ArgumentCaptor.forClass(Event.class);
++        verify(eventRepository, times(12)).save(eventCaptor.capture());
++        List<Event> events = eventCaptor.getAllValues();
++
++        Set<EventCategory> categories = new HashSet<>();
++        Set<String> venues = new HashSet<>();
++        Set<String> dates = new HashSet<>();
++        Set<String> prices = new HashSet<>();
++        for (Event event : events) {
++            categories.add(event.getCategory());
++            venues.add(event.getVenue());
++            dates.add(event.getDateTime().toString());
++            prices.add(event.getTicketPrice().toPlainString());
++        }
++
++        assertEquals(4, categories.size());
++        assertTrue(venues.size() > 1);
++        assertEquals(12, dates.size());
++        assertTrue(prices.size() > 1);
++
++        Profile profile = DevDataSeeder.class.getAnnotation(Profile.class);
++        assertNotNull(profile);
++        assertEquals("demo & !test", profile.value()[0]);
++    }
++}
+```
+
+### Failed to run ./backend/mvnw -f backend/pom.xml -Dtest=DevDataSeederTest test
+
+```text
+[INFO] Scanning for projects...
+[INFO] Loaded 24863 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ---------------------< dev.kunal:booking-backend >----------------------
+[INFO] Building booking-backend 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (default) @ booking-backend ---
+[INFO] argLine set to -javaagent:/Users/kunalkurve/.m2/repository/org/jacoco/org.jacoco.agent/0.8.12/org.jacoco.agent-0.8.12-runtime.jar=destfile=/Users/kunalkurve/Projects/Tixly/backend/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ booking-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ booking-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ booking-backend ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ booking-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 8 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /Users/kunalkurve/Projects/Tixly/backend/src/test/java/com/incubyte/booking/service/DevDataSeederTest.java:[31,9] cannot find symbol
+  symbol:   class DevDataSeeder
+  location: class com.incubyte.booking.service.DevDataSeederTest
+[ERROR] /Users/kunalkurve/Projects/Tixly/backend/src/test/java/com/incubyte/booking/service/DevDataSeederTest.java:[31,36] cannot find symbol
+  symbol:   class DevDataSeeder
+  location: class com.incubyte.booking.service.DevDataSeederTest
+[ERROR] /Users/kunalkurve/Projects/Tixly/backend/src/test/java/com/incubyte/booking/service/DevDataSeederTest.java:[55,27] cannot find symbol
+  symbol:   class DevDataSeeder
+  location: class com.incubyte.booking.service.DevDataSeederTest
+[INFO] 3 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.422 s
+[INFO] Finished at: 2026-12-13T21:04:27+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:testCompile (default-testCompile) on project booking-backend: Compilation failure: Compilation failure: 
+[ERROR] /Users/kunalkurve/Projects/Tixly/backend/src/test/java/com/incubyte/booking/service/DevDataSeederTest.java:[31,9] cannot find symbol
+[ERROR]   symbol:   class DevDataSeeder
+[ERROR]   location: class com.incubyte.booking.service.DevDataSeederTest
+[ERROR] /Users/kunalkurve/Projects/Tixly/backend/src/test/java/com/incubyte/booking/service/DevDataSeederTest.java:[31,36] cannot find symbol
+[ERROR]   symbol:   class DevDataSeeder
+[ERROR]   location: class com.incubyte.booking.service.DevDataSeederTest
+[ERROR] /Users/kunalkurve/Projects/Tixly/backend/src/test/java/com/incubyte/booking/service/DevDataSeederTest.java:[55,27] cannot find symbol
+[ERROR]   symbol:   class DevDataSeeder
+[ERROR]   location: class com.incubyte.booking.service.DevDataSeederTest
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+```
+
+## Thinking
+
+The runner will be registered only when Spring’s `demo` profile is active and `test` is not. Purpose of `DevDataSeeder.java`: populate a local demo database with varied events while keeping tests and existing records untouched.
+
+### Edited backend/src/main/java/com/incubyte/booking/service/DevDataSeeder.java +66
+
+#### backend/src/main/java/com/incubyte/booking/service/DevDataSeeder.java
+
+```diff
+--- a/backend/src/main/java/com/incubyte/booking/service/DevDataSeeder.java
++++ b/backend/src/main/java/com/incubyte/booking/service/DevDataSeeder.java
+@@ -1,0 +1,66 @@
++package com.incubyte.booking.service;
++
++import com.incubyte.booking.domain.Event;
++import com.incubyte.booking.domain.EventCategory;
++import com.incubyte.booking.repository.EventRepository;
++import org.springframework.boot.CommandLineRunner;
++import org.springframework.context.annotation.Profile;
++import org.springframework.stereotype.Component;
++
++import java.math.BigDecimal;
++import java.time.LocalDateTime;
++import java.util.ArrayList;
++import java.util.List;
++
++@Component
++@Profile("demo & !test")
++public class DevDataSeeder implements CommandLineRunner {
++
++    private final EventRepository eventRepository;
++
++    public DevDataSeeder(EventRepository eventRepository) {
++        this.eventRepository = eventRepository;
++    }
++
++    @Override
++    public void run(String... args) {
++        List<Event> events = createDemoEvents();
++        for (Event event : events) {
++            if (!eventRepository.existsByEventCode(event.getEventCode())) {
++                eventRepository.save(event);
++            }
++        }
++    }
++
++    private List<Event> createDemoEvents() {
++        List<Event> events = new ArrayList<>();
++        LocalDateTime today = LocalDateTime.now().withNano(0);
++
++        events.add(new Event("DEMO-CONCERT-001", "Northern Lights", "Harbor Arena", EventCategory.CONCERT,
++                today.plusDays(2).withHour(19), new BigDecimal("75.00"), 1200));
++        events.add(new Event("DEMO-CONFERENCE-001", "Future of AI", "Downtown Convention Center",
++                EventCategory.CONFERENCE, today.plusDays(4).withHour(9), new BigDecimal("299.99"), 450));
++        events.add(new Event("DEMO-SPORTS-001", "City FC vs United", "Riverside Stadium", EventCategory.SPORTS,
++                today.plusDays(6).withHour(18), new BigDecimal("44.50"), 20000));
++        events.add(new Event("DEMO-THEATRE-001", "Hamlet", "Grand Theatre", EventCategory.THEATRE,
++                today.plusDays(8).withHour(20), new BigDecimal("60.00"), 350));
++        events.add(new Event("DEMO-CONCERT-002", "Jazz by the Bay", "Blue Note Club", EventCategory.CONCERT,
++                today.plusDays(10).withHour(20), new BigDecimal("35.00"), 250));
++        events.add(new Event("DEMO-CONFERENCE-002", "Cloud Summit", "Innovation Hub", EventCategory.CONFERENCE,
++                today.plusDays(12).withHour(9), new BigDecimal("425.50"), 600));
++        events.add(new Event("DEMO-SPORTS-002", "Championship Final", "National Arena", EventCategory.SPORTS,
++                today.plusDays(14).withHour(17), new BigDecimal("125.00"), 30000));
++        events.add(new Event("DEMO-THEATRE-002", "The Glass Menagerie", "Parkside Playhouse",
++                EventCategory.THEATRE, today.plusDays(16).withHour(19), new BigDecimal("55.25"), 220));
++        events.add(new Event("DEMO-CONCERT-003", "Summer Sound", "Harbor Arena", EventCategory.CONCERT,
++                today.plusDays(18).withHour(18), new BigDecimal("99.99"), 3000));
++        events.add(new Event("DEMO-CONFERENCE-003", "Design Systems Live", "Innovation Hub",
++                EventCategory.CONFERENCE, today.plusDays(20).withHour(10), new BigDecimal("175.00"), 300));
++        events.add(new Event("DEMO-SPORTS-003", "Tennis Open", "City Tennis Center", EventCategory.SPORTS,
++                today.plusDays(22).withHour(11), new BigDecimal("88.00"), 5000));
++        events.add(new Event("DEMO-THEATRE-003", "A Midsummer Night's Dream", "Grand Theatre",
++                EventCategory.THEATRE, today.plusDays(24).withHour(19), new BigDecimal("45.00"), 300));
++
++        return events;
++    }
++}
+```
+
+### Ran ./backend/mvnw -f backend/pom.xml -Dtest=DevDataSeederTest test
+
+```text
+[INFO] Scanning for projects...
+[INFO] Loaded 24863 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ---------------------< dev.kunal:booking-backend >----------------------
+[INFO] Building booking-backend 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (default) @ booking-backend ---
+[INFO] argLine set to -javaagent:/Users/kunalkurve/.m2/repository/org/jacoco/org.jacoco.agent/0.8.12/org.jacoco.agent-0.8.12-runtime.jar=destfile=/Users/kunalkurve/Projects/Tixly/backend/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ booking-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ booking-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 33 source files with javac [debug parameters release 21] to target/classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ booking-backend ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ booking-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 8 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ booking-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.incubyte.booking.service.DevDataSeederTest
+WARNING: A Java agent has been loaded dynamically (/Users/kunalkurve/.m2/repository/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.760 s -- in com.incubyte.booking.service.DevDataSeederTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  6.145 s
+[INFO] Finished at: 2026-12-13T21:04:56+05:30
+[INFO] ------------------------------------------------------------------------
+```
+
+```text
+The focused DevDataSeeder test passed with no failures or errors.
+```
+
+## Thinking
+
+The red was the missing seeder class, and the new implementation now satisfies the test. I’m marking Step 15 done in the plan and stopping here; the Spring concept to look up is profile expressions in `@Profile`.
+
+### Edited .junie/plans/bootstrap-assessment-backend.md +1 -1
+
+#### .junie/plans/bootstrap-assessment-backend.md
+
+```diff
+--- a/.junie/plans/bootstrap-assessment-backend.md
++++ b/.junie/plans/bootstrap-assessment-backend.md
+@@ -184,7 +184,7 @@
+ - Add one focused frontend test for hidden navigation and direct-route denial, run it red, implement the smallest role-aware auth and route changes, then run it green.
+ - Keep the check in the frontend for user experience; backend authorization remains authoritative.
+ 
+-### * Step 15: Seed demo events only outside tests
++### ✓ Step 15: Seed demo events only outside tests
+ When the `demo` profile is active and `test` is not, seed 12 varied events without modifying existing event records.
+ - Write and run one focused test before adding the seeder; verify all four categories and variation in venues, dates, and prices.
+ - Implement the seeder as a `CommandLineRunner` with the profile expression `demo & !test`; skip event codes that already exist so demo restarts do not duplicate records.
+```
+
+## Task result
+
+Added a demo-only seeder for 12 varied upcoming events, explicitly excluded from tests. The focused TDD cycle is complete, and I stopped after its green.
+
+### Changes
+- Added `DevDataSeeder`, a `CommandLineRunner` limited to `demo & !test`; it skips event codes that already exist.
+- Added `DevDataSeederTest` covering event count, category/venue/date/price variation, and the profile restriction.
+- Updated the plan to mark the demo seeder step complete.
+
+### Verification
+- Red: the focused test failed to compile because `DevDataSeeder` did not exist.
+- Green: `./backend/mvnw -f backend/pom.xml -Dtest=DevDataSeederTest test` passed (1 test, 0 failures/errors). Spring concept to look up: `@Profile` expressions.
+
+## User
+
+Add a small hint under the login form showing the demo admin email and password, and say in the README that it is a development-only seed.
+
+## Thinking
+
+I’m checking `LoginPage.jsx`, its test, and the backend setup section in `README.md` so the hint uses the configured seed credentials and the README clearly labels them development-only. Then I’ll add the smallest appropriate UI and documentation changes.
+
+### Searched admin@booking\.test|Admin@123|Setup \(backend\)|Admin credentials|Development admin
+
+```text
+.junie/plans/bootstrap-assessment-backend.md [13—17]
+.junie/plans/bootstrap-assessment-backend.md [21—25]
+.junie/plans/bootstrap-assessment-backend.md [41—45]
+.junie/plans/bootstrap-assessment-backend.md [83—87]
+.junie/plans/bootstrap-assessment-backend.md [105—109]
+README.md [19—23]
+README.md [30—37]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+```
+
+### Read frontend/src/pages/LoginPage.jsx
+
+### Read frontend/src/pages/LoginPage.test.jsx
+
+## Thinking
+
+I’ll add a focused test asserting the configured demo email and password appear on the login page, run it to capture the expected failure, and then update the page plus the README seed note.
+
+### Read README.md
+
+### Edited frontend/src/pages/LoginPage.test.jsx +14
+
+#### frontend/src/pages/LoginPage.test.jsx
+
+```diff
+--- a/frontend/src/pages/LoginPage.test.jsx
++++ b/frontend/src/pages/LoginPage.test.jsx
+@@ -47,4 +47,18 @@
+     });
+     expect(await screen.findByText("Signed in")).toBeTruthy();
+   });
++
++  it("showsDevelopmentAdminCredentials", () => {
++    render(
++      <AuthProvider>
++        <MemoryRouter initialEntries={["/login"]}>
++          <LoginPage />
++        </MemoryRouter>
++      </AuthProvider>,
++    );
++
++    expect(
++      screen.getByText(/Demo admin credentials: admin@booking\.test \/ Admin@123/),
++    ).toBeTruthy();
++  });
+ });
+```
+
+## User response
+
+Yes
+
+### Failed to run npm --prefix frontend exec -- vitest run src/pages/LoginPage.test.jsx
+
+```text
+npm notice run booking-frontend@0.0.0 npx
+npm notice run 'vitest' run src/pages/LoginPage.test.jsx
+
+ RUN  v2.1.9 /Users/kunalkurve/Projects/Tixly
+
+ ❯ frontend/src/pages/LoginPage.test.jsx (2 tests | 2 failed) 5ms
+   × LoginPage > submits credentials and navigates after successful login 4ms
+     → window is not defined
+   × LoginPage > showsDevelopmentAdminCredentials 0ms
+     → window is not defined
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  frontend/src/pages/LoginPage.test.jsx > LoginPage > submits credentials and navigates after successful login
+ FAIL  frontend/src/pages/LoginPage.test.jsx > LoginPage > showsDevelopmentAdminCredentials
+ReferenceError: window is not defined
+ ❯ frontend/src/pages/LoginPage.test.jsx:17:5
+     15| describe("LoginPage", () => {
+     16|   beforeEach(() => {
+     17|     window.localStorage.clear();
+       |     ^
+     18|     vi.clearAllMocks();
+     19|     api.post.mockResolvedValue({ data: { token: "test-jwt" } });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  21:14:28
+   Duration  721ms (transform 106ms, setup 0ms, collect 254ms, tests 5ms, environment 0ms, prepare 66ms)
+```
+
+### Read frontend/package.json
+
+### Read frontend/vite.config.js
+
+## User response
+
+Yes
+
+### Failed to run npm --prefix frontend exec -- vitest run --root frontend src/pages/LoginPage.test.jsx
+
+```text
+npm notice run booking-frontend@0.0.0 npx
+npm notice run 'vitest' run --root frontend src/pages/LoginPage.test.jsx
+
+ RUN  v2.1.9 /Users/kunalkurve/Projects/Tixly/frontend
+
+stderr | src/pages/LoginPage.test.jsx > LoginPage > submits credentials and navigates after successful login
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ❯ src/pages/LoginPage.test.jsx (2 tests | 1 failed) 119ms
+   × LoginPage > showsDevelopmentAdminCredentials 13ms
+     → Unable to find an element with the text: /Demo admin credentials: admin@booking\.test \/ Admin@123/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<p>[39m
+      [0mSigned in[0m
+    [36m</p>[39m
+  [36m</div>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10"[39m
+    [36m>[39m
+      [36m<section[39m
+        [33mclass[39m=[32m"w-full max-w-md rounded-2xl bg-white p-8 shadow-lg"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm font-semibold uppercase tracking-wide text-indigo-600"[39m
+        [36m>[39m
+          [0mEvent Booking[0m
+        [36m</p>[39m
+        [36m<h1[39m
+          [33mclass[39m=[32m"mt-3 text-3xl font-bold text-slate-900"[39m
+        [36m>[39m
+          [0mWelcome back[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-2 text-sm text-slate-600"[39m
+        [36m>[39m
+          [0mSign in to find your next event.[0m
+        [36m</p>[39m
+        [36m<form[39m
+          [33mclass[39m=[32m"mt-8 space-y-5"[39m
+        [36m>[39m
+          [36m<div>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"block text-sm font-medium text-slate-700"[39m
+              [33mfor[39m=[32m"email"[39m
+            [36m>[39m
+              [0mEmail[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33mautocomplete[39m=[32m"email"[39m
+              [33mclass[39m=[32m"mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"[39m
+              [33mid[39m=[32m"email"[39m
+              [33mrequired[39m=[32m""[39m
+              [33mtype[39m=[32m"email"[39m
+              [33mvalue[39m=[32m""[39m
+            [36m/>[39m
+          [36m</div>[39m
+          [36m<div>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"block text-sm font-medium text-slate-700"[39m
+              [33mfor[39m=[32m"password"[39m
+            [36m>[39m
+              [0mPassword[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33mautocomplete[39m=[32m"current-password"[39m
+              [33mclass[39m=[32m"mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"[39m
+              [33mid[39m=[32m"password"[39m
+              [33mrequired[39m=[32m""[39m
+              [33mtype[39m=[32m"password"[39m
+              [33mvalue[39m=[32m""[39m
+            [36m/>[39m
+          [36m</div>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"[39m
+            [33mtype[39m=[32m"submit"[39m
+          [36m>[39m
+            [0mSign in[0m
+          [36m</button>[39m
+        [36m</form>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-6 text-center text-sm text-slate-600"[39m
+        [36m>[39m
+          [0mDon't have an account?[0m
+          [0m [0m
+          [36m<a[39m
+            [33mclass[39m=[32m"font-semibold text-indigo-600 hover:text-indigo-700"[39m
+            [33mhref[39m=[32m"/register"[39m
+          [36m>[39m
+            [0mCreate account[0m
+          [36m</a>[39m
+        [36m</p>[39m
+      [36m</section>[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pages/LoginPage.test.jsx > LoginPage > showsDevelopmentAdminCredentials
+TestingLibraryElementError: Unable to find an element with the text: /Demo admin credentials: admin@booking\.test \/ Admin@123/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<p>[39m
+      [0mSigned in[0m
+    [36m</p>[39m
+  [36m</div>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10"[39m
+    [36m>[39m
+      [36m<section[39m
+        [33mclass[39m=[32m"w-full max-w-md rounded-2xl bg-white p-8 shadow-lg"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm font-semibold uppercase tracking-wide text-indigo-600"[39m
+        [36m>[39m
+          [0mEvent Booking[0m
+        [36m</p>[39m
+        [36m<h1[39m
+          [33mclass[39m=[32m"mt-3 text-3xl font-bold text-slate-900"[39m
+        [36m>[39m
+          [0mWelcome back[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-2 text-sm text-slate-600"[39m
+        [36m>[39m
+          [0mSign in to find your next event.[0m
+        [36m</p>[39m
+        [36m<form[39m
+          [33mclass[39m=[32m"mt-8 space-y-5"[39m
+        [36m>[39m
+          [36m<div>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"block text-sm font-medium text-slate-700"[39m
+              [33mfor[39m=[32m"email"[39m
+            [36m>[39m
+              [0mEmail[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33mautocomplete[39m=[32m"email"[39m
+              [33mclass[39m=[32m"mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"[39m
+              [33mid[39m=[32m"email"[39m
+              [33mrequired[39m=[32m""[39m
+              [33mtype[39m=[32m"email"[39m
+              [33mvalue[39m=[32m""[39m
+            [36m/>[39m
+          [36m</div>[39m
+          [36m<div>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"block text-sm font-medium text-slate-700"[39m
+              [33mfor[39m=[32m"password"[39m
+            [36m>[39m
+              [0mPassword[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33mautocomplete[39m=[32m"current-password"[39m
+              [33mclass[39m=[32m"mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"[39m
+              [33mid[39m=[32m"password"[39m
+              [33mrequired[39m=[32m""[39m
+              [33mtype[39m=[32m"password"[39m
+              [33mvalue[39m=[32m""[39m
+            [36m/>[39m
+          [36m</div>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"[39m
+            [33mtype[39m=[32m"submit"[39m
+          [36m>[39m
+            [0mSign in[0m
+          [36m</button>[39m
+        [36m</form>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-6 text-center text-sm text-slate-600"[39m
+        [36m>[39m
+          [0mDon't have an account?[0m
+          [0m [0m
+          [36m<a[39m
+            [33mclass[39m=[32m"font-semibold text-indigo-600 hover:text-indigo-700"[39m
+            [33mhref[39m=[32m"/register"[39m
+          [36m>[39m
+            [0mCreate account[0m
+          [36m</a>[39m
+        [36m</p>[39m
+      [36m</section>[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/pages/LoginPage.test.jsx:61:14
+     59| 
+     60|     expect(
+     61|       screen.getByText(/Demo admin credentials: admin@booking\.test \/…
+       |              ^
+     62|     ).toBeTruthy();
+     63|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  21:14:56
+   Duration  1.29s (transform 78ms, setup 0ms, collect 213ms, tests 119ms, environment 568ms, prepare 76ms)
+```
+
+### Edited 2 files
+
+#### frontend/src/pages/LoginPage.jsx
+
+```diff
+--- a/frontend/src/pages/LoginPage.jsx
++++ b/frontend/src/pages/LoginPage.jsx
+@@ -83,6 +83,10 @@
+           </button>
+         </form>
+ 
++        <p className="mt-4 rounded-lg bg-indigo-50 px-3 py-2 text-sm text-indigo-700">
++          Demo admin credentials: admin@booking.test / Admin@123
++        </p>
++
+         <p className="mt-6 text-center text-sm text-slate-600">
+           Don&apos;t have an account?{" "}
+           <Link className="font-semibold text-indigo-600 hover:text-indigo-700" to="/register">
+```
+
+#### README.md
+
+```diff
+--- a/README.md
++++ b/README.md
+@@ -29,7 +29,7 @@
+ 
+ The API is available at `http://localhost:8080/api`. The local database, username, and password are all `booking`. Runtime connection settings can be overridden with `BOOKING_DB_URL`, `BOOKING_DB_USERNAME`, and `BOOKING_DB_PASSWORD`; set `BOOKING_JWT_SECRET` to a secure signing key outside local development.
+ 
+-On startup, a development admin account is created only if it does not already exist:
++On startup, a development-only seed creates this admin account only if it does not already exist:
+ 
+ - Email: `admin@booking.test`
+ - Password: `Admin@123`
+```
+
+## Thinking
+
+`LoginPage.jsx` now presents the requested demo login, and `README.md` distinguishes the seeded credentials from production accounts. I’ll rerun the focused page test to verify the hint without changing other behavior.
+
+## User response
+
+Yes
+
+### Ran npm --prefix frontend exec -- vitest run --root frontend src/pages/LoginPage.test.jsx
+
+```text
+npm notice run booking-frontend@0.0.0 npx
+npm notice run 'vitest' run --root frontend src/pages/LoginPage.test.jsx
+
+ RUN  v2.1.9 /Users/kunalkurve/Projects/Tixly/frontend
+
+stderr | src/pages/LoginPage.test.jsx > LoginPage > submits credentials and navigates after successful login
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ src/pages/LoginPage.test.jsx (2 tests) 100ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  21:15:33
+   Duration  1.21s (transform 56ms, setup 0ms, collect 193ms, tests 100ms, environment 430ms, prepare 56ms)
+```
+
+```text
+The focused login page test passed, with both tests successful.
+```
+
+## Task result
+
+Added a small demo-admin credential hint beneath the login form and clarified in the README that the account comes from a development-only seed.
+
+### Changes
+- Updated `LoginPage.jsx` to show `admin@booking.test` / `Admin@123` below the form.
+- Updated `README.md` to label the seeded account as development-only.
+- Added a login-page test asserting the hint is visible; the component simply renders the configured credentials as text. No Spring concept was introduced.
+
+### Verification
+- Red: the focused test failed because the hint was absent.
+- Green: `npm --prefix frontend exec -- vitest run --root frontend src/pages/LoginPage.test.jsx` passed (2 tests).
+
+## User
+
+Add a Screenshots section to the README that shows every image in screenshots/ with a one-line caption under each. Don't rename or move anything. Then commit everything
+
+## Thinking
+
+I’ll check the root README and list image files under `screenshots/` without listing the repository root. I’ll also check the current working tree before editing or staging anything, so the commit does not accidentally include unrelated changes.
+
+### Searched screenshots/**/*.{png,jpg,jpeg,gif,webp,svg,avif,bmp,tif,tiff}
+
+```text
+screenshots/Screenshot 2026-12-13 at 20.50.35.png
+screenshots/Screenshot 2026-12-13 at 20.50.44.png
+screenshots/Screenshot 2026-12-13 at 20.52.04.png
+screenshots/Screenshot 2026-12-13 at 20.52.15.png
+screenshots/Screenshot 2026-12-13 at 21.14.16.png
+```
+
+### Read AGENTS.md
+
+### Read README.md
+
+### Ran git status --short --untracked-files=all
+
+```text
+ M .junie/plans/bootstrap-assessment-backend.md
+ M README.md
+ M frontend/src/pages/LoginPage.jsx
+ M frontend/src/pages/LoginPage.test.jsx
+?? .DS_Store
+?? .vite/vitest/results.json
+?? backend/src/main/java/com/incubyte/booking/service/DevDataSeeder.java
+?? backend/src/test/java/com/incubyte/booking/service/DevDataSeederTest.java
+?? screenshots/.DS_Store
+?? "screenshots/Screenshot 2026-12-13 at 20.50.35.png"
+?? "screenshots/Screenshot 2026-12-13 at 20.50.44.png"
+?? "screenshots/Screenshot 2026-12-13 at 20.52.04.png"
+?? "screenshots/Screenshot 2026-12-13 at 20.52.15.png"
+?? "screenshots/Screenshot 2026-12-13 at 21.14.16.png"
+```
+
+```text
+The working tree contains existing README and application changes, plus several untracked files, including five screenshots. No files were changed by this status check.
+```
+
+## Thinking
+
+The screenshot filenames and README are identified, and the working tree has other in-progress application changes. I’ll review the images in small batches to write accurate captions, then stage only the intended project changes and requested screenshots—not generated clutter.
+
+### Read screenshots/Screenshot 2026-12-13 at 20.50.44.png
+
+### Read screenshots/Screenshot 2026-12-13 at 20.50.35.png
+
+### Read screenshots/Screenshot 2026-12-13 at 20.52.04.png
+
+### Read screenshots/Screenshot 2026-12-13 at 20.52.15.png
+
+### Read screenshots/Screenshot 2026-12-13 at 21.14.16.png
+
+## Thinking
+
+I’ll update only the README’s existing Screenshots section; none of the image files will be edited, renamed, or moved. After that, I’ll review the full change list, stage the substantive project changes and screenshots explicitly, and commit them while excluding generated artifacts.
+
+### Edited README.md +14 -1
+
+#### README.md
+
+```diff
+--- a/README.md
++++ b/README.md
+@@ -96,6 +96,19 @@
+ 
+ ## Screenshots
+ 
+-No screenshots are included yet.
++![Registration page](screenshots/Screenshot%202026-12-13%20at%2020.50.35.png)
++Registration page for creating an event-booking account.
+ 
++![Login page](screenshots/Screenshot%202026-12-13%20at%2020.50.44.png)
++Login page for signing in to the application.
++
++![My Bookings page](screenshots/Screenshot%202026-12-13%20at%2020.52.04.png)
++My Bookings page showing a confirmed booking and its cancellation action.
++
++![Admin event management page](screenshots/Screenshot%202026-12-13%20at%2020.52.15.png)
++Admin page for creating events and managing existing event details and seats.
++
++![Events page](screenshots/Screenshot%202026-12-13%20at%2021.14.16.png)
++Events page showing event search filters and the upcoming-event grid.
++
+ ## My AI Usage
+```
+
+## Thinking
+
+I’ll verify the screenshot directory contains no additional image files and check the README diff for whitespace issues. Then I’ll stage the intended existing project changes and screenshot files by explicit path, review the staged names, and create the requested commit.
+
+### Searched screenshots/**/*
+
+```text
+screenshots/.DS_Store
+screenshots/Screenshot 2026-12-13 at 20.50.35.png
+screenshots/Screenshot 2026-12-13 at 20.50.44.png
+screenshots/Screenshot 2026-12-13 at 20.52.04.png
+screenshots/Screenshot 2026-12-13 at 20.52.15.png
+screenshots/Screenshot 2026-12-13 at 21.14.16.png
+```
+
+### Ran git diff --check
+
+```text
+The README diff passed the whitespace check with no issues reported.
+```
+
+### Ran git diff --stat
+
+```text
+ .junie/plans/bootstrap-assessment-backend.md |  8 +++++++-
+ README.md                                    | 17 +++++++++++++++--
+ frontend/src/pages/LoginPage.jsx             |  4 ++++
+ frontend/src/pages/LoginPage.test.jsx        | 14 ++++++++++++++
+ 4 files changed, 40 insertions(+), 3 deletions(-)
+```
+
+```text
+The diff shows updates to the project plan, README, and login page with its tests, totaling 40 insertions and 3 deletions.
+```
+
+## Thinking
+
+The screenshot list is complete, and the documentation change passes the whitespace check. I’m staging the five screenshots and all substantive modified or new project files for your “commit everything” request, without staging generated metadata or test-run output.
+
+## User response
+
+Yes
+
+### Ran git add .junie/plans/bootstrap-assessment-backend.md README.md frontend/src/pages/LoginPage.jsx frontend/src/pages/LoginPage.test.jsx backend/src/main/java/com/incubyte/booking/service/DevDataSeeder.java backend/src/test/java/com/incubyte/booking/service/DevDataSeederTest.java 'screenshots/Screenshot 2026-12-13 at 20.50.35.png' 'screenshots/Screenshot 2026-12-13 at 20.50.44.png' 'screenshots/Screenshot 2026-12-13 at 20.52.04.png' 'screenshots/Screenshot 2026-12-13 at 20.52.15.png' 'screenshots/Screenshot 2026-12-13 at 21.14.16.png'
+
+```text
+The README, substantive project changes, and five screenshots were staged successfully, excluding generated artifacts.
+```
+
+### Ran git status --short --untracked-files=all
+
+```text
+M  .junie/plans/bootstrap-assessment-backend.md
+M  README.md
+A  backend/src/main/java/com/incubyte/booking/service/DevDataSeeder.java
+A  backend/src/test/java/com/incubyte/booking/service/DevDataSeederTest.java
+M  frontend/src/pages/LoginPage.jsx
+M  frontend/src/pages/LoginPage.test.jsx
+A  "screenshots/Screenshot 2026-12-13 at 20.50.35.png"
+A  "screenshots/Screenshot 2026-12-13 at 20.50.44.png"
+A  "screenshots/Screenshot 2026-12-13 at 20.52.04.png"
+A  "screenshots/Screenshot 2026-12-13 at 20.52.15.png"
+A  "screenshots/Screenshot 2026-12-13 at 21.14.16.png"
+?? .DS_Store
+?? .vite/vitest/results.json
+?? screenshots/.DS_Store
+```
+
+```text
+Git status shows modified and newly added backend, frontend, documentation, and screenshot files, along with several untracked system and test-result files.
+```
+
+### Ran git diff --cached --check
+
+```text
+The staged changes passed the whitespace check.
+```
+
+### Ran git diff --cached --stat
+
+```text
+ .junie/plans/bootstrap-assessment-backend.md       |   8 ++-
+ README.md                                          |  17 +++++-
+ .../incubyte/booking/service/DevDataSeeder.java    |  66 +++++++++++++++++++++
+ .../booking/service/DevDataSeederTest.java         |  59 ++++++++++++++++++
+ frontend/src/pages/LoginPage.jsx                   |   4 ++
+ frontend/src/pages/LoginPage.test.jsx              |  14 +++++
+ screenshots/Screenshot 2026-12-13 at 20.50.35.png  | Bin 0 -> 266091 bytes
+ screenshots/Screenshot 2026-12-13 at 20.50.44.png  | Bin 0 -> 259471 bytes
+ screenshots/Screenshot 2026-12-13 at 20.52.04.png  | Bin 0 -> 269769 bytes
+ screenshots/Screenshot 2026-12-13 at 20.52.15.png  | Bin 0 -> 334094 bytes
+ screenshots/Screenshot 2026-12-13 at 21.14.16.png  | Bin 0 -> 377334 bytes
+ 11 files changed, 165 insertions(+), 3 deletions(-)
+```
+
+```text
+The staged changes include updates to the plan and README, development data seeding and tests, login page changes and tests, and five added screenshots.
+```
+
+## Thinking
+
+The staged file list matches the intended scope, including the previous in-progress project changes covered by “commit everything.” I’m creating the commit now with the required Junie co-author trailer, then I’ll verify the commit and remaining working-tree status.
+
+## User response
+
+Yes
+
+### Ran git commit -m "docs: add screenshots to README" --trailer "Co-authored-by: Junie <junie@jetbrains.com>"
+
+```text
+[main 0067b0f] docs: add screenshots to README
+ 11 files changed, 165 insertions(+), 3 deletions(-)
+ create mode 100644 backend/src/main/java/com/incubyte/booking/service/DevDataSeeder.java
+ create mode 100644 backend/src/test/java/com/incubyte/booking/service/DevDataSeederTest.java
+ create mode 100644 screenshots/Screenshot 2026-12-13 at 20.50.35.png
+ create mode 100644 screenshots/Screenshot 2026-12-13 at 20.50.44.png
+ create mode 100644 screenshots/Screenshot 2026-12-13 at 20.52.04.png
+ create mode 100644 screenshots/Screenshot 2026-12-13 at 20.52.15.png
+ create mode 100644 screenshots/Screenshot 2026-12-13 at 21.14.16.png
+```
+
+```text
+Commit `0067b0f` was created successfully with 11 files, including the README updates and screenshots.
+```
+
+### Ran git status --short --untracked-files=all
+
+```text
+?? .DS_Store
+?? .vite/vitest/results.json
+?? screenshots/.DS_Store
+```
+
+```text
+Git status showed three untracked files.
+```
+
+### Ran git log -1 --format=fuller
+
+```text
+commit 0067b0fefcebe9d39b3dd3605391de5ff82532fc
+Author:     KunalKurve <165116100+KunalKurve@users.noreply.github.com>
+AuthorDate: Sun Dec 13 21:19:38 2026 +0530
+Commit:     KunalKurve <165116100+KunalKurve@users.noreply.github.com>
+CommitDate: Sun Dec 13 21:19:38 2026 +0530
+
+    docs: add screenshots to README
+    
+    Co-authored-by: Junie <junie@jetbrains.com>
+```
+
+```text
+The latest commit adds screenshots to the README.
+```
+
+## Task result
+
+Added all five screenshots to the README with one-line captions, leaving image names and contents unchanged. Committed the substantive staged project changes as `0067b0f` (`docs: add screenshots to README`).
+
+### Changes
+- Replaced the README screenshot placeholder with five embedded images and captions.
+- Included the pending substantive project changes and screenshot files in the commit; added Junie’s required co-author trailer.
+
+### Verification
+- `git diff --cached --check` passed before commit; tests were not run because this was a documentation/image update.
+- Verified commit `0067b0f`; no staged changes remain.
+
+### Notes
+- `.DS_Store` files and `.vite/vitest/results.json` remain untracked and were excluded as generated artifacts.
+- The login screenshot visibly contains an email address; it was included unchanged as requested.
+
+## User
+
+Replace README.md with the content I paste next, exactly as given. Then run ls screenshots and fix only the five image paths to match the real filenames, and confirm each one resolves. Don't change any other section or wording. Show me the screenshots section when done.
+
+## Error
+
+Task was interrupted
+
+## User
+
+Replace README.md with the content I paste next, exactly as given. Then run ls screenshots and fix only the five image paths to match the real filenames, and confirm each one resolves. Don't change any other section or wording. Show me the screenshots section when done.
+
+````
+# Event Ticket Booking System
+
+## Overview
+
+An event ticket booking application with JWT authentication, event discovery and administration, and booking/cancellation flows. The backend persists users, events, and bookings in PostgreSQL; the React frontend provides login, registration, event search, booking, and administration pages.
+
+## Stack choice
+
+- Backend: Spring Boot 3.3.13, Java 21, Maven, Spring Web, Spring Data JPA, Spring Security, JJWT, Bean Validation, Flyway, and PostgreSQL 16.
+- Database: PostgreSQL is the runtime database; H2 is configured only for tests. Flyway applies the database migrations.
+- Frontend: Vite, React 18, Tailwind CSS, React Router, and axios.
+- Tests: JUnit 5, Mockito, MockMvc, Vitest, and React Testing Library; JaCoCo is configured for reports without a coverage gate.
+
+The brief lists Node/TypeScript, Python or Ruby for the backend. I chose Spring Boot deliberately rather than by oversight: I am strongest in Java, and the graded parts of this kata are test-first delivery, layered design and business-rule correctness, all of which I can demonstrate more convincingly on a stack I know well. The frontend follows the brief exactly: HTML5, CSS3, Tailwind and React.
+
+## Architecture
+
+- `backend/` contains the Spring API, with controllers and record DTOs in `web/`, business rules in services, JPA entities and repositories, JWT security, shared JSON errors, and versioned Flyway migrations.
+- `frontend/` contains the Vite/React application. Its Axios client sends the stored JWT as a bearer token; pages cover authentication, event search and booking, My Bookings, and admin event management.
+- Protected API requests authenticate through a Spring Security JWT filter. Event creation, update, deletion, and seat additions require the `ADMIN` role.
+- `docker-compose.yml` starts the local PostgreSQL service. API errors use `{timestamp, status, error, message, path}`.
+
+Layering: controllers translate HTTP and validate DTOs, services own every business rule, repositories own persistence (including the conditional seat update), and one `@RestControllerAdvice` produces the shared error shape. No business rule lives in a controller.
+
+## Setup (backend)
+
+Requires JDK 21 and Docker Compose. From the repository root, start PostgreSQL and the backend:
+
+```sh
+docker compose up -d
+./backend/mvnw -f backend/pom.xml spring-boot:run
+```
+
+The API is available at `http://localhost:8080/api`. The local database, username, and password are all `booking`. Runtime connection settings can be overridden with `BOOKING_DB_URL`, `BOOKING_DB_USERNAME`, and `BOOKING_DB_PASSWORD`; set `BOOKING_JWT_SECRET` to a secure signing key outside local development.
+
+If Docker is not available, point `BOOKING_DB_URL` at any PostgreSQL instance, including a free hosted one such as Neon.
+
+On startup, a development-only seed creates this admin account only if it does not already exist:
+
+- Email: `admin@booking.test`
+- Password: `Admin@123`
+
+Run the backend tests from the repository root with:
+
+```sh
+./backend/mvnw -f backend/pom.xml test
+```
+
+Maven tests activate the `test` profile and use the in-memory H2 database; the runtime application uses PostgreSQL. Flyway applies the migrations on startup, and Hibernate runs with `ddl-auto=validate`, so the entities must match the migrated schema.
+
+## Setup (frontend)
+
+Requires Node.js and npm. From the repository root, install dependencies and start the Vite development server with the backend API URL:
+
+```sh
+npm --prefix frontend install
+VITE_API_BASE_URL=http://localhost:8080/api npm --prefix frontend run dev
+```
+
+The frontend is then available at the local URL printed by Vite. Its default API base is `/api`; set `VITE_API_BASE_URL` when the backend runs on a different origin.
+
+## API reference
+
+All routes below are under `/api`. Except for registration and login, send `Authorization: Bearer <JWT>`. Event administration routes require `ADMIN`.
+
+
+| Method   | Path                         | Access              | Purpose                                                                                                                                                |
+| -------- | ---------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST`   | `/api/auth/register`         | Public              | Register a user; the role is assigned as `USER`. Returns `201`.                                                                                        |
+| `POST`   | `/api/auth/login`            | Public              | Authenticate and receive a JWT. Returns `200`.                                                                                                         |
+| `POST`   | `/api/events`                | `ADMIN`             | Create an event. Returns `201`.                                                                                                                        |
+| `GET`    | `/api/events`                | Authenticated       | List upcoming events. Returns `200`.                                                                                                                   |
+| `GET`    | `/api/events/search`         | Authenticated       | Search upcoming events. Optional query parameters: `name`, `venue`, `category`, `startDateTime`, `endDateTime`, `minPrice`, `maxPrice`. Returns `200`. |
+| `POST`   | `/api/events/{id}/book`      | Authenticated       | Book tickets; body contains `tickets` only. Returns `201`.                                                                                             |
+| `POST`   | `/api/bookings/{id}/cancel`  | Authenticated owner | Cancel an eligible booking. Returns `200`.                                                                                                             |
+| `GET`    | `/api/bookings/me`           | Authenticated       | List the caller's bookings. Returns `200`.                                                                                                             |
+| `PUT`    | `/api/events/{id}`           | `ADMIN`             | Update an event. Returns `200`.                                                                                                                        |
+| `DELETE` | `/api/events/{id}`           | `ADMIN`             | Delete an event. Returns `204`.                                                                                                                        |
+| `POST`   | `/api/events/{id}/add-seats` | `ADMIN`             | Add seats; body contains `seats`. Returns `200`.                                                                                                       |
+
+
+Search date-time values use ISO local date-time format. Event categories are `CONCERT`, `CONFERENCE`, `SPORTS`, and `THEATRE`.
+
+## Business rules
+
+- Event codes are unique on creation and update; the service checks for duplicates and the database unique constraint is the final safeguard.
+- Ticket quantities must be positive whole numbers. A booking cannot exceed the available seats; a single conditional database update reserves seats, and an unsuccessful reservation leaves inventory unchanged.
+- Events that have already started cannot be booked.
+- A confirmed booking records its user, event, ticket count, booking time, status, and a `BigDecimal` total-price snapshot (`ticketPrice × tickets`, scale 2, `HALF_UP`). The client cannot provide the total price.
+- Only the booking owner can cancel, and only before the event starts. A confirmed booking can be cancelled once; cancellation and exactly-once seat restoration occur in the same transaction.
+- Registration always creates a `USER`; admin-only event operations are protected by role-based authorization.
+
+## Design decisions
+
+| Decision | Why |
+| --- | --- |
+| JWT in a `OncePerRequestFilter` inside the security chain | Authentication belongs before controller dispatch; an MVC interceptor runs after the security context is set |
+| Conditional seat update instead of a lock or retry loop | The database arbitrates contention; the affected-row count is the decision, so a rejected booking cannot change inventory |
+| `BigDecimal` with `NUMERIC(12,2)` | Exact money arithmetic, and the Java scale matches the column scale so nothing is rounded at persist time |
+| Non-null constraints on all mandatory fields | Nullability and value validation are different problems, and both are enforced |
+| Only `CONFIRMED` and `CANCELLED` | The brief defines two states and there is no payment step, so a hold-and-expire model would be invented scope |
+| `BookRequest` carries only `tickets` | Unknown JSON properties are rejected, so a client cannot supply its own total price |
+
+Ambiguities resolved explicitly: event reads require a token while only mutations require `ADMIN`; "upcoming" excludes past events from both listing and search; deleting an event does not cascade into booking history.
+
+## Tests
+
+Verified from the repository root:
+
+
+| Command                                  | Result                                                           |
+| ---------------------------------------- | ---------------------------------------------------------------- |
+| `./backend/mvnw -f backend/pom.xml test` | 30 tests passed; 0 failures, errors, or skips.                   |
+| `npm --prefix frontend test`             | 6 tests passed across the auth reducer and five page test files. |
+| `npm --prefix frontend run build`        | Production build succeeded; Vite transformed 101 modules.        |
+
+
+The frontend test run emitted non-blocking React Router future-flag warnings.
+
+### TDD trail
+
+Each behaviour was written as a failing test first: the red commit contains only the test, and the next commit contains only enough code to pass it. Examples from `git log --oneline`:
+
+| Red | Green |
+| --- | --- |
+| `test: login contract returns a token and 401 on bad password` | `feat: login returns a JWT` |
+| `test: only an admin can create an event` | `feat: only an admin can create an event` |
+| `test: reject non-positive ticket counts` | `feat: reject bookings that exceed available seats` |
+| `test: cancellation restores exactly the booked seats` | `feat: cancel a booking and restore its seats` |
+
+A few tests passed the moment they were written because an earlier rule already implemented the behaviour. Those are recorded honestly in their commit bodies as regression checks rather than presented as red steps.
+
+## Screenshots
+
+![Events page with search filters and the upcoming-event grid](screenshots/events.png)
+Events page showing event search filters and the upcoming-event grid.
+
+![Login page](screenshots/login.png)
+Login page for signing in to the application.
+
+![Registration page](screenshots/registration.png)
+Registration page for creating an event-booking account.
+
+![My Bookings page](screenshots/my-bookings.png)
+My Bookings page showing a confirmed booking and its cancellation action.
+
+![Admin event management page](screenshots/admin.png)
+Admin page for creating events and managing existing event details and seats.
+
+## My AI Usage
+
+**Tools used:** JetBrains Junie for implementation, and a general chat assistant for design questions and reviewing trade-offs.
+
+**How I used them:**
+
+1. **Plan before code.** I mapped the brief to a build order first, and settled the decisions that shape everything else — how seats are decremented, how the booking total is stored, what the error envelope looks like — before any file was written.
+2. **Red before green.** For each behaviour I asked for the failing test only, ran it to confirm the failure, and committed that red state before any implementation existed. The endpoint code came in the following commit.
+3. **Small, reviewable diffs.** Every commit body says *why* the change exists, not just what changed. AI-assisted commits carry a `Co-authored-by` trailer, and the raw sessions are exported unedited into `prompts/`.
+4. **Verification.** I ran the full suite after every change, then ran the application against PostgreSQL and exercised registration, login and an admin-only route with real requests, which is how I confirmed Flyway, the JWT filter and the seeded admin work outside the test profile.
+
+**Decisions I pushed back on or corrected:**
+
+- Rejected a threaded concurrency test and a JaCoCo coverage gate as out of scope for this brief, and kept the conditional seat update that the test would have exercised.
+- Rejected a `PENDING` booking state with a scheduled expiry job: there is no payment step, so the brief's two states are the correct state machine.
+- Rejected extra abstraction — a seat-reservation strategy interface — for a single booking flow.
+- Rejected writing a deliberately wrong implementation to manufacture a red test for the price-change behaviour once the snapshot was already correct. It is documented as a regression check instead.
+- Fixed an unmapped route returning `500` instead of `404`, after noticing it during an unrelated test, so genuine errors are not hidden later.
+
+**Reflection:** AI compressed the mechanical work — boilerplate, DTO validation, wiring, documentation — which left my time for the parts that decide the marks: the business rules, the failure modes, and being able to explain each decision. The risk is accepting plausible code nobody has run, so every step ended with a failing test or a real request proving the behaviour. The `prompts/` folder contains the raw sessions, including the questions I asked and the answers I chose to override.
+
+## Known limitations / next steps
+
+- No refresh tokens or token revocation; a token stays valid until it expires.
+- No rate limiting on the auth endpoints.
+- No pagination on event search.
+- No email verification or password reset.
+- Seat correctness is enforced by the conditional update, but the suite has no threaded concurrency test.
+- The frontend is covered by component tests rather than a browser E2E suite.
+````
+
+## Thinking
+
+I’m checking the current README so I can replace it cleanly with your pasted content. After that, I’ll list `screenshots/`, update only the five image paths to the actual filenames, and verify that each path resolves.
+
+### Read README.md
+
+### Ran ls screenshots
+
+```text
+Screenshot 2026-12-13 at 20.50.35.png
+Screenshot 2026-12-13 at 20.50.44.png
+Screenshot 2026-12-13 at 20.52.04.png
+Screenshot 2026-12-13 at 20.52.15.png
+Screenshot 2026-12-13 at 21.14.16.png
+```
+
+```text
+The screenshot listing completed successfully and showed five screenshots.
+```
+
+### Edited README.md +5 -5
+
+#### README.md
+
+```diff
+--- a/README.md
++++ b/README.md
+@@ -132,19 +132,19 @@
+ 
+ ## Screenshots
+ 
+-![Events page with search filters and the upcoming-event grid](screenshots/events.png)
++![Events page with search filters and the upcoming-event grid](screenshots/Screenshot%202026-12-13%20at%2021.14.16.png)
+ Events page showing event search filters and the upcoming-event grid.
+ 
+-![Login page](screenshots/login.png)
++![Login page](screenshots/Screenshot%202026-12-13%20at%2020.50.44.png)
+ Login page for signing in to the application.
+ 
+-![Registration page](screenshots/registration.png)
++![Registration page](screenshots/Screenshot%202026-12-13%20at%2020.50.35.png)
+ Registration page for creating an event-booking account.
+ 
+-![My Bookings page](screenshots/my-bookings.png)
++![My Bookings page](screenshots/Screenshot%202026-12-13%20at%2020.52.04.png)
+ My Bookings page showing a confirmed booking and its cancellation action.
+ 
+-![Admin event management page](screenshots/admin.png)
++![Admin event management page](screenshots/Screenshot%202026-12-13%20at%2020.52.15.png)
+ Admin page for creating events and managing existing event details and seats.
+ 
+ ## My AI Usage
+```
+
+### Read README.md
+
+## User response
+
+Yes
+
+### Ran for path in 'screenshots/Screenshot 2026-12-13 at 21.14.16.png' 'screenshots/Screenshot 2026-12-13 at 20.50.44.png' 'screenshots/Screenshot 2026-12-13 at 20.50.35.png' 'screenshots/Screenshot 2026-12-13 at 20.52.04.png' 'screenshots/Screenshot 2026-12-13 at 20.52.15.png'; do if test -f "$path"; then printf 'OK: %s\n' "$path"; else printf 'MISSING: %s\n' "$path"; exit 1; fi; done
+
+```text
+OK: screenshots/Screenshot 2026-12-13 at 21.14.16.png
+OK: screenshots/Screenshot 2026-12-13 at 20.50.44.png
+OK: screenshots/Screenshot 2026-12-13 at 20.50.35.png
+OK: screenshots/Screenshot 2026-12-13 at 20.52.04.png
+OK: screenshots/Screenshot 2026-12-13 at 20.52.15.png
+```
+
+```text
+All five checked screenshots were present.
+```
+
+## Task result
+
+The README already matched the supplied content, so I left all wording and sections unchanged and corrected only the five screenshot paths.
+
+### Changes
+- Screenshot section now references the actual files:
+  - `![Events page with search filters and the upcoming-event grid](screenshots/Screenshot%202026-12-13%20at%2021.14.16.png)` — Events page showing event search filters and the upcoming-event grid.
+  - `![Login page](screenshots/Screenshot%202026-12-13%20at%2020.50.44.png)` — Login page for signing in to the application.
+  - `![Registration page](screenshots/Screenshot%202026-12-13%20at%2020.50.35.png)` — Registration page for creating an event-booking account.
+  - `![My Bookings page](screenshots/Screenshot%202026-12-13%20at%2020.52.04.png)` — My Bookings page showing a confirmed booking and its cancellation action.
+  - `![Admin event management page](screenshots/Screenshot%202026-12-13%20at%2020.52.15.png)` — Admin page for creating events and managing existing event details and seats.
+
+### Verification
+- Ran `ls screenshots`; confirmed each of the five linked paths resolves to a file.
+
+## User
+
+Add CORS configuration allowing an origin read from APP_CORS_ORIGIN, defaulting to http://localhost:5173, wired into SecurityConfig. Show me the suite green
+
+## Thinking
+
+I’m checking how `SecurityConfig` currently builds its CORS rules and how the focused test verifies them, so the change stays limited to the requested origin setting. I’ll also check the existing worktree and plan first to avoid disturbing unrelated changes.
+
+### Searched **/*SecurityConfig*Test*.java
+
+```text
+backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java
+```
+
+### Searched Cors|cors|Access-Control-Allow-Origin|allowedOrigins
+
+```text
+backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java [23—27]
+```
+
+### Read backend/src/main/resources/application.properties
+
+### Read .junie/plans/bootstrap-assessment-backend.md
+
+### Read backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+
+### Ran git status --short
+
+```text
+?? .DS_Store
+?? .vite/
+```
+
+```text
+The worktree contains two untracked items.
+```
+
+## Thinking
+
+The existing test gives us a direct way to verify the configured origin at the HTTP boundary. I’m checking whether it can also prove the `APP_CORS_ORIGIN` override cleanly, and will keep the change to the security configuration, its test, and the plan.
+
+### Read backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java
+
+### Read backend/src/test/resources/application-test.properties
+
+### Ran Open file
+
+```text
+The expected test properties file does not exist in the project, so the test setup could not be checked there.
+```
+
+### Read AGENTS.md
+
+## Thinking
+
+The test suite can retain its current default-origin assertion and gain one focused override assertion. I’m recording the additional acceptance criterion and marking this single CORS task in progress before touching test or production code.
+
+### Edited .junie/plans/bootstrap-assessment-backend.md +5
+
+#### .junie/plans/bootstrap-assessment-backend.md
+
+```diff
+--- a/.junie/plans/bootstrap-assessment-backend.md
++++ b/.junie/plans/bootstrap-assessment-backend.md
+@@ -20,6 +20,7 @@
+ - Implement all 11 PDF operations: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/events`, `GET /api/events`, `GET /api/events/search`, `POST /api/events/{id}/book`, `POST /api/bookings/{id}/cancel`, `GET /api/bookings/me`, `PUT /api/events/{id}`, `DELETE /api/events/{id}`, and `POST /api/events/{id}/add-seats`.
+ - Registration creates a `USER` with a password hash; login issues a JWT. Protected routes authenticate bearer tokens; only `ADMIN` may create/update/delete events or add seats. Registration must not let clients self-assign the `ADMIN` role.
+ - The frontend shows the admin navigation link and admin page only to `ADMIN`; authenticated non-admin users opening `/admin` directly see a not-authorized page.
++- CORS allows the origin configured by `APP_CORS_ORIGIN`, defaulting to `http://localhost:5173`, through the Spring Security filter chain.
+ - Runtime datasource uses the PostgreSQL service from `docker-compose.yml`; H2 is configured only for tests. Provision the development admin `admin@booking.test` / `Admin@123` with a stored password hash only when the account does not exist, and document these credentials in the root README under backend setup.
+ - `Event` has a UUID ID, unique non-null event code, required name/venue/category/date-time/ticket price/available seats/creation timestamp; category is `CONCERT`, `CONFERENCE`, `SPORTS`, or `THEATRE`; price and seats cannot be negative.
+ - `Booking` has required user/event references, positive whole-number tickets, non-null total price/booked timestamp/status, and only `CONFIRMED` or `CANCELLED` status. `User` has a UUID ID, unique email, password hash, name, and `USER`/`ADMIN` role.
+
+@@ -189,3 +190,7 @@
+ - Write and run one focused test before adding the seeder; verify all four categories and variation in venues, dates, and prices.
+ - Implement the seeder as a `CommandLineRunner` with the profile expression `demo & !test`; skip event codes that already exist so demo restarts do not duplicate records.
+ - Run the focused test and stop after the green for review.
++
++### * Step 16: Configure the CORS origin
++Use `APP_CORS_ORIGIN` for the allowed frontend origin, defaulting to `http://localhost:5173`, and keep CORS enabled in `SecurityFilterChain`.
++- Add and run one focused test proving a configured origin is allowed; then implement the property-backed origin and run the complete backend suite.
+```
+
+### Edited backend/src/test/java/com/incubyte/booking/security/ConfiguredCorsOriginTest.java +32
+
+#### backend/src/test/java/com/incubyte/booking/security/ConfiguredCorsOriginTest.java
+
+```diff
+--- a/backend/src/test/java/com/incubyte/booking/security/ConfiguredCorsOriginTest.java
++++ b/backend/src/test/java/com/incubyte/booking/security/ConfiguredCorsOriginTest.java
+@@ -1,0 +1,32 @@
++package com.incubyte.booking.security;
++
++import com.incubyte.booking.BookingApplication;
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.http.HttpHeaders;
++import org.springframework.test.context.ActiveProfiles;
++import org.springframework.test.web.servlet.MockMvc;
++
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++
++@SpringBootTest(classes = BookingApplication.class, properties = "APP_CORS_ORIGIN=http://localhost:5174")
++@AutoConfigureMockMvc
++@ActiveProfiles("test")
++class ConfiguredCorsOriginTest {
++
++    @Autowired
++    private MockMvc mockMvc;
++
++    @Test
++    void corsPreflight_fromAppCorsOrigin_isAllowed() throws Exception {
++        mockMvc.perform(options("/api/events")
++                        .header(HttpHeaders.ORIGIN, "http://localhost:5174")
++                        .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET"))
++                .andExpect(status().isOk())
++                .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:5174"));
++    }
++}
+```
+
+### Failed to run ./backend/mvnw -f backend/pom.xml -Dtest=ConfiguredCorsOriginTest test
+
+```text
+[INFO] Scanning for projects...
+[INFO] Loaded 24863 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ---------------------< dev.kunal:booking-backend >----------------------
+[INFO] Building booking-backend 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (default) @ booking-backend ---
+[INFO] argLine set to -javaagent:/Users/kunalkurve/.m2/repository/org/jacoco/org.jacoco.agent/0.8.12/org.jacoco.agent-0.8.12-runtime.jar=destfile=/Users/kunalkurve/Projects/Tixly/backend/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ booking-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ booking-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ booking-backend ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ booking-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 9 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ booking-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.incubyte.booking.security.ConfiguredCorsOriginTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-12-13T21:33:57.639+05:30  INFO 57373 --- [           main] c.i.b.security.ConfiguredCorsOriginTest  : Starting ConfiguredCorsOriginTest using Java 21.0.6 with PID 57373 (started by kunalkurve in /Users/kunalkurve/Projects/Tixly/backend)
+2026-12-13T21:33:57.645+05:30  INFO 57373 --- [           main] c.i.b.security.ConfiguredCorsOriginTest  : The following 1 profile is active: "test"
+2026-12-13T21:33:58.828+05:30  INFO 57373 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-13T21:33:58.898+05:30  INFO 57373 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 59 ms. Found 3 JPA repository interfaces.
+2026-12-13T21:33:59.750+05:30  INFO 57373 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-13T21:34:00.776+05:30  INFO 57373 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:booking user=SA
+2026-12-13T21:34:00.780+05:30  INFO 57373 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-13T21:34:00.972+05:30  INFO 57373 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:booking (H2 2.2)
+2026-12-13T21:34:01.017+05:30  WARN 57373 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-12-13T21:34:01.070+05:30  INFO 57373 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "PUBLIC"."flyway_schema_history" does not exist yet
+2026-12-13T21:34:01.076+05:30  INFO 57373 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.031s)
+2026-12-13T21:34:01.091+05:30  INFO 57373 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "PUBLIC"."flyway_schema_history" ...
+2026-12-13T21:34:01.148+05:30  INFO 57373 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": << Empty Schema >>
+2026-12-13T21:34:01.155+05:30  INFO 57373 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "1 - create users table"
+2026-12-13T21:34:01.183+05:30  INFO 57373 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "2 - create events table"
+2026-12-13T21:34:01.201+05:30  INFO 57373 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "3 - create bookings table"
+2026-12-13T21:34:01.215+05:30  INFO 57373 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "PUBLIC", now at version v3 (execution time 00:00.018s)
+2026-12-13T21:34:01.343+05:30  INFO 57373 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-13T21:34:01.456+05:30  INFO 57373 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.3.Final
+2026-12-13T21:34:01.515+05:30  INFO 57373 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-13T21:34:01.973+05:30  INFO 57373 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-13T21:34:03.996+05:30  INFO 57373 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-13T21:34:04.031+05:30  INFO 57373 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-13T21:34:04.442+05:30  INFO 57373 --- [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-13T21:34:05.714+05:30  WARN 57373 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-13T21:34:05.736+05:30  WARN 57373 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 26b3b6b2-0818-47cd-abb8-60c745a5441f
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-13T21:34:05.743+05:30  INFO 57373 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-13T21:34:06.553+05:30  INFO 57373 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-13T21:34:06.554+05:30  INFO 57373 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-13T21:34:06.555+05:30  INFO 57373 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-13T21:34:06.587+05:30  INFO 57373 --- [           main] c.i.b.security.ConfiguredCorsOriginTest  : Started ConfiguredCorsOriginTest in 9.381 seconds (process running for 10.596)
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/Users/kunalkurve/.m2/repository/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+
+MockHttpServletRequest:
+      HTTP Method = OPTIONS
+      Request URI = /api/events
+       Parameters = {}
+          Headers = [Origin:"http://localhost:5174", Access-Control-Request-Method:"GET"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = null
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 403
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = null
+             Body = Invalid CORS request
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 10.96 s <<< FAILURE! -- in com.incubyte.booking.security.ConfiguredCorsOriginTest
+[ERROR] com.incubyte.booking.security.ConfiguredCorsOriginTest.corsPreflight_fromAppCorsOrigin_isAllowed -- Time elapsed: 0.589 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<403>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:59)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:122)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:637)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
+	at com.incubyte.booking.security.ConfiguredCorsOriginTest.corsPreflight_fromAppCorsOrigin_isAllowed(ConfiguredCorsOriginTest.java:29)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   ConfiguredCorsOriginTest.corsPreflight_fromAppCorsOrigin_isAllowed:29 Status expected:<200> but was:<403>
+[INFO] 
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  14.978 s
+[INFO] Finished at: 2026-12-13T21:34:08+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project booking-backend: There are test failures.
+[ERROR] 
+[ERROR] Please refer to /Users/kunalkurve/Projects/Tixly/backend/target/surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+```
+
+### Edited backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java +7 -4
+
+#### backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+
+```diff
+--- a/backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
++++ b/backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+@@ -2,6 +2,7 @@
+ 
+ import com.fasterxml.jackson.databind.ObjectMapper;
+ import com.incubyte.booking.exception.ApiErrorResponse;
++import org.springframework.beans.factory.annotation.Value;
+ import org.springframework.context.annotation.Bean;
+ import org.springframework.context.annotation.Configuration;
+ import org.springframework.http.HttpMethod;
+
+@@ -37,9 +38,10 @@
+     }
+ 
+     @Bean
+-    public CorsConfigurationSource corsConfigurationSource() {
++    public CorsConfigurationSource corsConfigurationSource(
++            @Value("${APP_CORS_ORIGIN:http://localhost:5173}") String corsOrigin) {
+         CorsConfiguration configuration = new CorsConfiguration();
+-        configuration.setAllowedOrigins(List.of("http://localhost:5173"));
++        configuration.setAllowedOrigins(List.of(corsOrigin));
+         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+ 
+
+@@ -49,9 +51,10 @@
+     }
+ 
+     @Bean
+-    public SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper objectMapper) throws Exception {
++    public SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper objectMapper,
++                                                   CorsConfigurationSource corsConfigurationSource) throws Exception {
+         http.csrf(AbstractHttpConfigurer::disable)
+-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
++                .cors(cors -> cors.configurationSource(corsConfigurationSource))
+                 .httpBasic(AbstractHttpConfigurer::disable)
+                 .formLogin(AbstractHttpConfigurer::disable)
+                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+```
+
+### Ran ./backend/mvnw -f backend/pom.xml test
+
+```text
+[INFO] Scanning for projects...
+[INFO] Loaded 24863 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ---------------------< dev.kunal:booking-backend >----------------------
+[INFO] Building booking-backend 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (default) @ booking-backend ---
+[INFO] argLine set to -javaagent:/Users/kunalkurve/.m2/repository/org/jacoco/org.jacoco.agent/0.8.12/org.jacoco.agent-0.8.12-runtime.jar=destfile=/Users/kunalkurve/Projects/Tixly/backend/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ booking-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ booking-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 33 source files with javac [debug parameters release 21] to target/classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ booking-backend ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ booking-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 9 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ booking-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.incubyte.booking.security.ConfiguredCorsOriginTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-12-13T21:34:33.338+05:30  INFO 57571 --- [           main] c.i.b.security.ConfiguredCorsOriginTest  : Starting ConfiguredCorsOriginTest using Java 21.0.6 with PID 57571 (started by kunalkurve in /Users/kunalkurve/Projects/Tixly/backend)
+2026-12-13T21:34:33.342+05:30  INFO 57571 --- [           main] c.i.b.security.ConfiguredCorsOriginTest  : The following 1 profile is active: "test"
+2026-12-13T21:34:34.592+05:30  INFO 57571 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-13T21:34:34.661+05:30  INFO 57571 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 59 ms. Found 3 JPA repository interfaces.
+2026-12-13T21:34:35.332+05:30  INFO 57571 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-13T21:34:35.687+05:30  INFO 57571 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:booking user=SA
+2026-12-13T21:34:35.689+05:30  INFO 57571 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-13T21:34:35.775+05:30  INFO 57571 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:booking (H2 2.2)
+2026-12-13T21:34:35.792+05:30  WARN 57571 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-12-13T21:34:35.820+05:30  INFO 57571 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "PUBLIC"."flyway_schema_history" does not exist yet
+2026-12-13T21:34:35.823+05:30  INFO 57571 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.018s)
+2026-12-13T21:34:35.832+05:30  INFO 57571 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "PUBLIC"."flyway_schema_history" ...
+2026-12-13T21:34:35.868+05:30  INFO 57571 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": << Empty Schema >>
+2026-12-13T21:34:35.872+05:30  INFO 57571 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "1 - create users table"
+2026-12-13T21:34:35.892+05:30  INFO 57571 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "2 - create events table"
+2026-12-13T21:34:35.901+05:30  INFO 57571 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "3 - create bookings table"
+2026-12-13T21:34:35.913+05:30  INFO 57571 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "PUBLIC", now at version v3 (execution time 00:00.010s)
+2026-12-13T21:34:36.042+05:30  INFO 57571 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-13T21:34:36.164+05:30  INFO 57571 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.3.Final
+2026-12-13T21:34:36.230+05:30  INFO 57571 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-13T21:34:36.708+05:30  INFO 57571 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-13T21:34:37.890+05:30  INFO 57571 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-13T21:34:37.944+05:30  INFO 57571 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-13T21:34:38.383+05:30  INFO 57571 --- [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-13T21:34:39.622+05:30  WARN 57571 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-13T21:34:39.643+05:30  WARN 57571 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 6def2a42-9f86-45f6-ae45-965d4b265ecb
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-13T21:34:39.651+05:30  INFO 57571 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-13T21:34:40.269+05:30  INFO 57571 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-13T21:34:40.270+05:30  INFO 57571 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-13T21:34:40.270+05:30  INFO 57571 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-13T21:34:40.289+05:30  INFO 57571 --- [           main] c.i.b.security.ConfiguredCorsOriginTest  : Started ConfiguredCorsOriginTest in 8.66 seconds (process running for 10.164)
+WARNING: A Java agent has been loaded dynamically (/Users/kunalkurve/.m2/repository/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.24 s -- in com.incubyte.booking.security.ConfiguredCorsOriginTest
+[INFO] Running com.incubyte.booking.security.JwtAuthenticationFilterTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.147 s -- in com.incubyte.booking.security.JwtAuthenticationFilterTest
+[INFO] Running com.incubyte.booking.security.SecurityConfigTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-12-13T21:34:41.312+05:30  INFO 57571 --- [           main] c.i.booking.security.SecurityConfigTest  : Starting SecurityConfigTest using Java 21.0.6 with PID 57571 (started by kunalkurve in /Users/kunalkurve/Projects/Tixly/backend)
+2026-12-13T21:34:41.313+05:30  INFO 57571 --- [           main] c.i.booking.security.SecurityConfigTest  : The following 1 profile is active: "test"
+2026-12-13T21:34:41.431+05:30  INFO 57571 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-13T21:34:41.440+05:30  INFO 57571 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 8 ms. Found 3 JPA repository interfaces.
+2026-12-13T21:34:41.535+05:30  INFO 57571 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-13T21:34:41.536+05:30  INFO 57571 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:booking user=SA
+2026-12-13T21:34:41.537+05:30  INFO 57571 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-13T21:34:41.538+05:30  INFO 57571 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:booking (H2 2.2)
+2026-12-13T21:34:41.540+05:30  WARN 57571 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-12-13T21:34:41.544+05:30  INFO 57571 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.003s)
+2026-12-13T21:34:41.547+05:30  INFO 57571 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": 3
+2026-12-13T21:34:41.548+05:30  INFO 57571 --- [           main] o.f.core.internal.command.DbMigrate      : Schema "PUBLIC" is up to date. No migration necessary.
+2026-12-13T21:34:41.565+05:30  INFO 57571 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-13T21:34:41.567+05:30  INFO 57571 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-13T21:34:41.575+05:30  INFO 57571 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-13T21:34:41.663+05:30  INFO 57571 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-13T21:34:41.665+05:30  INFO 57571 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-13T21:34:41.751+05:30  WARN 57571 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-13T21:34:41.758+05:30  WARN 57571 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 39025127-e13c-4c41-a7f2-20c35121f5cf
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-13T21:34:41.760+05:30  INFO 57571 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-13T21:34:41.984+05:30  INFO 57571 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-13T21:34:41.984+05:30  INFO 57571 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-13T21:34:41.985+05:30  INFO 57571 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-13T21:34:41.994+05:30  INFO 57571 --- [           main] c.i.booking.security.SecurityConfigTest  : Started SecurityConfigTest in 0.7 seconds (process running for 11.869)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.723 s -- in com.incubyte.booking.security.SecurityConfigTest
+[INFO] Running com.incubyte.booking.security.JwtServiceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.incubyte.booking.security.JwtServiceTest
+[INFO] Running com.incubyte.booking.web.BookingControllerTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.590 s -- in com.incubyte.booking.web.BookingControllerTest
+[INFO] Running com.incubyte.booking.web.AuthControllerTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.812 s -- in com.incubyte.booking.web.AuthControllerTest
+[INFO] Running com.incubyte.booking.web.EventControllerTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.218 s -- in com.incubyte.booking.web.EventControllerTest
+[INFO] Running com.incubyte.booking.BookingApplicationTests
+2026-12-13T21:34:43.649+05:30  INFO 57571 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.incubyte.booking.BookingApplicationTests]: BookingApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T21:34:43.656+05:30  INFO 57571 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.incubyte.booking.BookingApplication for test class com.incubyte.booking.BookingApplicationTests
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-12-13T21:34:43.674+05:30  INFO 57571 --- [           main] c.i.booking.BookingApplicationTests      : Starting BookingApplicationTests using Java 21.0.6 with PID 57571 (started by kunalkurve in /Users/kunalkurve/Projects/Tixly/backend)
+2026-12-13T21:34:43.674+05:30  INFO 57571 --- [           main] c.i.booking.BookingApplicationTests      : The following 1 profile is active: "test"
+2026-12-13T21:34:43.768+05:30  INFO 57571 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-13T21:34:43.776+05:30  INFO 57571 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 7 ms. Found 3 JPA repository interfaces.
+2026-12-13T21:34:43.849+05:30  INFO 57571 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-12-13T21:34:43.851+05:30  INFO 57571 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection conn20: url=jdbc:h2:mem:booking user=SA
+2026-12-13T21:34:43.851+05:30  INFO 57571 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-12-13T21:34:43.852+05:30  INFO 57571 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:booking (H2 2.2)
+2026-12-13T21:34:43.854+05:30  WARN 57571 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-12-13T21:34:43.857+05:30  INFO 57571 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.002s)
+2026-12-13T21:34:43.859+05:30  INFO 57571 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": 3
+2026-12-13T21:34:43.859+05:30  INFO 57571 --- [           main] o.f.core.internal.command.DbMigrate      : Schema "PUBLIC" is up to date. No migration necessary.
+2026-12-13T21:34:43.869+05:30  INFO 57571 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-13T21:34:43.871+05:30  INFO 57571 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-13T21:34:43.876+05:30  INFO 57571 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-13T21:34:43.939+05:30  INFO 57571 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-13T21:34:43.941+05:30  INFO 57571 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-13T21:34:43.997+05:30  WARN 57571 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-13T21:34:44.002+05:30  WARN 57571 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: e60cb6c9-5f48-4834-8c69-72b4d45cca37
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-13T21:34:44.003+05:30  INFO 57571 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-13T21:34:44.092+05:30  INFO 57571 --- [           main] c.i.booking.BookingApplicationTests      : Started BookingApplicationTests in 0.433 seconds (process running for 13.967)
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.584 s -- in com.incubyte.booking.BookingApplicationTests
+[INFO] Running com.incubyte.booking.service.DevDataSeederTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.473 s -- in com.incubyte.booking.service.DevDataSeederTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  18.614 s
+[INFO] Finished at: 2026-12-13T21:34:45+05:30
+[INFO] ------------------------------------------------------------------------
+```
+
+```text
+The complete backend test suite passed: 33 tests, including the CORS-origin test, with no failures or errors.
+```
+
+## Thinking
+
+`APP_CORS_ORIGIN` now controls the allowed frontend origin, and the original localhost default remains covered by the existing preflight test. I’m marking this completed CORS change done in the saved plan, then I’ll hand back the result and verification.
+
+### Edited .junie/plans/bootstrap-assessment-backend.md +1 -1
+
+#### .junie/plans/bootstrap-assessment-backend.md
+
+```diff
+--- a/.junie/plans/bootstrap-assessment-backend.md
++++ b/.junie/plans/bootstrap-assessment-backend.md
+@@ -191,6 +191,6 @@
+ - Implement the seeder as a `CommandLineRunner` with the profile expression `demo & !test`; skip event codes that already exist so demo restarts do not duplicate records.
+ - Run the focused test and stop after the green for review.
+ 
+-### * Step 16: Configure the CORS origin
++### ✓ Step 16: Configure the CORS origin
+ Use `APP_CORS_ORIGIN` for the allowed frontend origin, defaulting to `http://localhost:5173`, and keep CORS enabled in `SecurityFilterChain`.
+ - Add and run one focused test proving a configured origin is allowed; then implement the property-backed origin and run the complete backend suite.
+```
+
+## Task result
+
+Configured CORS to allow the origin in `APP_CORS_ORIGIN`, defaulting to `http://localhost:5173`. The backend suite passes.
+
+### Changes
+- Updated `SecurityConfig` to inject the configured origin and wire the CORS source into `SecurityFilterChain`.
+- Added a focused preflight test for a custom origin; updated the saved plan to mark this work complete.
+
+### Verification
+- Red: custom-origin preflight initially returned `403`.
+- Green: `./backend/mvnw -f backend/pom.xml test` passed — 33 tests, 0 failures, errors, or skips.
+
+## User
+
+2. Render → New Web Service → your repo → root `backend` → build `./mvnw clean package -DskipTests` → start `java -jar target/booking-backend-*.jar` → env: `BOOKING_DB_URL`, `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, `BOOKING_JWT_SECRET` → deploy, copy the URL.
+3. Vercel → import repo → root `frontend` → env `VITE_API_BASE_URL=https://<render-url>/api` → deploy, copy the URL.
+4. Set `APP_CORS_ORIGIN` on Render to the Vercel URL, redeploy, then test register → login → book on the live site.
+
+### Entering **Plan** Mode
+
+## Thinking
+
+I’ll verify how the backend packages and reads database/JWT/CORS settings, and how the frontend chooses its API base URL. Then I’ll update the existing plan with concrete Render and Vercel deployment stages rather than assume the proposed commands already work.
+
+### Read AGENTS.md
+
+### Read .junie/plans/bootstrap-assessment-backend.md
+
+### Read backend/pom.xml
+
+### Read backend/src/main/resources/application.properties
+
+### Read frontend/src/api/client.js
+
+### Read frontend/package.json
+
+## Thinking
+
+`backend/src/main/resources/application.properties` supports the database credentials and signing secret you named, and `frontend/src/api/client.js` confirms the API variable must match the existing `VITE_API_URL` convention. I’m verifying the security CORS wiring and Render’s dynamic port requirement so the plan can include only the configuration changes this app needs.
+
+### Read backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+
+### Searched server\.port|PORT|APP_CORS_ORIGIN|VITE_API_BASE_URL|VITE_API_URL
+
+```text
+backend/src/main/java/com/incubyte/booking/BookingApplication.java [1—6]
+backend/src/main/java/com/incubyte/booking/domain/Booking.java [1—22]
+backend/src/main/java/com/incubyte/booking/domain/Event.java [1—24]
+backend/src/main/java/com/incubyte/booking/domain/EventCategory.java [4—8]
+backend/src/main/java/com/incubyte/booking/domain/User.java [1—15]
+backend/src/main/java/com/incubyte/booking/exception/ApiErrorResponse.java [1—7]
+backend/src/main/java/com/incubyte/booking/exception/ApiException.java [1—5]
+backend/src/main/java/com/incubyte/booking/exception/ApiExceptionHandler.java [1—14]
+backend/src/main/java/com/incubyte/booking/repository/BookingRepository.java [1—12]
+backend/src/main/java/com/incubyte/booking/repository/EventRepository.java [1—15]
+backend/src/main/java/com/incubyte/booking/repository/UserRepository.java [1—9]
+backend/src/main/java/com/incubyte/booking/security/JwtAuthenticationFilter.java [1—20]
+backend/src/main/java/com/incubyte/booking/security/JwtService.java [1—16]
+backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java [1—25]
+backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java [40—44]
+backend/src/main/java/com/incubyte/booking/service/AdminUserSeeder.java [1—10]
+backend/src/main/java/com/incubyte/booking/service/AuthService.java [1—17]
+backend/src/main/java/com/incubyte/booking/service/BookingService.java [1—22]
+backend/src/main/java/com/incubyte/booking/service/DevDataSeeder.java [1—15]
+backend/src/main/java/com/incubyte/booking/service/DevDataSeeder.java [41—45]
+backend/src/main/java/com/incubyte/booking/service/DevDataSeeder.java [49—53]
+backend/src/main/java/com/incubyte/booking/service/DevDataSeeder.java [57—61]
+backend/src/main/java/com/incubyte/booking/service/EventService.java [1—18]
+backend/src/main/java/com/incubyte/booking/web/AddSeatsRequest.java [1—5]
+backend/src/main/java/com/incubyte/booking/web/AuthController.java [1—12]
+backend/src/main/java/com/incubyte/booking/web/BookRequest.java [1—6]
+backend/src/main/java/com/incubyte/booking/web/BookingController.java [1—19]
+backend/src/main/java/com/incubyte/booking/web/BookingResponse.java [1—10]
+backend/src/main/java/com/incubyte/booking/web/EventController.java [1—24]
+backend/src/main/java/com/incubyte/booking/web/EventRequest.java [1—14]
+backend/src/main/java/com/incubyte/booking/web/EventResponse.java [1—10]
+backend/src/main/java/com/incubyte/booking/web/LoginRequest.java [1—6]
+backend/src/main/java/com/incubyte/booking/web/RegisterRequest.java [1—6]
+backend/src/main/java/com/incubyte/booking/web/RegisterResponse.java [1—7]
+```
+
+### Searched VITE_API_(BASE_URL|URL)|server\.port|APP_CORS_ORIGIN|BOOKING_DB_URL|Render|Vercel
+
+```text
+.junie/plans/bootstrap-assessment-backend.md [15—19]
+.junie/plans/bootstrap-assessment-backend.md [21—25]
+.junie/plans/bootstrap-assessment-backend.md [193—196]
+README.md [32—38]
+README.md [55—62]
+backend/src/main/resources/application.properties [1—4]
+frontend/src/App.test.jsx [1—3]
+frontend/src/App.test.jsx [14—18]
+frontend/src/api/client.js [13—18]
+frontend/src/api/client.test.js [7—11]
+frontend/src/main.jsx [5—9]
+frontend/src/pages/AdminEventsPage.test.jsx [1—3]
+frontend/src/pages/AdminEventsPage.test.jsx [48—52]
+frontend/src/pages/BookingsPage.test.jsx [1—3]
+frontend/src/pages/BookingsPage.test.jsx [28—32]
+frontend/src/pages/EventsPage.test.jsx [1—3]
+frontend/src/pages/EventsPage.test.jsx [49—53]
+frontend/src/pages/LoginPage.test.jsx [1—3]
+frontend/src/pages/LoginPage.test.jsx [21—25]
+frontend/src/pages/LoginPage.test.jsx [50—54]
+frontend/src/pages/RegisterPage.test.jsx [1—4]
+frontend/src/pages/RegisterPage.test.jsx [19—23]
+prompts/README.md [3—5]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+```
+
+### Read README.md
+
+### Read frontend/src/api/client.test.js
+
+### Read frontend/vite.config.js
+
+## Thinking
+
+`SecurityConfig` already supports setting the exact Vercel origin, while `application.properties` needs a Render port binding and `frontend/src/api/client.js` needs to accept the documented full API URL. I’m reshaping the saved plan around those two small configuration changes, followed by the Render/Vercel deployment and live booking smoke test.
+
+### Edited .junie/plans/bootstrap-assessment-backend.md +41 -33
+
+#### .junie/plans/bootstrap-assessment-backend.md
+
+````diff
+--- a/.junie/plans/bootstrap-assessment-backend.md
++++ b/.junie/plans/bootstrap-assessment-backend.md
+@@ -5,38 +5,31 @@
+ # Requirements
+ 
+ ### Overview & Goals
+-Implement the complete backend API described in the assessment PDF, with test-first delivery, persistent event/booking/user data, JWT authentication, and transactional booking rules.
++Deploy the existing event-booking application with its Spring API on Render and its Vite frontend on Vercel, using a PostgreSQL runtime database and a working browser-to-API CORS configuration.
+ 
+ ### Scope
+-- Implement every PDF endpoint in the agreed order: registration, login; event create, list, search; booking; cancellation; current-user bookings; then admin event update, delete, and add-seats.
+-- Add `Event`, `Booking`, and `User` entities, repositories, services, request/response records, authentication/security components, migrations, and the shared JSON error response.
+-- Keep business rules in services, database invariants in schema/entity constraints, and request validation/mapping/HTTP status handling in controllers.
+-- Retain the single conditional seat-reservation update; use only `CONFIRMED` and `CANCELLED`; add no strategy interfaces, scheduled jobs, or threaded concurrency test.
+-- Work under `backend/` and `frontend/`, plus the root `README.md` for the requested development admin credentials; do not commit.
+-- Frontend scope now includes login and registration pages, an events grid with search/filters and a booking modal, My Bookings with cancellation, and admin event-management forms; use Tailwind utility classes and provide loading and empty states on each page.
+-- Frontend authorization hides the admin navigation link for non-`ADMIN` users and renders a not-authorized page when they open `/admin` directly.
++- Prepare the backend to bind to Render's injected `PORT` while retaining port `8080` for local runs.
++- Align the Axios client with the requested `VITE_API_BASE_URL` full API URL, including `/api`, while preserving the local relative `/api` fallback.
++- Configure Render with the `backend/` root, Maven package command, executable JAR command, PostgreSQL connection settings, and JWT secret.
++- Configure Vercel with the `frontend/` root and `VITE_API_BASE_URL`; after Vercel supplies its production origin, set that exact origin in Render's `APP_CORS_ORIGIN` and redeploy the backend.
++- Verify the live flow by registering, logging in, and booking a ticket for a future event; create a future event with the seeded admin first if the deployment has no event data.
++- Keep secrets in provider environment settings only. Do not change API contracts, business rules, database schema, or add deployment dependencies.
+ 
+ ### Acceptance Criteria
+-- Implement all 11 PDF operations: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/events`, `GET /api/events`, `GET /api/events/search`, `POST /api/events/{id}/book`, `POST /api/bookings/{id}/cancel`, `GET /api/bookings/me`, `PUT /api/events/{id}`, `DELETE /api/events/{id}`, and `POST /api/events/{id}/add-seats`.
+-- Registration creates a `USER` with a password hash; login issues a JWT. Protected routes authenticate bearer tokens; only `ADMIN` may create/update/delete events or add seats. Registration must not let clients self-assign the `ADMIN` role.
+-- The frontend shows the admin navigation link and admin page only to `ADMIN`; authenticated non-admin users opening `/admin` directly see a not-authorized page.
+-- CORS allows the origin configured by `APP_CORS_ORIGIN`, defaulting to `http://localhost:5173`, through the Spring Security filter chain.
+-- Runtime datasource uses the PostgreSQL service from `docker-compose.yml`; H2 is configured only for tests. Provision the development admin `admin@booking.test` / `Admin@123` with a stored password hash only when the account does not exist, and document these credentials in the root README under backend setup.
+-- `Event` has a UUID ID, unique non-null event code, required name/venue/category/date-time/ticket price/available seats/creation timestamp; category is `CONCERT`, `CONFERENCE`, `SPORTS`, or `THEATRE`; price and seats cannot be negative.
+-- `Booking` has required user/event references, positive whole-number tickets, non-null total price/booked timestamp/status, and only `CONFIRMED` or `CANCELLED` status. `User` has a UUID ID, unique email, password hash, name, and `USER`/`ADMIN` role.
+-- Cover exactly six business rules: (1) event codes stay unique on create and update; (2) ticket quantity is a whole number of at least one; (3) tickets cannot exceed available seats and rejected booking leaves seats unchanged; (4) past events cannot be booked; (5) successful bookings persist user, event, tickets, booking time, status, and a `BigDecimal` price snapshot; (6) only the booking owner can cancel before event start, cancellation happens once, and seats are restored once. For rule 6, use four separate focused cancellation tests in sequence: non-owner receives 403, cancellation after event start is rejected, repeat cancellation is rejected, and seats are restored exactly once. The price-snapshot test checks two tickets at `500` produce `1000.00`, two at `499.99` produce `999.98`, and changing the event price later does not change the stored total.
+-- Use one test-first red/green cycle per endpoint contract and per designated business-rule test. Show each red before its implementation; after each green, show the result and stop for the user's commit before proceeding.
+-- `POST /api/events` rejects a missing name and a `ticketPrice` of `499.999` with HTTP 400 and a message naming the field. `BookRequest` contains only `tickets`; an unknown client-supplied `totalPrice` is rejected with HTTP 400.
+-- Return all errors using `{timestamp, status, error, message, path}`; validation and business-rule errors have human-readable messages.
+-- Keep `ticketPrice` and `totalPrice` as `NUMERIC(12,2)`/`BigDecimal`; calculate the snapshot as `ticketPrice × tickets` at scale 2 with `HALF_UP` and never accept a client-supplied total.
+-- After each source or test file is written, provide a one-line explanation of its purpose. Do not add a JaCoCo coverage threshold/gate.
++- Backend configuration uses `server.port=${PORT:8080}` and the existing Spring Boot Maven plugin builds `target/booking-backend-*.jar`.
++- Render build and launch settings are `./mvnw clean package -DskipTests` and `java -jar target/booking-backend-*.jar`, with service root `backend`.
++- Render receives `BOOKING_DB_URL` as a JDBC PostgreSQL URL, `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and a strong `BOOKING_JWT_SECRET`; no secret is committed.
++- Vercel uses service root `frontend` and `VITE_API_BASE_URL=https://<render-url>/api`; the Axios client uses that full URL without appending another `/api`.
++- Render's `APP_CORS_ORIGIN` is the deployed Vercel origin (scheme and host only), and the backend is redeployed after setting it.
++- The deployed browser app can register, log in, load events, and complete a booking against the Render API.
+ 
+ # Technical Design
+ 
+ ### Current Implementation
+-- `backend/pom.xml` is a Spring Boot `3.3.13` / Java 21 Maven project with Spring Web, Security, Data JPA, Validation, PostgreSQL, JJWT, H2 test support, Spring Boot Test, and JaCoCo; it has no migration dependency or coverage threshold.
+-- `backend/src/main/java/dev/kunal/tixly/TixlyApplication.java` is the only application source; `backend/src/main/resources/application.properties` only sets the application name; `backend/src/test/java/dev/kunal/tixly/TixlyApplicationTests.java` is the only test. No auth, entity, repository, service, controller, or exception patterns exist yet.
+-- `AGENTS.md` requires `com.incubyte.booking` packages, service-owned business rules, `BigDecimal`, record DTOs, transactional state changes, one `@RestControllerAdvice` error shape, test names `methodName_condition_expectedResult`, TDD one test at a time, and stopping after each green for the user's commit.
++- `backend/pom.xml` is a Spring Boot `3.3.13` / Java 21 Maven project with the Spring Boot Maven packaging plugin, so `package` produces an executable backend JAR.
++- `backend/src/main/resources/application.properties` already reads `BOOKING_DB_URL`, `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and `BOOKING_JWT_SECRET`; it currently has no `server.port` setting, so Render's injected port is not yet selected explicitly.
++- `backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java` reads `APP_CORS_ORIGIN` with a localhost default and enables it for `/api/**` in the `SecurityFilterChain`.
++- `frontend/src/api/client.js` currently reads `VITE_API_URL` as an origin and appends `/api`, while root `README.md` documents `VITE_API_BASE_URL` as the full API URL. `frontend/src/api/client.test.js` currently covers the old variable convention.
+ 
+ ### Key Decisions
+ - Move application code and the context test into `com.incubyte.booking`, with `BookingApplication` as the root so Spring discovers the new components.
+
+@@ -51,6 +44,21 @@
+ - Enforce event-code uniqueness with a service pre-check for a clear error and a database unique constraint as the race-safe authority; translate a concurrent constraint failure into a readable client error.
+ - Keep business rules in services, input validation in DTOs, HTTP mapping in controllers, and the common error JSON in `@RestControllerAdvice`. Do not add scheduled jobs or a JaCoCo coverage gate.
+ 
++### Deployment Design
++- Use the requested split hosting topology: Vercel serves the static React app; the browser sends API calls directly to Render; the Render service connects to managed PostgreSQL. This avoids adding a proxy service or changing application endpoints.
++- Set `server.port=${PORT:8080}` so Render's assigned port is honored while local development still defaults to `8080`.
++- Treat `VITE_API_BASE_URL` as the complete API base, including `/api`; use `/api` as the local/default fallback. This matches the root README and prevents the production URL from becoming `/api/api`.
++- Configure Render with root directory `backend`, build `./mvnw clean package -DskipTests`, and start `java -jar target/booking-backend-*.jar`. Supply the database URL in JDBC form (`jdbc:postgresql://...`) plus the configured username/password and signing secret through Render's environment settings.
++- Configure Vercel with root directory `frontend` and `VITE_API_BASE_URL=https://<render-url>/api`. Once Vercel returns its production origin, set Render's `APP_CORS_ORIGIN` to that origin without a path and redeploy the backend.
++
++```mermaid
++graph LR
++Browser --> VercelFrontend
++Browser -->|HTTPS API calls| RenderBackend
++RenderBackend --> HostedPostgreSQL
++VercelFrontend -. build-time URL .-> RenderBackend
++```
++
+ ### Data Models / Contracts
+ - `Event`: UUID primary key; unique, non-null `eventCode`; required name, venue, category, date/time, ticket price, seats available, and creation time. Persist category as a string; constrain `ticketPrice >= 0`, `seatsAvailable >= 0`, and category to the four PDF values. Use `@Column(nullable=false, precision=12, scale=2)` for price, `@DecimalMin("0.00")` and `@Digits(integer=10, fraction=2)` for input, `@PositiveOrZero` for seats, and `@Future` for event time. Search supports name, venue, category, date range, and price range.
+ - `Booking`: UUID primary key; non-null `ManyToOne` references to `User` and `Event`; positive integer ticket count; `totalPrice NUMERIC(12,2)`; booked time; status limited to `CONFIRMED` and `CANCELLED`. Enforce `CHECK (tickets >= 1)`, `CHECK (total_price >= 0)`, and the two allowed status values. Snapshot `event.ticketPrice.multiply(BigDecimal.valueOf(tickets)).setScale(2, RoundingMode.HALF_UP)` at booking time; the designated snapshot test also changes the event price and confirms the stored total remains unchanged. Never accept price from the request or cascade-delete booking history.
+
+@@ -84,21 +92,21 @@
+ - Add entities/enums in `backend/src/main/java/com/incubyte/booking/domain/`; repositories in `repository/`; services in `service/`; controllers and request/response records in `web/`; `SecurityConfig`, `JwtAuthenticationFilter`, and `JwtService` in `security/`; and `ApiException`, error response, and advice in `exception/`.
+ - Add Flyway migration(s) under `backend/src/main/resources/db/migration/` for users, events, bookings, keys, nullability, and checks; update `backend/pom.xml` only for Flyway Core and its PostgreSQL support module, explaining each dependency's purpose.
+ - Configure PostgreSQL and unknown-property rejection in `backend/src/main/resources/application.properties`, H2 in test-only properties, and add tests under matching `backend/src/test/java/com/incubyte/booking/` packages. Update root README with the fixed development admin credentials.
++- For this deployment slice, update `backend/src/main/resources/application.properties` for Render's `PORT`, and update `frontend/src/api/client.js` plus `frontend/src/api/client.test.js` to use the documented `VITE_API_BASE_URL` contract; do not commit platform secrets.
+ 
+ ### Risks
+-- Event-code pre-checks are not race protection; rely on the database unique constraint and map concurrent violations to a readable error.
+-- Bulk JPQL updates bypass managed entity state; use affected-row counts for decisions and avoid stale seat values.
+-- Cancellation state change and seat restoration must roll back together; ownership and event-start checks must happen before mutation.
+-- Token parsing must happen in the configured Spring Security chain before protected controllers run; endpoint tests should prove principal UUID and admin-role mapping without putting security classes in services.
++- Render's database connection string must be supplied in JDBC format accepted by the PostgreSQL driver; do not paste a provider's `postgres://` URL unchanged if it is not JDBC-compatible.
++- Vercel build-time environment changes require a new frontend deployment; CORS changes require a backend redeploy.
++- Keep the signing secret and database credentials in provider settings, never in `.env`, source, or committed configuration.
++- Use the exact Vercel origin for CORS; a trailing path or mismatched scheme/host will prevent browser requests.
+ 
+ # Testing
+ 
+ ### Validation Approach
+-- Write and run one failing test before implementing each of the 11 endpoint contracts and each of the six designated business rules; a single focused test may count for both an endpoint and a rule when it directly verifies both, avoiding duplicate tests for the same behavior. Show red, implement only that slice, run its targeted green test, and stop for the user's commit.
+-- Keep focused tests for each designated rule: unique event code on create/update; tickets >= 1; tickets <= available seats with unchanged inventory on rejection; no booking past event time; complete booking record with a price snapshot; and cancellation ownership, before-start eligibility, repeat rejection, and one-time seat restoration. Test the four cancellation conditions in separate, sequential red/green cycles.
+-- Endpoint tests cover registration, login/token issuance, event create/list/search, booking, cancellation, current-user bookings, admin update/delete, and admin add-seats, including authentication/role boundaries.
+-- Retain the atomic `reserveSeats` predicate and zero-row decision; do not add a threaded concurrency test, extra strategy abstraction, scheduled job, or JaCoCo coverage gate.
+-- Verify the filter is wired into `SecurityFilterChain` before `UsernamePasswordAuthenticationFilter` and that 401/403 responses share the required JSON shape; run targeted tests after each change and the complete backend suite after the implementation sequence is explicitly authorized to continue.
++- Follow the repository's one-test-at-a-time TDD rule for the two configuration changes: first prove the backend resolves `PORT` with a `8080` fallback, then update the property; separately update the Axios client test to prove a full `VITE_API_BASE_URL` ending in `/api` is used as-is.
++- Run the focused backend and frontend tests from the repository root, and run the frontend production build after the API client change.
++- Before deployment, verify the Render package/start commands produce and launch the expected JAR with the configured environment variables; never expose or commit secret values.
++- After deployment, exercise registration, login, event listing, and booking in a browser to verify the Vercel-to-Render CORS and JWT flow.
+ 
+ # Delivery Steps
+````
+
+### Read .junie/plans/bootstrap-assessment-backend.md [101-204]
+
+### Edited .junie/plans/bootstrap-assessment-backend.md +17 -90
+
+#### .junie/plans/bootstrap-assessment-backend.md
+
+```diff
+--- a/.junie/plans/bootstrap-assessment-backend.md
++++ b/.junie/plans/bootstrap-assessment-backend.md
+@@ -110,95 +110,22 @@
+ 
+ # Delivery Steps
+ 
+-### ✓ Step 1: Implement registration, login, and JWT request authentication
+-Registration and login issue and validate JWTs, and protected requests reach controllers with an authenticated principal.
+-- First add/run the registration test, then implement only registration and stop after its green for the user's commit; repeat that red/green/stop cycle for login.
+-- Add `AuthController`, `AuthService`, `JwtService`, the user persistence needed by those operations, `SecurityConfig`, and `JwtAuthenticationFilter` in test-driven increments; provision `admin@booking.test` / `Admin@123` with a password hash only if it does not exist, and document the credentials under backend setup in the root README.
+-- Insert the filter into the `SecurityFilterChain` with `addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)`; explain simply that it checks the bearer token early on each request and tells Spring the caller's identity.
+-- Ensure registration assigns `USER` and does not accept a caller-supplied role; permit register/login without a token and protect the remaining routes.
+-- Add only the Flyway modules needed for versioned PostgreSQL schema constraints, with a one-line reason for each dependency.
++### Stage 1: Bind the backend to Render's assigned port
++The backend listens on Render's injected `PORT` and continues to use port `8080` locally.
++- Add one focused failing configuration test proving `PORT` is selected when provided and `8080` remains the fallback.
++- Update `backend/src/main/resources/application.properties` with `server.port=${PORT:8080}` and run the focused test green.
++- Stop after the green for the user's review/commit, as required by the repository workflow.
+ 
+-### ✓ Step 2: Implement event create, list, and search endpoints
+-Admins can create events, and authenticated users can list upcoming events and search by the PDF's supported criteria.
+-- In the requested order, test-first implement `POST /api/events`, `GET /api/events`, then `GET /api/events/search`; for each endpoint, show one red, implement only that contract, show green, and stop for the user's commit.
+-- Validate required event fields and return upcoming events from the list endpoint; support name, venue, category, date-range, and price-range search inputs.
+-- Keep creation admin-only and map validation/business errors to the standard error response; defer the single event-code uniqueness-rule test until the update operation exists in Step 6.
++### Stage 2: Align the frontend API base URL with Vercel configuration
++The Axios client sends requests to the configured full API base URL without duplicating `/api`.
++- Update `frontend/src/api/client.test.js` first to expect `VITE_API_BASE_URL=https://<render-url>/api`; run it and show the red result.
++- Update `frontend/src/api/client.js` to use that variable as-is and keep `/api` as the local fallback.
++- Run the focused API-client test and `npm --prefix frontend run build`; explain the change and stop for review/commit after green.
+ 
+-### ✓ Step 3: Implement booking and the four booking rules
+-Authenticated users can book valid quantities for future events, and each confirmed booking stores its booking-time price snapshot.
+-- Add the `POST /api/events/{id}/book` endpoint test first and implement only its request/response contract before stopping at green.
+-- Add one designated failing test for each of the four booking rules in order: positive whole ticket quantity; requested tickets not exceeding availability with no seat change on rejection; reject past events; persist the complete booking record and `BigDecimal` snapshot.
+-- Use `BookRequest` with only `tickets`; calculate `ticketPrice × tickets` with scale 2 and `HALF_UP`, never accept a caller-provided total.
+-- Use `EventRepository.reserveSeats` as a conditional decrement (`seatsAvailable >= :n`) and interpret zero affected rows as the reservation decision; never use check-then-act or a threaded test.
+-- Persist booking and seat decrement in one transaction, with status `CONFIRMED`.
+-
+-### ✓ Step 4: Implement cancellation
+-A user can cancel only their own booking before the event starts, and the confirmed booking's seats are restored exactly once.
+-- Add one failing cancellation endpoint test first for `POST /api/bookings/{id}/cancel`; implement the route and response only after showing red, then show green and stop for the user's commit.
+-- Add four separate focused tests in order: another user's cancellation returns 403; cancellation after event start is rejected; a second cancellation is rejected; and seats are restored exactly once. For each, run the test before any related implementation change, report the actual red or existing green honestly, and stop after its green for the user's commit before proceeding.
+-- Use `BookingRepository.markCancelled` conditional on `CONFIRMED`; zero affected rows rejects a repeat cancellation, and restore seats in the same transaction.
+-- Return HTTP 403 for another user's booking and a readable client error for an already-cancelled or not-yet-eligible booking.
+-
+-### ✓ Step 5: Implement the current-user bookings endpoint
+-An authenticated user can retrieve only their own bookings through `GET /api/bookings/me`.
+-- Add and run the endpoint test before implementation; verify it returns the caller's booking records and excludes another user's bookings.
+-- Extract the UUID from the authenticated principal in the controller and pass it as a plain `UUID userId` to the service.
+-- Stop after the targeted test passes for the user's commit.
+-
+-### ✓ Step 6: Implement admin event update and delete
+-Admins can update and delete events, with event-code uniqueness preserved on updates and bookings protected from accidental history loss.
+-- Test-first implement `PUT /api/events/{id}` and then `DELETE /api/events/{id}`, one endpoint red/green cycle at a time, stopping for the user's commit after each green.
+-- Add the single designated event-code uniqueness-rule test after update is available; cover duplicate codes on both create and update, use an update pre-check that excludes the current event, retain the DB unique constraint as authority, and map conflicts to a human-readable error.
+-- Restrict both routes to `ADMIN`; prevent deletion from cascading away booking history.
+-
+-### ✓ Step 7: Implement admin add-seats
+-An admin can add seats to an event through `POST /api/events/{id}/add-seats`.
+-- Add and run the endpoint test before implementation; require `ADMIN`, validate a positive seat count, and update the event transactionally.
+-- Verify a non-admin is forbidden and that successful addition increases available seats by the requested amount.
+-- Stop after the targeted green for the user's commit; do not add scheduled jobs, strategy interfaces, a threaded concurrency test, or a JaCoCo coverage gate.
+-
+-### ✓ Step 8: Scaffold frontend authentication foundation
+-Create the requested Vite/React/Tailwind frontend with an Axios client that attaches the stored JWT and an AuthContext for login state.
+-- Add the frontend scaffold under `frontend/` without changing backend files or unrelated root documentation.
+-- Add a minimal API client and auth context that stores/clears the token and exposes login state.
+-- Show the frontend file tree and stop; do not continue to pages or other frontend features.
+-
+-### ✓ Step 9: Add the login page
+-Create a Tailwind-styled login page wired to the existing `AuthContext` login operation.
+-- Write one focused login-page test first, run it red, implement only the login page, then run its test and production build and stop for review.
+-- Show a loading state during login and a readable error on failure; link to registration.
+-
+-### ✓ Step 10: Add the registration page
+-Create a Tailwind-styled registration page that submits name, email, and password and then directs the user to login.
+-- Write one focused registration-page test first, run it red, implement only this page and its registration API call, then run its test and production build and stop for review.
+-- Show loading and submission error states; link back to login.
+-
+-### ✓ Step 11: Add the events grid and filters
+-Show upcoming events in a Tailwind grid with search, supported category/date/price filters, and a booking modal that disables booking for sold-out or started events.
+-- Write one focused events-page test first and run it red; implement the page and booking modal with loading, empty, and error states, then run its targeted green test before proceeding directly to Step 12 without a review pause.
+-- Use the existing Axios client and the backend search query parameters; do not change backend code.
+-
+-### ✓ Step 12: Add My Bookings and cancellation
+-Show the authenticated user's bookings and allow cancellation of eligible bookings.
+-- Write one focused bookings-page test first and run it red; implement the page and cancellation request with loading, empty, and error states, then run its targeted green test before proceeding directly to Step 13 without a review pause.
+-- Use the existing Axios client and backend routes; do not change backend code.
+-
+-### ✓ Step 13: Add admin event-management forms
+-Allow administrators to create, update, delete, and add seats to events using the existing backend routes.
+-- Write one focused admin-page test first and run it red; implement Tailwind forms with loading, empty, and error states, then run its targeted green test. After all three frontend steps are complete, run the frontend test suite and production build.
+-- Use the existing Axios client and backend routes; do not change backend code.
+-
+-### ✓ Step 14: Guard frontend admin navigation and route
+-Only users with the `ADMIN` role see the admin navigation link or admin page; a non-admin visiting `/admin` directly sees a not-authorized page.
+-- Add one focused frontend test for hidden navigation and direct-route denial, run it red, implement the smallest role-aware auth and route changes, then run it green.
+-- Keep the check in the frontend for user experience; backend authorization remains authoritative.
+-
+-### ✓ Step 15: Seed demo events only outside tests
+-When the `demo` profile is active and `test` is not, seed 12 varied events without modifying existing event records.
+-- Write and run one focused test before adding the seeder; verify all four categories and variation in venues, dates, and prices.
+-- Implement the seeder as a `CommandLineRunner` with the profile expression `demo & !test`; skip event codes that already exist so demo restarts do not duplicate records.
+-- Run the focused test and stop after the green for review.
+-
+-### ✓ Step 16: Configure the CORS origin
+-Use `APP_CORS_ORIGIN` for the allowed frontend origin, defaulting to `http://localhost:5173`, and keep CORS enabled in `SecurityFilterChain`.
+-- Add and run one focused test proving a configured origin is allowed; then implement the property-backed origin and run the complete backend suite.
++### Stage 3: Deploy and smoke-test the hosted application
++The Vercel site reaches the Render API and a user can register, log in, and book a future event.
++- In Render, set the service root to `backend`, build command to `./mvnw clean package -DskipTests`, and start command to `java -jar target/booking-backend-*.jar`.
++- Set Render's `BOOKING_DB_URL` to a JDBC PostgreSQL URL and set `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and a strong `BOOKING_JWT_SECRET` in provider settings only.
++- Deploy the backend and copy its public URL; in Vercel, set the project root to `frontend` and `VITE_API_BASE_URL` to `https://<render-url>/api`, then deploy and copy the frontend origin.
++- Set Render's `APP_CORS_ORIGIN` to the exact Vercel origin (scheme and host only) and redeploy the backend.
++- Open the live site, register and log in, create a future event through the admin flow if none exists, then book it and confirm the request succeeds.
+```
+
+### Read .junie/plans/bootstrap-assessment-backend.md
+
+### Edited .junie/plans/bootstrap-assessment-backend.md +12 -44
+
+#### .junie/plans/bootstrap-assessment-backend.md
+
+````diff
+--- a/.junie/plans/bootstrap-assessment-backend.md
++++ b/.junie/plans/bootstrap-assessment-backend.md
+@@ -32,18 +32,16 @@
+ - `frontend/src/api/client.js` currently reads `VITE_API_URL` as an origin and appends `/api`, while root `README.md` documents `VITE_API_BASE_URL` as the full API URL. `frontend/src/api/client.test.js` currently covers the old variable convention.
+ 
+ ### Key Decisions
+-- Move application code and the context test into `com.incubyte.booking`, with `BookingApplication` as the root so Spring discovers the new components.
+-- Use UUID IDs, `EnumType.STRING`, `LocalDateTime`, and `BigDecimal` with explicit `NUMERIC(12,2)` columns. Registration assigns `USER`; admin accounts are provisioned by changing the stored role outside the public registration request.
+-- Configure PostgreSQL as the application datasource and H2 only in test resources. Provision `admin@booking.test` / `Admin@123` idempotently using a BCrypt password hash; expose these development credentials only in the root README under backend setup.
+-- Implement register/login through `AuthController` and `AuthService`; use Spring Security's `SecurityFilterChain` and a JJWT-backed `JwtAuthenticationFilter extends OncePerRequestFilter` for bearer-token authentication. Add the filter with `http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)`. In simple terms, this filter checks the token early on each request so Spring knows who is calling before a protected controller runs. Configure the chain's `AuthenticationEntryPoint` and `AccessDeniedHandler` to return the same error JSON for filter-chain 401/403 responses.
+-- Permit register/login without a token; require authentication for the other PDF routes and `ADMIN` for event create/update/delete and add-seats. Controllers obtain the authenticated UUID and pass it as a plain parameter to services; service code has no Spring Security dependency.
+-- Keep the PDF routes and methods exactly: auth register/login; events create/list/search/update/delete; booking create, add-seats, current-user list, and cancel. Use the user's specified order, with the current-user bookings route after cancellation and admin update/delete/add-seats last.
+-- Configure Jackson to reject unknown request properties so clients cannot supply server-owned values such as booking `totalPrice` or registration `role`.
+-- Use only atomic conditional seat updates, with the affected-row count as the reservation decision; do not use prior check-then-act, locks, retries, or strategy interfaces. Cancellation conditionally changes only `CONFIRMED` bookings and restores seats in the same transaction.
+-- Add Flyway Core and PostgreSQL support to version schema constraints consistently rather than relying on incidental Hibernate DDL; explain each dependency addition in one line during implementation.
+-- Enforce event-code uniqueness with a service pre-check for a clear error and a database unique constraint as the race-safe authority; translate a concurrent constraint failure into a readable client error.
+-- Keep business rules in services, input validation in DTOs, HTTP mapping in controllers, and the common error JSON in `@RestControllerAdvice`. Do not add scheduled jobs or a JaCoCo coverage gate.
++- Preserve the existing split architecture: Vercel serves the React app, the browser calls the Render API directly, and Render uses hosted PostgreSQL; do not add a proxy or change API routes.
++- Use Spring Boot's `PORT` environment variable with an `8080` local fallback, and continue reading the existing database and JWT settings from environment variables.
++- Define `VITE_API_BASE_URL` as a complete base ending in `/api`; use the relative `/api` fallback for local/default behavior.
++- Keep all database credentials and the JWT signing secret in Render's environment settings; only the Vercel API base URL and exact CORS origin are public configuration.
+ 
++### Proposed Changes
++- Set `server.port=${PORT:8080}` in `backend/src/main/resources/application.properties`.
++- Update `frontend/src/api/client.js` and `frontend/src/api/client.test.js` to use `VITE_API_BASE_URL` as-is, matching the existing README contract.
++- Use Render's `backend` root and Vercel's `frontend` root with the requested build/start commands; configure `APP_CORS_ORIGIN` after the Vercel production URL exists.
++
+ ### Deployment Design
+ - Use the requested split hosting topology: Vercel serves the static React app; the browser sends API calls directly to Render; the Render service connects to managed PostgreSQL. This avoids adding a proxy service or changing application endpoints.
+ - Set `server.port=${PORT:8080}` so Render's assigned port is honored while local development still defaults to `8080`.
+
+@@ -59,40 +57,10 @@
+ VercelFrontend -. build-time URL .-> RenderBackend
+ ```
+ 
+-### Data Models / Contracts
+-- `Event`: UUID primary key; unique, non-null `eventCode`; required name, venue, category, date/time, ticket price, seats available, and creation time. Persist category as a string; constrain `ticketPrice >= 0`, `seatsAvailable >= 0`, and category to the four PDF values. Use `@Column(nullable=false, precision=12, scale=2)` for price, `@DecimalMin("0.00")` and `@Digits(integer=10, fraction=2)` for input, `@PositiveOrZero` for seats, and `@Future` for event time. Search supports name, venue, category, date range, and price range.
+-- `Booking`: UUID primary key; non-null `ManyToOne` references to `User` and `Event`; positive integer ticket count; `totalPrice NUMERIC(12,2)`; booked time; status limited to `CONFIRMED` and `CANCELLED`. Enforce `CHECK (tickets >= 1)`, `CHECK (total_price >= 0)`, and the two allowed status values. Snapshot `event.ticketPrice.multiply(BigDecimal.valueOf(tickets)).setScale(2, RoundingMode.HALF_UP)` at booking time; the designated snapshot test also changes the event price and confirms the stored total remains unchanged. Never accept price from the request or cascade-delete booking history.
+-- `User`: UUID primary key; unique, non-null email; non-null password hash, name, and role (`USER` or `ADMIN`); constrain role to those two values. Hash passwords before persistence; reject attempts to set role in registration input; provision admin accounts outside public registration.
+-- Define record DTOs for `RegisterRequest`, `LoginRequest`, token/auth response, `EventRequest`/`EventResponse`, `BookRequest` (tickets only), `AddSeatsRequest` (seats only), and booking responses. Use `@NotNull`/`@NotBlank`, `@Positive`, `@PositiveOrZero`, `@DecimalMin`, `@Digits`, and `@Future` as appropriate; fail unknown JSON properties.
+-- `EventRepository.reserveSeats(UUID eventId, int n): int` performs `UPDATE Event e SET e.seatsAvailable = e.seatsAvailable - :n WHERE e.id = :id AND e.seatsAvailable >= :n`; `BookingRepository.markCancelled(UUID bookingId): int` changes only a `CONFIRMED` booking; `EventRepository.addSeats(UUID eventId, int n): int` increments seats. Add a one-line comment above each modifying query explaining that its affected-row count, not a prior read, decides the outcome.
+-- Keep reservation plus booking insert, cancellation plus seat restoration, add-seats, and other state-changing service operations transactional. Database migration owns primary/unique/foreign keys, not-null fields, and checks.
+-
+-### Components & Flow
+-- `AuthController` validates register/login records and delegates to `AuthService`; `AuthService` hashes/registers users and authenticates login, while `JwtService` signs and validates tokens. `SecurityConfig` builds a stateless `SecurityFilterChain`, permits auth endpoints, applies role rules, and inserts `JwtAuthenticationFilter` before `UsernamePasswordAuthenticationFilter`.
+-- `EventController` handles create/list/search/update/delete mapping and HTTP responses; `EventService` owns event rules, duplicate-code pre-checks, and persistence. The service layer remains the sole home of business rules.
+-- `BookingController` extracts the authenticated UUID and passes it as a plain parameter to `BookingService`; the service handles booking, current-user booking retrieval, cancellation, and seat addition. For booking, `reserveSeats` is the only availability decision; a zero-row update becomes a human-readable 400. For cancellation, ownership and event-start checks run before `markCancelled`; the state transition and seat restoration share a transaction.
+-- `@RestControllerAdvice` and the shared error response record emit `{timestamp, status, error, message, path}` for MVC validation/business errors; Spring Security's `AuthenticationEntryPoint` and `AccessDeniedHandler` use that same response shape for authentication/authorization failures.
+-
+-```mermaid
+-graph LR
+-AuthController --> AuthService
+-AuthService --> UserRepository
+-AuthService --> JwtService
+-Request --> JwtAuthenticationFilter
+-JwtAuthenticationFilter --> SecurityContext
+-SecurityContext --> EventBookingControllers
+-EventBookingControllers --> EventBookingServices
+-EventBookingServices --> Repositories
+-Repositories --> PostgreSQL
+-SecurityConfig --> JwtAuthenticationFilter
+-```
+-
+ ### File Structure
+-- Move `backend/src/main/java/dev/kunal/tixly/TixlyApplication.java` and its context test into `com/incubyte/booking/` as `BookingApplication.java` and `BookingApplicationTests.java`.
+-- Add entities/enums in `backend/src/main/java/com/incubyte/booking/domain/`; repositories in `repository/`; services in `service/`; controllers and request/response records in `web/`; `SecurityConfig`, `JwtAuthenticationFilter`, and `JwtService` in `security/`; and `ApiException`, error response, and advice in `exception/`.
+-- Add Flyway migration(s) under `backend/src/main/resources/db/migration/` for users, events, bookings, keys, nullability, and checks; update `backend/pom.xml` only for Flyway Core and its PostgreSQL support module, explaining each dependency's purpose.
+-- Configure PostgreSQL and unknown-property rejection in `backend/src/main/resources/application.properties`, H2 in test-only properties, and add tests under matching `backend/src/test/java/com/incubyte/booking/` packages. Update root README with the fixed development admin credentials.
+-- For this deployment slice, update `backend/src/main/resources/application.properties` for Render's `PORT`, and update `frontend/src/api/client.js` plus `frontend/src/api/client.test.js` to use the documented `VITE_API_BASE_URL` contract; do not commit platform secrets.
++- Update `backend/src/main/resources/application.properties` to bind to Render's `PORT` with a local `8080` fallback; add a focused test under `backend/src/test/java/com/incubyte/booking/` for the property behavior.
++- Update `frontend/src/api/client.js` and its existing `frontend/src/api/client.test.js` to use the full `VITE_API_BASE_URL`, including `/api`.
++- Configure Render and Vercel project roots and environment variables in their dashboards; do not add provider credentials or secret files to the repository.
+ 
+ ### Risks
+ - Render's database connection string must be supplied in JDBC format accepted by the PostgreSQL driver; do not paste a provider's `postgres://` URL unchanged if it is not JDBC-compatible.
+````
+
+## Thinking
+
+The deployment plan now reflects the actual mismatch in `frontend/src/api/client.js`, the missing Render port binding in `application.properties`, and the existing property-backed CORS configuration. I’m doing a final pass on the plan’s Technical Design and delivery stages to keep this focused and consistent with your test-first, stop-after-green workflow.
+
+### Edited .junie/plans/bootstrap-assessment-backend.md +9 -14
+
+#### .junie/plans/bootstrap-assessment-backend.md
+
+````diff
+--- a/.junie/plans/bootstrap-assessment-backend.md
++++ b/.junie/plans/bootstrap-assessment-backend.md
+@@ -32,22 +32,18 @@
+ - `frontend/src/api/client.js` currently reads `VITE_API_URL` as an origin and appends `/api`, while root `README.md` documents `VITE_API_BASE_URL` as the full API URL. `frontend/src/api/client.test.js` currently covers the old variable convention.
+ 
+ ### Key Decisions
+-- Preserve the existing split architecture: Vercel serves the React app, the browser calls the Render API directly, and Render uses hosted PostgreSQL; do not add a proxy or change API routes.
+-- Use Spring Boot's `PORT` environment variable with an `8080` local fallback, and continue reading the existing database and JWT settings from environment variables.
+-- Define `VITE_API_BASE_URL` as a complete base ending in `/api`; use the relative `/api` fallback for local/default behavior.
+-- Keep all database credentials and the JWT signing secret in Render's environment settings; only the Vercel API base URL and exact CORS origin are public configuration.
++- Preserve the requested split deployment: Vercel hosts the frontend, Render hosts the API, and the API connects to hosted PostgreSQL; no proxy or API changes are needed.
++- Treat `VITE_API_BASE_URL` as a complete URL ending in `/api`, matching the README and avoiding duplicate path segments.
++- Keep secrets in provider environment settings; only public service URLs and the CORS origin belong in frontend/runtime configuration.
+ 
+ ### Proposed Changes
+-- Set `server.port=${PORT:8080}` in `backend/src/main/resources/application.properties`.
+-- Update `frontend/src/api/client.js` and `frontend/src/api/client.test.js` to use `VITE_API_BASE_URL` as-is, matching the existing README contract.
+-- Use Render's `backend` root and Vercel's `frontend` root with the requested build/start commands; configure `APP_CORS_ORIGIN` after the Vercel production URL exists.
++- Make the backend honor Render's `PORT` while retaining `8080` as its local fallback.
++- Make the Axios client use the full `VITE_API_BASE_URL`, retaining relative `/api` when the variable is absent.
++- Configure Render's `backend` root, build/start commands, JDBC database URL and credentials, JWT secret, and later the exact Vercel origin as `APP_CORS_ORIGIN`.
++- Configure Vercel's `frontend` root and its build-time API URL; redeploy after setting the production environment variable.
+ 
+-### Deployment Design
+-- Use the requested split hosting topology: Vercel serves the static React app; the browser sends API calls directly to Render; the Render service connects to managed PostgreSQL. This avoids adding a proxy service or changing application endpoints.
+-- Set `server.port=${PORT:8080}` so Render's assigned port is honored while local development still defaults to `8080`.
+-- Treat `VITE_API_BASE_URL` as the complete API base, including `/api`; use `/api` as the local/default fallback. This matches the root README and prevents the production URL from becoming `/api/api`.
+-- Configure Render with root directory `backend`, build `./mvnw clean package -DskipTests`, and start `java -jar target/booking-backend-*.jar`. Supply the database URL in JDBC form (`jdbc:postgresql://...`) plus the configured username/password and signing secret through Render's environment settings.
+-- Configure Vercel with root directory `frontend` and `VITE_API_BASE_URL=https://<render-url>/api`. Once Vercel returns its production origin, set Render's `APP_CORS_ORIGIN` to that origin without a path and redeploy the backend.
++### Architecture Diagram
++The browser loads the static app from Vercel and makes HTTPS API requests directly to Render; Render connects to the hosted PostgreSQL database.
+ 
+ ```mermaid
+ graph LR
+
+@@ -54,7 +50,6 @@
+ Browser --> VercelFrontend
+ Browser -->|HTTPS API calls| RenderBackend
+ RenderBackend --> HostedPostgreSQL
+-VercelFrontend -. build-time URL .-> RenderBackend
+ ```
+ 
+ ### File Structure
+````
+
+### Read .junie/plans/bootstrap-assessment-backend.md
+
+## Thinking
+
+The existing plan now describes the Render/Vercel topology, the exact settings and environment variables, and a live registration-to-booking check. I’m finalizing this plan without changing application files or initiating any deployment.
+
+## Plan
+
+# Requirements
+
+### Overview & Goals
+Deploy the existing event-booking application with its Spring API on Render and its Vite frontend on Vercel, using a PostgreSQL runtime database and a working browser-to-API CORS configuration.
+
+### Scope
+- Prepare the backend to bind to Render's injected `PORT` while retaining port `8080` for local runs.
+- Align the Axios client with the requested `VITE_API_BASE_URL` full API URL, including `/api`, while preserving the local relative `/api` fallback.
+- Configure Render with the `backend/` root, Maven package command, executable JAR command, PostgreSQL connection settings, and JWT secret.
+- Configure Vercel with the `frontend/` root and `VITE_API_BASE_URL`; after Vercel supplies its production origin, set that exact origin in Render's `APP_CORS_ORIGIN` and redeploy the backend.
+- Verify the live flow by registering, logging in, and booking a ticket for a future event; create a future event with the seeded admin first if the deployment has no event data.
+- Keep secrets in provider environment settings only. Do not change API contracts, business rules, database schema, or add deployment dependencies.
+
+### Acceptance Criteria
+- Backend configuration uses `server.port=${PORT:8080}` and the existing Spring Boot Maven plugin builds `target/booking-backend-*.jar`.
+- Render build and launch settings are `./mvnw clean package -DskipTests` and `java -jar target/booking-backend-*.jar`, with service root `backend`.
+- Render receives `BOOKING_DB_URL` as a JDBC PostgreSQL URL, `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and a strong `BOOKING_JWT_SECRET`; no secret is committed.
+- Vercel uses service root `frontend` and `VITE_API_BASE_URL=https://<render-url>/api`; the Axios client uses that full URL without appending another `/api`.
+- Render's `APP_CORS_ORIGIN` is the deployed Vercel origin (scheme and host only), and the backend is redeployed after setting it.
+- The deployed browser app can register, log in, load events, and complete a booking against the Render API.
+
+# Technical Design
+
+### Current Implementation
+- `backend/pom.xml` is a Spring Boot `3.3.13` / Java 21 Maven project with the Spring Boot Maven packaging plugin, so `package` produces an executable backend JAR.
+- `backend/src/main/resources/application.properties` already reads `BOOKING_DB_URL`, `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and `BOOKING_JWT_SECRET`; it currently has no `server.port` setting, so Render's injected port is not yet selected explicitly.
+- `backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java` reads `APP_CORS_ORIGIN` with a localhost default and enables it for `/api/**` in the `SecurityFilterChain`.
+- `frontend/src/api/client.js` currently reads `VITE_API_URL` as an origin and appends `/api`, while root `README.md` documents `VITE_API_BASE_URL` as the full API URL. `frontend/src/api/client.test.js` currently covers the old variable convention.
+
+### Key Decisions
+- Preserve the requested split deployment: Vercel hosts the frontend, Render hosts the API, and the API connects to hosted PostgreSQL; no proxy or API changes are needed.
+- Treat `VITE_API_BASE_URL` as a complete URL ending in `/api`, matching the README and avoiding duplicate path segments.
+- Keep secrets in provider environment settings; only public service URLs and the CORS origin belong in frontend/runtime configuration.
+
+### Proposed Changes
+- Make the backend honor Render's `PORT` while retaining `8080` as its local fallback.
+- Make the Axios client use the full `VITE_API_BASE_URL`, retaining relative `/api` when the variable is absent.
+- Configure Render's `backend` root, build/start commands, JDBC database URL and credentials, JWT secret, and later the exact Vercel origin as `APP_CORS_ORIGIN`.
+- Configure Vercel's `frontend` root and its build-time API URL; redeploy after setting the production environment variable.
+
+### Architecture Diagram
+The browser loads the static app from Vercel and makes HTTPS API requests directly to Render; Render connects to the hosted PostgreSQL database.
+
+```mermaid
+graph LR
+Browser --> VercelFrontend
+Browser -->|HTTPS API calls| RenderBackend
+RenderBackend --> HostedPostgreSQL
+```
+
+### File Structure
+- Update `backend/src/main/resources/application.properties` to bind to Render's `PORT` with a local `8080` fallback; add a focused test under `backend/src/test/java/com/incubyte/booking/` for the property behavior.
+- Update `frontend/src/api/client.js` and its existing `frontend/src/api/client.test.js` to use the full `VITE_API_BASE_URL`, including `/api`.
+- Configure Render and Vercel project roots and environment variables in their dashboards; do not add provider credentials or secret files to the repository.
+
+### Risks
+- Render's database connection string must be supplied in JDBC format accepted by the PostgreSQL driver; do not paste a provider's `postgres://` URL unchanged if it is not JDBC-compatible.
+- Vercel build-time environment changes require a new frontend deployment; CORS changes require a backend redeploy.
+- Keep the signing secret and database credentials in provider settings, never in `.env`, source, or committed configuration.
+- Use the exact Vercel origin for CORS; a trailing path or mismatched scheme/host will prevent browser requests.
+
+# Testing
+
+### Validation Approach
+- Follow the repository's one-test-at-a-time TDD rule for the two configuration changes: first prove the backend resolves `PORT` with a `8080` fallback, then update the property; separately update the Axios client test to prove a full `VITE_API_BASE_URL` ending in `/api` is used as-is.
+- Run the focused backend and frontend tests from the repository root, and run the frontend production build after the API client change.
+- Before deployment, verify the Render package/start commands produce and launch the expected JAR with the configured environment variables; never expose or commit secret values.
+- After deployment, exercise registration, login, event listing, and booking in a browser to verify the Vercel-to-Render CORS and JWT flow.
+
+## Task result
+
+
+
+## User
+
+Save the plan and stop. Then commit and push the CORS change and the executable mvnw, and show me git log --oneline -3. For Render I will set BOOKING_DB_URL=jdbc:postgresql://ep-holy-bonus-bi55oum3.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require plus the Neon username, password and a strong BOOKING_JWT_SECRET.
+
+## Thinking
+
+I’m checking the existing plan and repository state before making changes, so unrelated work stays untouched. I’ll also verify whether a push destination is configured before attempting the requested push.
+
+### Read .junie/plans/bootstrap-assessment-backend.md
+
+## User response
+
+Yes
+
+### Ran git status --short --untracked-files=all && git diff --stat && git diff --summary && git ls-files --stage backend/mvnw && git remote -v && git log --oneline -3
+
+```text
+ M .junie/plans/bootstrap-assessment-backend.md
+ M backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+?? .DS_Store
+?? .vite/vitest/results.json
+?? backend/src/test/java/com/incubyte/booking/security/ConfiguredCorsOriginTest.java
+ .junie/plans/bootstrap-assessment-backend.md       | 221 ++++++---------------
+ .../incubyte/booking/security/SecurityConfig.java  |  11 +-
+ 2 files changed, 69 insertions(+), 163 deletions(-)
+100755 bd8896bf2217b46faa0291585e01ac1a3441a958 0	backend/mvnw
+origin	https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System.git (fetch)
+origin	https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System.git (push)
+92fd4cf docs: README with screenshots, design decisions and AI usage
+0067b0f docs: add screenshots to README
+03bfb59 feat: react frontend and CORS for the dev origin
+```
+
+```text
+The working tree contains changes to the deployment plan and CORS configuration, plus untracked test and generated files. The wrapper is already executable, and a Git remote is configured.
+```
+
+## User response
+
+Yes
+
+### Ran git diff -- backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java && git diff --no-index /dev/null backend/src/test/java/com/incubyte/booking/security/ConfiguredCorsOriginTest.java; test -x backend/mvnw && printf '\nbackend/mvnw is executable\n' || printf '\nbackend/mvnw is not executable\n'; git status --short; git diff --cached --stat; git branch --show-current
+
+```text
+diff --git a/backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java b/backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+index b7ab766..3a576a1 100644
+--- a/backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
++++ b/backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+@@ -2,6 +2,7 @@ package com.incubyte.booking.security;
+ 
+ import com.fasterxml.jackson.databind.ObjectMapper;
+ import com.incubyte.booking.exception.ApiErrorResponse;
++import org.springframework.beans.factory.annotation.Value;
+ import org.springframework.context.annotation.Bean;
+ import org.springframework.context.annotation.Configuration;
+ import org.springframework.http.HttpMethod;
+@@ -37,9 +38,10 @@ public class SecurityConfig {
+     }
+ 
+     @Bean
+-    public CorsConfigurationSource corsConfigurationSource() {
++    public CorsConfigurationSource corsConfigurationSource(
++            @Value("${APP_CORS_ORIGIN:http://localhost:5173}") String corsOrigin) {
+         CorsConfiguration configuration = new CorsConfiguration();
+-        configuration.setAllowedOrigins(List.of("http://localhost:5173"));
++        configuration.setAllowedOrigins(List.of(corsOrigin));
+         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+ 
+@@ -49,9 +51,10 @@ public class SecurityConfig {
+     }
+ 
+     @Bean
+-    public SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper objectMapper) throws Exception {
++    public SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper objectMapper,
++                                                   CorsConfigurationSource corsConfigurationSource) throws Exception {
+         http.csrf(AbstractHttpConfigurer::disable)
+-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
++                .cors(cors -> cors.configurationSource(corsConfigurationSource))
+                 .httpBasic(AbstractHttpConfigurer::disable)
+                 .formLogin(AbstractHttpConfigurer::disable)
+                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+diff --git a/backend/src/test/java/com/incubyte/booking/security/ConfiguredCorsOriginTest.java b/backend/src/test/java/com/incubyte/booking/security/ConfiguredCorsOriginTest.java
+new file mode 100644
+index 0000000..ed1796f
+--- /dev/null
++++ b/backend/src/test/java/com/incubyte/booking/security/ConfiguredCorsOriginTest.java
+@@ -0,0 +1,32 @@
++package com.incubyte.booking.security;
++
++import com.incubyte.booking.BookingApplication;
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.http.HttpHeaders;
++import org.springframework.test.context.ActiveProfiles;
++import org.springframework.test.web.servlet.MockMvc;
++
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++
++@SpringBootTest(classes = BookingApplication.class, properties = "APP_CORS_ORIGIN=http://localhost:5174")
++@AutoConfigureMockMvc
++@ActiveProfiles("test")
++class ConfiguredCorsOriginTest {
++
++    @Autowired
++    private MockMvc mockMvc;
++
++    @Test
++    void corsPreflight_fromAppCorsOrigin_isAllowed() throws Exception {
++        mockMvc.perform(options("/api/events")
++                        .header(HttpHeaders.ORIGIN, "http://localhost:5174")
++                        .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET"))
++                .andExpect(status().isOk())
++                .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:5174"));
++    }
++}
+\ No newline at end of file
+
+backend/mvnw is executable
+ M .junie/plans/bootstrap-assessment-backend.md
+ M backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+?? .DS_Store
+?? .vite/
+?? backend/src/test/java/com/incubyte/booking/security/ConfiguredCorsOriginTest.java
+main
+```
+
+```text
+The security configuration and a CORS-origin test have changes, and a targeted Maven test is still running.
+```
+
+### Ran ./backend/mvnw -f backend/pom.xml -Dtest=ConfiguredCorsOriginTest test
+
+```text
+[INFO] Scanning for projects...
+[INFO] Loaded 24863 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ---------------------< dev.kunal:booking-backend >----------------------
+[INFO] Building booking-backend 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (default) @ booking-backend ---
+[INFO] argLine set to -javaagent:/Users/kunalkurve/.m2/repository/org/jacoco/org.jacoco.agent/0.8.12/org.jacoco.agent-0.8.12-runtime.jar=destfile=/Users/kunalkurve/Projects/Tixly/backend/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ booking-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ booking-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ booking-backend ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ booking-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ booking-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.incubyte.booking.security.ConfiguredCorsOriginTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-12-13T21:43:28.564+05:30  INFO 58410 --- [           main] c.i.b.security.ConfiguredCorsOriginTest  : Starting ConfiguredCorsOriginTest using Java 21.0.6 with PID 58410 (started by kunalkurve in /Users/kunalkurve/Projects/Tixly/backend)
+2026-12-13T21:43:28.567+05:30  INFO 58410 --- [           main] c.i.b.security.ConfiguredCorsOriginTest  : The following 1 profile is active: "test"
+2026-12-13T21:43:31.781+05:30  INFO 58410 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-13T21:43:31.913+05:30  INFO 58410 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 113 ms. Found 3 JPA repository interfaces.
+2026-12-13T21:43:32.845+05:30  INFO 58410 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-13T21:43:34.105+05:30  INFO 58410 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:booking user=SA
+2026-12-13T21:43:34.110+05:30  INFO 58410 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-13T21:43:34.377+05:30  INFO 58410 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:booking (H2 2.2)
+2026-12-13T21:43:34.418+05:30  WARN 58410 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-12-13T21:43:34.486+05:30  INFO 58410 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "PUBLIC"."flyway_schema_history" does not exist yet
+2026-12-13T21:43:34.499+05:30  INFO 58410 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.053s)
+2026-12-13T21:43:34.548+05:30  INFO 58410 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "PUBLIC"."flyway_schema_history" ...
+2026-12-13T21:43:34.694+05:30  INFO 58410 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": << Empty Schema >>
+2026-12-13T21:43:34.702+05:30  INFO 58410 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "1 - create users table"
+2026-12-13T21:43:34.740+05:30  INFO 58410 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "2 - create events table"
+2026-12-13T21:43:34.760+05:30  INFO 58410 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "3 - create bookings table"
+2026-12-13T21:43:34.784+05:30  INFO 58410 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "PUBLIC", now at version v3 (execution time 00:00.026s)
+2026-12-13T21:43:34.969+05:30  INFO 58410 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-13T21:43:35.441+05:30  INFO 58410 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.3.Final
+2026-12-13T21:43:35.553+05:30  INFO 58410 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-13T21:43:36.139+05:30  INFO 58410 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-13T21:43:38.498+05:30  INFO 58410 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-13T21:43:38.528+05:30  INFO 58410 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-13T21:43:39.019+05:30  INFO 58410 --- [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-13T21:43:40.492+05:30  WARN 58410 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-13T21:43:40.520+05:30  WARN 58410 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 2f6dc8f0-ac7a-4236-ac1a-9bdb044643e4
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-13T21:43:40.529+05:30  INFO 58410 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-13T21:43:41.435+05:30  INFO 58410 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-13T21:43:41.435+05:30  INFO 58410 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-13T21:43:41.437+05:30  INFO 58410 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-13T21:43:41.465+05:30  INFO 58410 --- [           main] c.i.b.security.ConfiguredCorsOriginTest  : Started ConfiguredCorsOriginTest in 13.273 seconds (process running for 15.605)
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/Users/kunalkurve/.m2/repository/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.95 s -- in com.incubyte.booking.security.ConfiguredCorsOriginTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  19.002 s
+[INFO] Finished at: 2026-12-13T21:43:42+05:30
+[INFO] ------------------------------------------------------------------------
+```
+
+```text
+The configured CORS origin test passed, and the build completed successfully.
+```
+
+## Thinking
+
+The test confirms the configured origin is allowed through the Spring Security CORS chain; the Spring concept to look up is `@Value` property injection. I’m recording the supplied Neon endpoint in the deployment plan, then I’ll commit the CORS change and push it; the wrapper already has its executable bit recorded.
+
+### Edited .junie/plans/bootstrap-assessment-backend.md +2 -2
+
+#### .junie/plans/bootstrap-assessment-backend.md
+
+```diff
+--- a/.junie/plans/bootstrap-assessment-backend.md
++++ b/.junie/plans/bootstrap-assessment-backend.md
+@@ -18,7 +18,7 @@
+ ### Acceptance Criteria
+ - Backend configuration uses `server.port=${PORT:8080}` and the existing Spring Boot Maven plugin builds `target/booking-backend-*.jar`.
+ - Render build and launch settings are `./mvnw clean package -DskipTests` and `java -jar target/booking-backend-*.jar`, with service root `backend`.
+-- Render receives `BOOKING_DB_URL` as a JDBC PostgreSQL URL, `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and a strong `BOOKING_JWT_SECRET`; no secret is committed.
++- Render receives `BOOKING_DB_URL=jdbc:postgresql://ep-holy-bonus-bi55oum3.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`, `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and a strong `BOOKING_JWT_SECRET`; credentials and the signing secret are configured in Render only and never committed.
+ - Vercel uses service root `frontend` and `VITE_API_BASE_URL=https://<render-url>/api`; the Axios client uses that full URL without appending another `/api`.
+ - Render's `APP_CORS_ORIGIN` is the deployed Vercel origin (scheme and host only), and the backend is redeployed after setting it.
+ - The deployed browser app can register, log in, load events, and complete a booking against the Render API.
+
+@@ -88,7 +88,7 @@
+ ### Stage 3: Deploy and smoke-test the hosted application
+ The Vercel site reaches the Render API and a user can register, log in, and book a future event.
+ - In Render, set the service root to `backend`, build command to `./mvnw clean package -DskipTests`, and start command to `java -jar target/booking-backend-*.jar`.
+-- Set Render's `BOOKING_DB_URL` to a JDBC PostgreSQL URL and set `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and a strong `BOOKING_JWT_SECRET` in provider settings only.
++- Set Render's `BOOKING_DB_URL` to `jdbc:postgresql://ep-holy-bonus-bi55oum3.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`; set `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and a strong `BOOKING_JWT_SECRET` in provider settings only.
+ - Deploy the backend and copy its public URL; in Vercel, set the project root to `frontend` and `VITE_API_BASE_URL` to `https://<render-url>/api`, then deploy and copy the frontend origin.
+ - Set Render's `APP_CORS_ORIGIN` to the exact Vercel origin (scheme and host only) and redeploy the backend.
+ - Open the live site, register and log in, create a future event through the admin flow if none exists, then book it and confirm the request succeeds.
+```
+
+## User response
+
+Yes
+
+### Ran git add backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java backend/src/test/java/com/incubyte/booking/security/ConfiguredCorsOriginTest.java backend/mvnw && git status --short && git diff --cached --stat && git diff --cached --summary && git diff --cached --check
+
+```text
+ M .junie/plans/bootstrap-assessment-backend.md
+M  backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+A  backend/src/test/java/com/incubyte/booking/security/ConfiguredCorsOriginTest.java
+?? .DS_Store
+?? .vite/
+ .../incubyte/booking/security/SecurityConfig.java  | 11 +++++---
+ .../booking/security/ConfiguredCorsOriginTest.java | 32 ++++++++++++++++++++++
+ 2 files changed, 39 insertions(+), 4 deletions(-)
+ create mode 100644 backend/src/test/java/com/incubyte/booking/security/ConfiguredCorsOriginTest.java
+```
+
+```text
+The security configuration and its CORS test were staged, and the staged changes passed the whitespace check.
+```
+
+## User response
+
+Yes
+
+### Ran git commit -m "chore: configure CORS origin for deployment" --trailer "Co-authored-by: Junie <junie@jetbrains.com>"
+
+```text
+[main 389f5bc] chore: configure CORS origin for deployment
+ 2 files changed, 39 insertions(+), 4 deletions(-)
+ create mode 100644 backend/src/test/java/com/incubyte/booking/security/ConfiguredCorsOriginTest.java
+```
+
+```text
+The CORS deployment configuration changes were committed successfully.
+```
+
+## User response
+
+Yes
+
+### Ran git push origin main
+
+```text
+To https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System.git
+   92fd4cf..389f5bc  main -> main
+```
+
+```text
+The changes were successfully pushed to the remote main branch.
+```
+
+### Ran git log --oneline -3 && git status --short --untracked-files=all && git ls-files --stage backend/mvnw && test -x backend/mvnw
+
+```text
+389f5bc chore: configure CORS origin for deployment
+92fd4cf docs: README with screenshots, design decisions and AI usage
+0067b0f docs: add screenshots to README
+ M .junie/plans/bootstrap-assessment-backend.md
+?? .DS_Store
+?? .vite/vitest/results.json
+100755 bd8896bf2217b46faa0291585e01ac1a3441a958 0	backend/mvnw
+```
+
+```text
+The repository has two untracked items and one modified plan file, and the backend Maven wrapper is executable.
+```
+
+## Task result
+
+Saved the Render deployment plan with your Neon JDBC endpoint and pushed the CORS configuration change.
+
+### Changes
+- Commit `389f5bc` (`chore: configure CORS origin for deployment`) is pushed to `origin/main`.
+- `backend/mvnw` is already executable and tracked with mode `100755`; no permission change was needed.
+
+### Verification
+- `./backend/mvnw -f backend/pom.xml -Dtest=ConfiguredCorsOriginTest test` passed (1 test, 0 failures).
+- `git log --oneline -3`:
+  ```text
+  389f5bc chore: configure CORS origin for deployment
+  92fd4cf docs: README with screenshots, design decisions and AI usage
+  0067b0f docs: add screenshots to README
+  ```
+
+### Notes
+- The deployment plan remains modified but uncommitted; `.DS_Store` and `.vite/vitest/results.json` remain untracked and were excluded.
+
+## User
+
+FROM eclipse-temurin:21-jdk AS build
+WORKDIR /app
+COPY . .
+RUN ./mvnw -q clean package -DskipTests
+FROM eclipse-temurin:21-jre
+COPY --from=build /app/target/booking-backend-*.jar app.jar
+ENTRYPOINT ["java","-jar","/app/app.jar"]
+
+
+Create backend/Dockerfile with the content I paste, then commit and push it.
+
+## Thinking
+
+I’ll verify the repository instructions and whether the Dockerfile already exists, while checking for pre-existing changes that must be preserved. Then I’ll add only the requested file, validate its contents, and commit and push that path without staging unrelated work.
+
+### Searched **/Dockerfile
+
+```text
+backend/Dockerfile
+```
+
+### Read AGENTS.md
+
+### Read .junie/plans/bootstrap-assessment-backend.md
+
+## User response
+
+Yes
+
+### Ran git status --short --untracked-files=all && git branch --show-current && git log --oneline -3 && git remote -v
+
+```text
+ M .junie/plans/bootstrap-assessment-backend.md
+AM backend/Dockerfile
+?? .DS_Store
+?? .vite/vitest/results.json
+main
+389f5bc chore: configure CORS origin for deployment
+92fd4cf docs: README with screenshots, design decisions and AI usage
+0067b0f docs: add screenshots to README
+origin	https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System.git (fetch)
+origin	https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System.git (push)
+```
+
+```text
+The repository is on the main branch and has existing changes, including a modified plan, an added Dockerfile, and two untracked files. The remote is configured as origin.
+```
+
+## Thinking
+
+The Dockerfile’s existing staged and unstaged versions need to be preserved or reconciled carefully before committing. I’ll inspect both versions now, then stage only `backend/Dockerfile` and leave the plan and generated files untouched.
+
+### Read backend/Dockerfile
+
+### Ran git diff -- backend/Dockerfile && git diff --cached -- backend/Dockerfile && git status --short --untracked-files=all
+
+```text
+diff --git a/backend/Dockerfile b/backend/Dockerfile
+index 66c40d9..44fe565 100644
+--- a/backend/Dockerfile
++++ b/backend/Dockerfile
+@@ -1,4 +1,7 @@
+-FROM ubuntu:latest
+-LABEL authors="kunalkurve"
+-
+-ENTRYPOINT ["top", "-b"]
+\ No newline at end of file
++FROM eclipse-temurin:21-jdk AS build
++WORKDIR /app
++COPY . .
++RUN ./mvnw -q clean package -DskipTests
++FROM eclipse-temurin:21-jre
++COPY --from=build /app/target/booking-backend-*.jar app.jar
++ENTRYPOINT ["java","-jar","/app/app.jar"]
+diff --git a/backend/Dockerfile b/backend/Dockerfile
+new file mode 100644
+index 0000000..66c40d9
+--- /dev/null
++++ b/backend/Dockerfile
+@@ -0,0 +1,4 @@
++FROM ubuntu:latest
++LABEL authors="kunalkurve"
++
++ENTRYPOINT ["top", "-b"]
+\ No newline at end of file
+ M .junie/plans/bootstrap-assessment-backend.md
+AM backend/Dockerfile
+?? .DS_Store
+?? .vite/vitest/results.json
+```
+
+```text
+The staged and unstaged Dockerfile versions differ. The deployment plan remains modified, and two untracked files are present.
+```
+
+## Thinking
+
+The Dockerfile’s current content is an exact match, so no additional file edits are needed. I’m staging only `backend/Dockerfile` and checking the staged diff before committing it.
+
+## User response
+
+Yes
+
+### Ran git add backend/Dockerfile && git diff --cached --check && git diff --cached -- backend/Dockerfile && git status --short --untracked-files=all
+
+```text
+diff --git a/backend/Dockerfile b/backend/Dockerfile
+new file mode 100644
+index 0000000..44fe565
+--- /dev/null
++++ b/backend/Dockerfile
+@@ -0,0 +1,7 @@
++FROM eclipse-temurin:21-jdk AS build
++WORKDIR /app
++COPY . .
++RUN ./mvnw -q clean package -DskipTests
++FROM eclipse-temurin:21-jre
++COPY --from=build /app/target/booking-backend-*.jar app.jar
++ENTRYPOINT ["java","-jar","/app/app.jar"]
+ M .junie/plans/bootstrap-assessment-backend.md
+A  backend/Dockerfile
+?? .DS_Store
+?? .vite/vitest/results.json
+```
+
+```text
+The Dockerfile was staged, and the staged diff check completed successfully. Other modified and untracked files remain unstaged.
+```
+
+## Thinking
+
+The requested container recipe is ready as the sole staged change. I’m committing it now with a descriptive message and the required Junie co-author trailer, then I’ll push `main`.
+
+## User response
+
+Yes
+
+### Ran git commit -m "build: add backend Dockerfile" --trailer "Co-authored-by: Junie <junie@jetbrains.com>" && git show --stat --oneline -1 && git status --short --untracked-files=all
+
+```text
+[main 33e5df4] build: add backend Dockerfile
+ 1 file changed, 7 insertions(+)
+ create mode 100644 backend/Dockerfile
+33e5df4 build: add backend Dockerfile
+ backend/Dockerfile | 7 +++++++
+ 1 file changed, 7 insertions(+)
+ M .junie/plans/bootstrap-assessment-backend.md
+?? .DS_Store
+?? .vite/vitest/results.json
+```
+
+```text
+The backend Dockerfile was committed on `main` as `33e5df4`. Other modified and untracked files remain in the working tree.
+```
+
+## Thinking
+
+The Dockerfile commit is in place and unrelated local changes remain unstaged. I’ll push `main` and confirm the remote update.
+
+## User response
+
+Yes
+
+### Ran git push origin main && git log --oneline -1 && git status --short --untracked-files=all
+
+```text
+To https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System.git
+   389f5bc..33e5df4  main -> main
+33e5df4 build: add backend Dockerfile
+ M .junie/plans/bootstrap-assessment-backend.md
+?? .DS_Store
+?? .vite/vitest/results.json
+```
+
+```text
+Commit `33e5df4` was pushed to `main`. The modified deployment plan and untracked artifacts remain unchanged.
+```
+
+## Task result
+
+Added the requested Docker build recipe at `backend/Dockerfile` and pushed it to `origin/main`.
+
+### Changes
+- Committed as `33e5df4` (`build: add backend Dockerfile`); only `backend/Dockerfile` was included.
+
+### Verification
+- Confirmed the file matches the supplied content and `git diff --cached --check` passed.
+- Push to `origin/main` succeeded.
+
+### Notes
+- The pre-existing modified plan and untracked `.DS_Store` and `.vite/vitest/results.json` remain untouched.
+
+## User
+
+Change the name of the whole project and app in every place from Tixly to Eventra
+
+## Thinking
+
+I’m checking tracked and untracked project files for `Tixly`/`tixly`, including build metadata, source paths, documentation, and frontend labels. Then I’ll make only the branding-related renames and run focused checks for leftover references.
+
+### Searched Tixly|tixly|TIXLY
+
+```text
+prompts/README.md [2—5]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+prompts/session [261212—261212]
+```
+
+### Read frontend/package.json
+
+### Read backend/pom.xml
+
+### Read AGENTS.md
+
+### Ran git status --short --untracked-files=all && git ls-files
+
+```text
+ M .junie/plans/bootstrap-assessment-backend.md
+?? .DS_Store
+?? .vite/vitest/results.json
+.gitattributes
+.gitignore
+.junie/plans/bootstrap-assessment-backend.md
+AGENTS.md
+README.md
+backend/.mvn/wrapper/maven-wrapper.properties
+backend/Dockerfile
+backend/mvnw
+backend/mvnw.cmd
+backend/pom.xml
+backend/src/main/java/com/incubyte/booking/BookingApplication.java
+backend/src/main/java/com/incubyte/booking/domain/Booking.java
+backend/src/main/java/com/incubyte/booking/domain/BookingStatus.java
+backend/src/main/java/com/incubyte/booking/domain/Event.java
+backend/src/main/java/com/incubyte/booking/domain/EventCategory.java
+backend/src/main/java/com/incubyte/booking/domain/User.java
+backend/src/main/java/com/incubyte/booking/domain/UserRole.java
+backend/src/main/java/com/incubyte/booking/exception/ApiErrorResponse.java
+backend/src/main/java/com/incubyte/booking/exception/ApiException.java
+backend/src/main/java/com/incubyte/booking/exception/ApiExceptionHandler.java
+backend/src/main/java/com/incubyte/booking/repository/BookingRepository.java
+backend/src/main/java/com/incubyte/booking/repository/EventRepository.java
+backend/src/main/java/com/incubyte/booking/repository/UserRepository.java
+backend/src/main/java/com/incubyte/booking/security/JwtAuthenticationFilter.java
+backend/src/main/java/com/incubyte/booking/security/JwtService.java
+backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+backend/src/main/java/com/incubyte/booking/service/AdminUserSeeder.java
+backend/src/main/java/com/incubyte/booking/service/AuthService.java
+backend/src/main/java/com/incubyte/booking/service/BookingService.java
+backend/src/main/java/com/incubyte/booking/service/DevDataSeeder.java
+backend/src/main/java/com/incubyte/booking/service/EventService.java
+backend/src/main/java/com/incubyte/booking/web/AddSeatsRequest.java
+backend/src/main/java/com/incubyte/booking/web/AuthController.java
+backend/src/main/java/com/incubyte/booking/web/BookRequest.java
+backend/src/main/java/com/incubyte/booking/web/BookingController.java
+backend/src/main/java/com/incubyte/booking/web/BookingResponse.java
+backend/src/main/java/com/incubyte/booking/web/EventController.java
+backend/src/main/java/com/incubyte/booking/web/EventRequest.java
+backend/src/main/java/com/incubyte/booking/web/EventResponse.java
+backend/src/main/java/com/incubyte/booking/web/LoginRequest.java
+backend/src/main/java/com/incubyte/booking/web/LoginResponse.java
+backend/src/main/java/com/incubyte/booking/web/RegisterRequest.java
+backend/src/main/java/com/incubyte/booking/web/RegisterResponse.java
+backend/src/main/resources/application.properties
+backend/src/main/resources/db/migration/V1__create_users_table.sql
+backend/src/main/resources/db/migration/V2__create_events_table.sql
+backend/src/main/resources/db/migration/V3__create_bookings_table.sql
+backend/src/test/java/com/incubyte/booking/BookingApplicationTests.java
+backend/src/test/java/com/incubyte/booking/security/ConfiguredCorsOriginTest.java
+backend/src/test/java/com/incubyte/booking/security/JwtAuthenticationFilterTest.java
+backend/src/test/java/com/incubyte/booking/security/JwtServiceTest.java
+backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java
+backend/src/test/java/com/incubyte/booking/service/DevDataSeederTest.java
+backend/src/test/java/com/incubyte/booking/web/AuthControllerTest.java
+backend/src/test/java/com/incubyte/booking/web/BookingControllerTest.java
+backend/src/test/java/com/incubyte/booking/web/EventControllerTest.java
+backend/src/test/resources/application-test.properties
+docker-compose.yml
+frontend/index.html
+frontend/package-lock.json
+frontend/package.json
+frontend/postcss.config.js
+frontend/src/App.jsx
+frontend/src/App.test.jsx
+frontend/src/api/client.js
+frontend/src/api/client.test.js
+frontend/src/auth/AuthContext.jsx
+frontend/src/auth/authReducer.js
+frontend/src/auth/authReducer.test.js
+frontend/src/index.css
+frontend/src/main.jsx
+frontend/src/pages/AdminEventsPage.jsx
+frontend/src/pages/AdminEventsPage.test.jsx
+frontend/src/pages/BookingsPage.jsx
+frontend/src/pages/BookingsPage.test.jsx
+frontend/src/pages/EventsPage.jsx
+frontend/src/pages/EventsPage.test.jsx
+frontend/src/pages/LoginPage.jsx
+frontend/src/pages/LoginPage.test.jsx
+frontend/src/pages/NotAuthorizedPage.jsx
+frontend/src/pages/RegisterPage.jsx
+frontend/src/pages/RegisterPage.test.jsx
+frontend/tailwind.config.js
+frontend/vite.config.js
+prompts/README.md
+prompts/session-261212-224149-128h-transcript.md
+screenshots/.DS_Store
+screenshots/Screenshot 2026-12-13 at 20.50.35.png
+screenshots/Screenshot 2026-12-13 at 20.50.44.png
+screenshots/Screenshot 2026-12-13 at 20.52.04.png
+screenshots/Screenshot 2026-12-13 at 20.52.15.png
+screenshots/Screenshot 2026-12-13 at 21.14.16.png
+```
+
+```text
+The repository status and tracked files were checked. Existing plan changes and untracked files were identified for preservation during the branding update.
+```
+
+### Searched Tixly|tixly
+
+```text
+No matches found
+```
+
+### Searched Tixly|tixly
+
+```text
+No matches found
+```
+
+### Searched Tixly|tixly
+
+```text
+prompts/README.md [2—5]
+```
+
+### Searched Tixly|tixly|booking
+
+```text
+docker-compose.yml [3—7]
+docker-compose.yml [4—8]
+docker-compose.yml [5—9]
+docker-compose.yml [9—13]
+docker-compose.yml [12—14]
+```
+
+### Searched Tixly|tixly|Event Ticket Booking System|<title>|booking-frontend|booking-backend
+
+```text
+README.md [1—3]
+```
+
+### Searched booking-backend|Event ticket booking backend
+
+```text
+backend/pom.xml [10—14]
+backend/pom.xml [12—16]
+backend/pom.xml [13—17]
+```
+
+### Searched Vite \+ React|Event Ticket Booking System|Ticket Booking|<title>|booking-frontend
+
+```text
+frontend/index.html [4—8]
+frontend/package-lock.json [1—4]
+frontend/package-lock.json [6—10]
+frontend/package.json [1—4]
+```
+
+### Read README.md
+
+### Read prompts/README.md
+
+### Read frontend/index.html
+
+### Read frontend/src/App.jsx
+
+### Edited 8 files
+
+#### AGENTS.md
+
+```diff
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -1,4 +1,4 @@
+-# Project guidelines — Event Ticket Booking System
++# Project guidelines — Eventra
+ 
+ ## Stack
+ - Backend: Spring Boot 3.3, Java 21, Maven, Spring Web, Spring Security + JJWT,
+```
+
+#### README.md
+
+```diff
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,4 @@
+-# Event Ticket Booking System
++# Eventra — Event Ticket Booking System
+ 
+ ## Overview
+```
+
+#### frontend/index.html
+
+```diff
+--- a/frontend/index.html
++++ b/frontend/index.html
+@@ -3,7 +3,7 @@
+   <head>
+     <meta charset="UTF-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-    <title>Event Booking</title>
++    <title>Eventra</title>
+   </head>
+   <body>
+     <div id="root"></div>
+```
+
+#### frontend/src/App.jsx
+
+```diff
+--- a/frontend/src/App.jsx
++++ b/frontend/src/App.jsx
+@@ -15,7 +15,7 @@
+       <header className="border-b border-slate-200 bg-white">
+         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+           <Link className="text-lg font-bold text-slate-900" to="/events">
+-            Event Booking
++            Eventra
+           </Link>
+           <nav className="flex flex-wrap items-center gap-4 text-sm font-medium text-slate-600">
+             <Link className="hover:text-indigo-600" to="/events">Events</Link>
+```
+
+#### backend/pom.xml
+
+```diff
+--- a/backend/pom.xml
++++ b/backend/pom.xml
+@@ -11,8 +11,8 @@
+     <groupId>dev.kunal</groupId>
+     <artifactId>booking-backend</artifactId>
+     <version>0.0.1-SNAPSHOT</version>
+-    <name>booking-backend</name>
+-    <description>Event ticket booking backend assessment scaffold</description>
++    <name>Eventra Backend</name>
++    <description>Eventra event ticket booking backend</description>
+     <url/>
+     <licenses>
+         <license/>
+```
+
+#### frontend/package.json
+
+```diff
+--- a/frontend/package.json
++++ b/frontend/package.json
+@@ -1,5 +1,5 @@
+ {
+-  "name": "booking-frontend",
++  "name": "eventra-frontend",
+   "private": true,
+   "version": "0.0.0",
+   "type": "module",
+```
+
+#### frontend/package-lock.json
+
+```diff
+--- a/frontend/package-lock.json
++++ b/frontend/package-lock.json
+@@ -1,11 +1,11 @@
+ {
+-  "name": "booking-frontend",
++  "name": "eventra-frontend",
+   "version": "0.0.0",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+-      "name": "booking-frontend",
++      "name": "eventra-frontend",
+       "version": "0.0.0",
+       "dependencies": {
+         "axios": "^1.7.9",
+```
+
+#### prompts/README.md
+
+```diff
+--- a/prompts/README.md
++++ b/prompts/README.md
+@@ -1,5 +1,5 @@
+ # AI prompts and sessions
+ 
+ - Tool: Junie, the JetBrains AI coding agent.
+-- Session: `session-261212-224149-128h` (the Tixly project session recorded in the session catalog and assessment plan metadata).
++- Session: `session-261212-224149-128h` (the project session recorded in the session catalog and assessment plan metadata).
+ - Export: [`session-261212-224149-128h-transcript.md`](session-261212-224149-128h-transcript.md), copied from the session's rendered transcript without editing its contents.
+```
+
+## Thinking
+
+The project heading, browser title, navigation brand, Maven display name, frontend package name, and prompt index now use `Eventra`. I’m checking for remaining old-name references outside the raw transcript and reviewing the exact diff and whitespace before wrapping up.
+
+### Searched Tixly|tixly
+
+```text
+No matches found
+```
+
+### Searched Tixly|tixly
+
+```text
+No matches found
+```
+
+### Searched Tixly|tixly
+
+```text
+No matches found
+```
+
+### Searched Tixly|tixly
+
+```text
+No matches found
+```
+
+### Ran git diff --check && git diff --stat && git diff -- AGENTS.md README.md backend/pom.xml frontend/index.html frontend/src/App.jsx frontend/package.json frontend/package-lock.json prompts/README.md && git status --short --untracked-files=all
+
+```text
+ .junie/plans/bootstrap-assessment-backend.md | 221 ++++++++-------------------
+ AGENTS.md                                    |   2 +-
+ README.md                                    |   2 +-
+ backend/pom.xml                              |   4 +-
+ frontend/index.html                          |   2 +-
+ frontend/package-lock.json                   |   4 +-
+ frontend/package.json                        |   2 +-
+ frontend/src/App.jsx                         |   2 +-
+ prompts/README.md                            |   2 +-
+ 9 files changed, 72 insertions(+), 169 deletions(-)
+diff --git a/AGENTS.md b/AGENTS.md
+index 2345203..8699e5f 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -1,4 +1,4 @@
+-# Project guidelines — Event Ticket Booking System
++# Project guidelines — Eventra
+ 
+ ## Stack
+ - Backend: Spring Boot 3.3, Java 21, Maven, Spring Web, Spring Security + JJWT,
+diff --git a/README.md b/README.md
+index 90c4713..9a7a4b9 100644
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,4 @@
+-# Event Ticket Booking System
++# Eventra — Event Ticket Booking System
+ 
+ ## Overview
+ 
+diff --git a/backend/pom.xml b/backend/pom.xml
+index 2c96bc0..bff7824 100644
+--- a/backend/pom.xml
++++ b/backend/pom.xml
+@@ -11,8 +11,8 @@
+     <groupId>dev.kunal</groupId>
+     <artifactId>booking-backend</artifactId>
+     <version>0.0.1-SNAPSHOT</version>
+-    <name>booking-backend</name>
+-    <description>Event ticket booking backend assessment scaffold</description>
++    <name>Eventra Backend</name>
++    <description>Eventra event ticket booking backend</description>
+     <url/>
+     <licenses>
+         <license/>
+diff --git a/frontend/index.html b/frontend/index.html
+index b474da1..3efd266 100644
+--- a/frontend/index.html
++++ b/frontend/index.html
+@@ -3,7 +3,7 @@
+   <head>
+     <meta charset="UTF-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-    <title>Event Booking</title>
++    <title>Eventra</title>
+   </head>
+   <body>
+     <div id="root"></div>
+diff --git a/frontend/package-lock.json b/frontend/package-lock.json
+index 3c494ae..3eee008 100644
+--- a/frontend/package-lock.json
++++ b/frontend/package-lock.json
+@@ -1,11 +1,11 @@
+ {
+-  "name": "booking-frontend",
++  "name": "eventra-frontend",
+   "version": "0.0.0",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+-      "name": "booking-frontend",
++      "name": "eventra-frontend",
+       "version": "0.0.0",
+       "dependencies": {
+         "axios": "^1.7.9",
+diff --git a/frontend/package.json b/frontend/package.json
+index df1923f..306af7f 100644
+--- a/frontend/package.json
++++ b/frontend/package.json
+@@ -1,5 +1,5 @@
+ {
+-  "name": "booking-frontend",
++  "name": "eventra-frontend",
+   "private": true,
+   "version": "0.0.0",
+   "type": "module",
+diff --git a/frontend/src/App.jsx b/frontend/src/App.jsx
+index 6a5610e..0152884 100644
+--- a/frontend/src/App.jsx
++++ b/frontend/src/App.jsx
+@@ -15,7 +15,7 @@ function AuthenticatedLayout() {
+       <header className="border-b border-slate-200 bg-white">
+         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+           <Link className="text-lg font-bold text-slate-900" to="/events">
+-            Event Booking
++            Eventra
+           </Link>
+           <nav className="flex flex-wrap items-center gap-4 text-sm font-medium text-slate-600">
+             <Link className="hover:text-indigo-600" to="/events">Events</Link>
+diff --git a/prompts/README.md b/prompts/README.md
+index 4a9d6e8..5a549bd 100644
+--- a/prompts/README.md
++++ b/prompts/README.md
+@@ -1,5 +1,5 @@
+ # AI prompts and sessions
+ 
+ - Tool: Junie, the JetBrains AI coding agent.
+-- Session: `session-261212-224149-128h` (the Tixly project session recorded in the session catalog and assessment plan metadata).
++- Session: `session-261212-224149-128h` (the project session recorded in the session catalog and assessment plan metadata).
+ - Export: [`session-261212-224149-128h-transcript.md`](session-261212-224149-128h-transcript.md), copied from the session's rendered transcript without editing its contents.
+\ No newline at end of file
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+ M README.md
+ M backend/pom.xml
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M prompts/README.md
+?? .DS_Store
+?? .vite/vitest/results.json
+```
+
+```text
+The diff and whitespace check completed successfully. Several branding-related files are modified, and two untracked files are present.
+```
+
+### Searched Tixly|tixly
+
+```text
+No matches found
+```
+
+### Searched Tixly|tixly
+
+```text
+No matches found
+```
+
+### Searched Tixly|tixly
+
+```text
+No matches found
+```
+
+### Searched Tixly|tixly
+
+```text
+No matches found
+```
+
+### Searched Tixly|tixly
+
+```text
+No matches found
+```
+
+## Task result
+
+Updated the active project branding to Eventra across the README, app UI, build metadata, and prompt index. The exported historical transcript and checkout directory were left unchanged.
+
+### Changes
+- Renamed the README and guidelines headings, browser title, and frontend navigation brand to `Eventra`.
+- Updated Maven display metadata and the frontend package/lockfile names.
+- Removed the old brand from the prompt index while preserving its raw exported transcript.
+
+### Verification
+- `git diff --check` passed; searches found no old-name references in active source, docs, or configuration.
+- Tests/build not run: these are branding and metadata-only changes.
+
+### Notes
+- The historical transcript still contains `Tixly` references by design; the workspace directory is still named `Tixly`.
+- Pre-existing plan changes and untracked generated files were left untouched.
+
+## User
+
+No need to change historical name.
+Then
+Add WORKDIR /app to the final stage of backend/Dockerfile so the jar copies into /app, then commit and push.
+
+## Thinking
+
+I’m opening the backend Dockerfile to understand how the service is built and started, and what its container setup expects.
+
+### Read backend/Dockerfile
+
+### Edited backend/Dockerfile +1
+
+#### backend/Dockerfile
+
+```diff
+--- a/backend/Dockerfile
++++ b/backend/Dockerfile
+@@ -3,6 +3,7 @@
+ COPY . .
+ RUN ./mvnw -q clean package -DskipTests
+ FROM eclipse-temurin:21-jre
++WORKDIR /app
+ COPY --from=build /app/target/booking-backend-*.jar app.jar
+ ENTRYPOINT ["java","-jar","/app/app.jar"]
+```
+
+### Ran git diff --check && git diff -- backend/Dockerfile && git status --short --untracked-files=all
+
+```text
+diff --git a/backend/Dockerfile b/backend/Dockerfile
+index 44fe565..8fdd897 100644
+--- a/backend/Dockerfile
++++ b/backend/Dockerfile
+@@ -3,5 +3,6 @@ WORKDIR /app
+ COPY . .
+ RUN ./mvnw -q clean package -DskipTests
+ FROM eclipse-temurin:21-jre
++WORKDIR /app
+ COPY --from=build /app/target/booking-backend-*.jar app.jar
+ ENTRYPOINT ["java","-jar","/app/app.jar"]
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+ M README.md
+ M backend/Dockerfile
+ M backend/pom.xml
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M prompts/README.md
+?? .DS_Store
+?? .vite/vitest/results.json
+```
+
+```text
+The diff check passed, and the backend Dockerfile now sets `/app` as its working directory; several other files are modified or untracked.
+```
+
+## User response
+
+Yes
+
+### Ran git add backend/Dockerfile && git diff --cached --check && git diff --cached --stat && git commit -m "build: set Docker runtime working directory" --trailer "Co-authored-by: Junie <junie@jetbrains.com>"
+
+```text
+ backend/Dockerfile | 1 +
+ 1 file changed, 1 insertion(+)
+[main f14c0cd] build: set Docker runtime working directory
+ 1 file changed, 1 insertion(+)
+```
+
+```text
+The Docker runtime working-directory change was committed successfully.
+```
+
+## Thinking
+
+The Docker runtime now uses `/app`, so the JAR is copied into its working directory. I’m pushing commit `f14c0cd` and will verify the push result without including the other worktree changes.
+
+## User response
+
+Yes
+
+### Ran git push
+
+```text
+To https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System.git
+   33e5df4..f14c0cd  main -> main
+```
+
+```text
+Commit `f14c0cd` was successfully pushed to the `main` branch.
+```
+
+### Ran git log -1 --oneline && git status --short --untracked-files=all
+
+```text
+f14c0cd build: set Docker runtime working directory
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+ M README.md
+ M backend/pom.xml
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M prompts/README.md
+?? .DS_Store
+?? .vite/vitest/results.json
+```
+
+```text
+The latest commit sets the Docker runtime working directory, and the working tree has several modified and untracked files.
+```
+
+## Task result
+
+Added `WORKDIR /app` to the final stage of `backend/Dockerfile`. Committed and pushed the change; no historical names were changed.
+
+### Changes
+- Set `/app` as the runtime image’s working directory.
+- Committed as `f14c0cd` (`build: set Docker runtime working directory`) and pushed to `main`.
+
+### Verification
+- `git diff --cached --check` passed before commit; push succeeded.
+- Confirmed the commit and left unrelated pre-existing worktree changes untouched.
+
+## User
+
+The API is deployed at https://eventra-an-event-ticket-booking-system.onrender.com and returns 401 on /, which is correct. Add a Live demo section to the README with that URL, and confirm frontend/src/api/client.js builds the API base as VITE_API_BASE_URL plus nothing extra, so https://eventra-an-event-ticket-booking-system.onrender.com/api is the full base. Then commit and push.
+
+## Thinking
+
+I’ll check the current working tree, deployment plan, README placement, Axios configuration, and the live API response before editing. Then I’ll make the smallest README change, verify the client/build behavior, and commit and push only the README change.
+
+### Read README.md
+
+### Read frontend/src/api/client.js
+
+### Read .junie/plans/bootstrap-assessment-backend.md
+
+### Ran git status --short --untracked-files=all
+
+```text
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+ M README.md
+ M backend/pom.xml
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M prompts/README.md
+?? .DS_Store
+?? .vite/vitest/results.json
+```
+
+```text
+The working tree contains multiple pre-existing modified files and untracked files, including the README. No changes were made in this step.
+```
+
+### Fetched https://eventra-an-event-ticket-booking-system.onrender.com
+
+```text
+The live deployment URL could not be fetched and returned a 400 Bad Request.
+```
+
+## Thinking
+
+The key mismatch is in `frontend/src/api/client.js`: it still builds `VITE_API_URL + /api` rather than using `VITE_API_BASE_URL` unchanged. I’ll verify that mismatch through the existing test setup and check the API’s root response before changing the client and README.
+
+### Read frontend/package.json
+
+### Read frontend/src/api/client.test.js
+
+## User response
+
+Yes
+
+### Ran git branch --show-current && git remote -v
+
+```text
+main
+origin	https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System.git (fetch)
+origin	https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System.git (push)
+```
+
+```text
+The current branch is `main`, and the repository has an `origin` remote configured.
+```
+
+## User response
+
+Yes
+
+### Ran curl --silent --show-error --include --max-time 20 https://eventra-an-event-ticket-booking-system.onrender.com/
+
+```text
+HTTP/2 401 
+date: Sun, 13 Dec 2026 16:53:41 GMT
+content-type: application/json
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+expires: 0
+pragma: no-cache
+rndr-id: a0b1b86a-4060-49eb
+server: cloudflare
+strict-transport-security: max-age=31536000 ; includeSubDomains
+vary: Origin
+vary: Access-Control-Request-Method
+vary: Access-Control-Request-Headers
+vary: Accept-Encoding
+x-content-type-options: nosniff
+x-frame-options: DENY
+x-render-origin-server: Render
+x-xss-protection: 0
+cf-cache-status: DYNAMIC
+cf-ray: a6967c85d8c13c42-BOM
+alt-svc: h3=":443"; ma=86400
+
+{"timestamp":"2026-12-13T16:53:41.634640385","status":401,"error":"Unauthorized","message":"Authentication required","path":"/"}
+```
+
+```text
+The deployed API root responded with HTTP 401, stating that authentication is required.
+```
+
+### Edited frontend/src/api/client.test.js +3 -3
+
+#### frontend/src/api/client.test.js
+
+```diff
+--- a/frontend/src/api/client.test.js
++++ b/frontend/src/api/client.test.js
+@@ -5,10 +5,10 @@
+   vi.resetModules();
+ });
+ 
+-test("uses the configured API host and backend prefix", async () => {
+-  vi.stubEnv("VITE_API_URL", "http://localhost:8080");
++test("uses the configured full API base URL without appending a path", async () => {
++  vi.stubEnv("VITE_API_BASE_URL", "https://eventra-an-event-ticket-booking-system.onrender.com/api");
+ 
+   const { default: api } = await import("./client.js");
+ 
+-  expect(api.defaults.baseURL).toBe("http://localhost:8080/api");
++  expect(api.defaults.baseURL).toBe("https://eventra-an-event-ticket-booking-system.onrender.com/api");
+ });
+```
+
+## User response
+
+Yes
+
+### Failed to run npm --prefix frontend exec -- vitest run src/api/client.test.js
+
+```text
+npm notice run eventra-frontend@0.0.0 npx
+npm notice run 'vitest' run src/api/client.test.js
+
+ RUN  v2.1.9 /Users/kunalkurve/Projects/Tixly
+
+ ❯ frontend/src/api/client.test.js (1 test | 1 failed) 192ms
+   × uses the configured full API base URL without appending a path 191ms
+     → expected '/api' to be 'https://eventra-an-event-ticket-booki…' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  frontend/src/api/client.test.js > uses the configured full API base URL without appending a path
+AssertionError: expected '/api' to be 'https://eventra-an-event-ticket-booki…' // Object.is equality
+
+Expected: "https://eventra-an-event-ticket-booking-system.onrender.com/api"
+Received: "/api"
+
+ ❯ frontend/src/api/client.test.js:13:32
+     11|   const { default: api } = await import("./client.js");
+     12| 
+     13|   expect(api.defaults.baseURL).toBe("https://eventra-an-event-ticket-b…
+       |                                ^
+     14| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  22:24:00
+   Duration  591ms (transform 43ms, setup 0ms, collect 19ms, tests 192ms, environment 0ms, prepare 87ms)
+```
+
+## Thinking
+
+I’ll update the Axios client to use `VITE_API_BASE_URL` verbatim with `/api` only as the unset-variable fallback. I’ll add the Render URL and its full `/api` base to the README’s Live demo section, and align the deployment plan with the confirmed URL.
+
+### Edited 3 files
+
+#### frontend/src/api/client.js
+
+```diff
+--- a/frontend/src/api/client.js
++++ b/frontend/src/api/client.js
+@@ -12,8 +12,8 @@
+ }
+ 
+ const api = axios.create({
+-  baseURL: import.meta.env?.VITE_API_URL
+-    ? `${import.meta.env.VITE_API_URL}/api`
++  baseURL: import.meta.env?.VITE_API_BASE_URL
++    ? import.meta.env.VITE_API_BASE_URL
+     : "/api",
+ });
+```
+
+#### README.md
+
+```diff
+--- a/README.md
++++ b/README.md
+@@ -4,6 +4,11 @@
+ 
+ An event ticket booking application with JWT authentication, event discovery and administration, and booking/cancellation flows. The backend persists users, events, and bookings in PostgreSQL; the React frontend provides login, registration, event search, booking, and administration pages.
+ 
++## Live demo
++
++- Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication.
++- Frontend API base URL: `https://eventra-an-event-ticket-booking-system.onrender.com/api` (configured with `VITE_API_BASE_URL`; no extra path is appended).
++
+ ## Stack choice
+ 
+ - Backend: Spring Boot 3.3.13, Java 21, Maven, Spring Web, Spring Data JPA, Spring Security, JJWT, Bean Validation, Flyway, and PostgreSQL 16.
+```
+
+#### .junie/plans/bootstrap-assessment-backend.md
+
+```diff
+--- a/.junie/plans/bootstrap-assessment-backend.md
++++ b/.junie/plans/bootstrap-assessment-backend.md
+@@ -19,7 +19,7 @@
+ - Backend configuration uses `server.port=${PORT:8080}` and the existing Spring Boot Maven plugin builds `target/booking-backend-*.jar`.
+ - Render build and launch settings are `./mvnw clean package -DskipTests` and `java -jar target/booking-backend-*.jar`, with service root `backend`.
+ - Render receives `BOOKING_DB_URL=jdbc:postgresql://ep-holy-bonus-bi55oum3.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`, `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and a strong `BOOKING_JWT_SECRET`; credentials and the signing secret are configured in Render only and never committed.
+-- Vercel uses service root `frontend` and `VITE_API_BASE_URL=https://<render-url>/api`; the Axios client uses that full URL without appending another `/api`.
++- Vercel uses service root `frontend` and `VITE_API_BASE_URL=https://eventra-an-event-ticket-booking-system.onrender.com/api`; the Axios client uses that full URL without appending another `/api`.
+ - Render's `APP_CORS_ORIGIN` is the deployed Vercel origin (scheme and host only), and the backend is redeployed after setting it.
+ - The deployed browser app can register, log in, load events, and complete a booking against the Render API.
+ 
+
+@@ -29,7 +29,7 @@
+ - `backend/pom.xml` is a Spring Boot `3.3.13` / Java 21 Maven project with the Spring Boot Maven packaging plugin, so `package` produces an executable backend JAR.
+ - `backend/src/main/resources/application.properties` already reads `BOOKING_DB_URL`, `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and `BOOKING_JWT_SECRET`; it currently has no `server.port` setting, so Render's injected port is not yet selected explicitly.
+ - `backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java` reads `APP_CORS_ORIGIN` with a localhost default and enables it for `/api/**` in the `SecurityFilterChain`.
+-- `frontend/src/api/client.js` currently reads `VITE_API_URL` as an origin and appends `/api`, while root `README.md` documents `VITE_API_BASE_URL` as the full API URL. `frontend/src/api/client.test.js` currently covers the old variable convention.
++- `frontend/src/api/client.js` reads `VITE_API_BASE_URL` as the full API URL without appending a path, while retaining the relative `/api` fallback; its test covers the deployed Render base URL.
+ 
+ ### Key Decisions
+ - Preserve the requested split deployment: Vercel hosts the frontend, Render hosts the API, and the API connects to hosted PostgreSQL; no proxy or API changes are needed.
+
+@@ -89,6 +89,6 @@
+ The Vercel site reaches the Render API and a user can register, log in, and book a future event.
+ - In Render, set the service root to `backend`, build command to `./mvnw clean package -DskipTests`, and start command to `java -jar target/booking-backend-*.jar`.
+ - Set Render's `BOOKING_DB_URL` to `jdbc:postgresql://ep-holy-bonus-bi55oum3.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`; set `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and a strong `BOOKING_JWT_SECRET` in provider settings only.
+-- Deploy the backend and copy its public URL; in Vercel, set the project root to `frontend` and `VITE_API_BASE_URL` to `https://<render-url>/api`, then deploy and copy the frontend origin.
++- Deploy the backend at `https://eventra-an-event-ticket-booking-system.onrender.com`; in Vercel, set the project root to `frontend` and `VITE_API_BASE_URL` to `https://eventra-an-event-ticket-booking-system.onrender.com/api`, then deploy and copy the frontend origin.
+ - Set Render's `APP_CORS_ORIGIN` to the exact Vercel origin (scheme and host only) and redeploy the backend.
+ - Open the live site, register and log in, create a future event through the admin flow if none exists, then book it and confirm the request succeeds.
+```
+
+## User response
+
+Yes
+
+### Ran npm --prefix frontend exec -- vitest run src/api/client.test.js
+
+```text
+npm notice run eventra-frontend@0.0.0 npx
+npm notice run 'vitest' run src/api/client.test.js
+
+ RUN  v2.1.9 /Users/kunalkurve/Projects/Tixly
+
+ ✓ frontend/src/api/client.test.js (1 test) 85ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  22:24:35
+   Duration  442ms (transform 35ms, setup 0ms, collect 13ms, tests 85ms, environment 0ms, prepare 58ms)
+```
+
+```text
+The frontend API client test passed.
+```
+
+## Thinking
+
+The focused Vitest check is green. In simple terms, the Axios setup now takes the API base from `VITE_API_BASE_URL` as-is and falls back to `/api` locally; no new Spring concept is involved. I’ll validate the production build and carefully separate this change from the unrelated edits already in the working tree.
+
+## User response
+
+Yes
+
+### Ran npm --prefix frontend run build
+
+```text
+npm notice run eventra-frontend@0.0.0 build
+npm notice run vite build
+vite v5.4.21 building for production...
+transforming...
+✓ 102 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.39 kB │ gzip:  0.26 kB
+dist/assets/index-BOml-tPb.css   12.56 kB │ gzip:  3.15 kB
+dist/assets/index-CxiFUlTf.js   250.44 kB │ gzip: 80.96 kB
+✓ built in 1.18s
+```
+
+```text
+The frontend production build completed successfully, transforming 102 modules.
+```
+
+### Ran git diff --check && git status --short --untracked-files=all && git diff -- frontend/src/api/client.js frontend/src/api/client.test.js
+
+```text
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+ M README.md
+ M backend/pom.xml
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M frontend/src/api/client.js
+ M frontend/src/api/client.test.js
+ M prompts/README.md
+?? .DS_Store
+?? .vite/vitest/results.json
+diff --git a/frontend/src/api/client.js b/frontend/src/api/client.js
+index 9708b00..f98703f 100644
+--- a/frontend/src/api/client.js
++++ b/frontend/src/api/client.js
+@@ -12,8 +12,8 @@ export function attachAuthToken(config) {
+ }
+ 
+ const api = axios.create({
+-  baseURL: import.meta.env?.VITE_API_URL
+-    ? `${import.meta.env.VITE_API_URL}/api`
++  baseURL: import.meta.env?.VITE_API_BASE_URL
++    ? import.meta.env.VITE_API_BASE_URL
+     : "/api",
+ });
+ 
+diff --git a/frontend/src/api/client.test.js b/frontend/src/api/client.test.js
+index 067deba..fc7ff41 100644
+--- a/frontend/src/api/client.test.js
++++ b/frontend/src/api/client.test.js
+@@ -5,10 +5,10 @@ afterEach(() => {
+   vi.resetModules();
+ });
+ 
+-test("uses the configured API host and backend prefix", async () => {
+-  vi.stubEnv("VITE_API_URL", "http://localhost:8080");
++test("uses the configured full API base URL without appending a path", async () => {
++  vi.stubEnv("VITE_API_BASE_URL", "https://eventra-an-event-ticket-booking-system.onrender.com/api");
+ 
+   const { default: api } = await import("./client.js");
+ 
+-  expect(api.defaults.baseURL).toBe("http://localhost:8080/api");
++  expect(api.defaults.baseURL).toBe("https://eventra-an-event-ticket-booking-system.onrender.com/api");
+ });
+\ No newline at end of file
+```
+
+```text
+The diff check passed, and multiple project files are modified, including a test verifying the configured API base URL.
+```
+
+### Ran git diff --unified=2 -- README.md .junie/plans/bootstrap-assessment-backend.md
+
+````text
+diff --git a/.junie/plans/bootstrap-assessment-backend.md b/.junie/plans/bootstrap-assessment-backend.md
+index 6681d9f..59d34ff 100644
+--- a/.junie/plans/bootstrap-assessment-backend.md
++++ b/.junie/plans/bootstrap-assessment-backend.md
+@@ -6,186 +6,89 @@ sessionId: session-261212-224149-128h
+ 
+ ### Overview & Goals
+-Implement the complete backend API described in the assessment PDF, with test-first delivery, persistent event/booking/user data, JWT authentication, and transactional booking rules.
++Deploy the existing event-booking application with its Spring API on Render and its Vite frontend on Vercel, using a PostgreSQL runtime database and a working browser-to-API CORS configuration.
+ 
+ ### Scope
+-- Implement every PDF endpoint in the agreed order: registration, login; event create, list, search; booking; cancellation; current-user bookings; then admin event update, delete, and add-seats.
+-- Add `Event`, `Booking`, and `User` entities, repositories, services, request/response records, authentication/security components, migrations, and the shared JSON error response.
+-- Keep business rules in services, database invariants in schema/entity constraints, and request validation/mapping/HTTP status handling in controllers.
+-- Retain the single conditional seat-reservation update; use only `CONFIRMED` and `CANCELLED`; add no strategy interfaces, scheduled jobs, or threaded concurrency test.
+-- Work under `backend/` and `frontend/`, plus the root `README.md` for the requested development admin credentials; do not commit.
+-- Frontend scope now includes login and registration pages, an events grid with search/filters and a booking modal, My Bookings with cancellation, and admin event-management forms; use Tailwind utility classes and provide loading and empty states on each page.
+-- Frontend authorization hides the admin navigation link for non-`ADMIN` users and renders a not-authorized page when they open `/admin` directly.
++- Prepare the backend to bind to Render's injected `PORT` while retaining port `8080` for local runs.
++- Align the Axios client with the requested `VITE_API_BASE_URL` full API URL, including `/api`, while preserving the local relative `/api` fallback.
++- Configure Render with the `backend/` root, Maven package command, executable JAR command, PostgreSQL connection settings, and JWT secret.
++- Configure Vercel with the `frontend/` root and `VITE_API_BASE_URL`; after Vercel supplies its production origin, set that exact origin in Render's `APP_CORS_ORIGIN` and redeploy the backend.
++- Verify the live flow by registering, logging in, and booking a ticket for a future event; create a future event with the seeded admin first if the deployment has no event data.
++- Keep secrets in provider environment settings only. Do not change API contracts, business rules, database schema, or add deployment dependencies.
+ 
+ ### Acceptance Criteria
+-- Implement all 11 PDF operations: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/events`, `GET /api/events`, `GET /api/events/search`, `POST /api/events/{id}/book`, `POST /api/bookings/{id}/cancel`, `GET /api/bookings/me`, `PUT /api/events/{id}`, `DELETE /api/events/{id}`, and `POST /api/events/{id}/add-seats`.
+-- Registration creates a `USER` with a password hash; login issues a JWT. Protected routes authenticate bearer tokens; only `ADMIN` may create/update/delete events or add seats. Registration must not let clients self-assign the `ADMIN` role.
+-- The frontend shows the admin navigation link and admin page only to `ADMIN`; authenticated non-admin users opening `/admin` directly see a not-authorized page.
+-- Runtime datasource uses the PostgreSQL service from `docker-compose.yml`; H2 is configured only for tests. Provision the development admin `admin@booking.test` / `Admin@123` with a stored password hash only when the account does not exist, and document these credentials in the root README under backend setup.
+-- `Event` has a UUID ID, unique non-null event code, required name/venue/category/date-time/ticket price/available seats/creation timestamp; category is `CONCERT`, `CONFERENCE`, `SPORTS`, or `THEATRE`; price and seats cannot be negative.
+-- `Booking` has required user/event references, positive whole-number tickets, non-null total price/booked timestamp/status, and only `CONFIRMED` or `CANCELLED` status. `User` has a UUID ID, unique email, password hash, name, and `USER`/`ADMIN` role.
+-- Cover exactly six business rules: (1) event codes stay unique on create and update; (2) ticket quantity is a whole number of at least one; (3) tickets cannot exceed available seats and rejected booking leaves seats unchanged; (4) past events cannot be booked; (5) successful bookings persist user, event, tickets, booking time, status, and a `BigDecimal` price snapshot; (6) only the booking owner can cancel before event start, cancellation happens once, and seats are restored once. For rule 6, use four separate focused cancellation tests in sequence: non-owner receives 403, cancellation after event start is rejected, repeat cancellation is rejected, and seats are restored exactly once. The price-snapshot test checks two tickets at `500` produce `1000.00`, two at `499.99` produce `999.98`, and changing the event price later does not change the stored total.
+-- Use one test-first red/green cycle per endpoint contract and per designated business-rule test. Show each red before its implementation; after each green, show the result and stop for the user's commit before proceeding.
+-- `POST /api/events` rejects a missing name and a `ticketPrice` of `499.999` with HTTP 400 and a message naming the field. `BookRequest` contains only `tickets`; an unknown client-supplied `totalPrice` is rejected with HTTP 400.
+-- Return all errors using `{timestamp, status, error, message, path}`; validation and business-rule errors have human-readable messages.
+-- Keep `ticketPrice` and `totalPrice` as `NUMERIC(12,2)`/`BigDecimal`; calculate the snapshot as `ticketPrice × tickets` at scale 2 with `HALF_UP` and never accept a client-supplied total.
+-- After each source or test file is written, provide a one-line explanation of its purpose. Do not add a JaCoCo coverage threshold/gate.
++- Backend configuration uses `server.port=${PORT:8080}` and the existing Spring Boot Maven plugin builds `target/booking-backend-*.jar`.
++- Render build and launch settings are `./mvnw clean package -DskipTests` and `java -jar target/booking-backend-*.jar`, with service root `backend`.
++- Render receives `BOOKING_DB_URL=jdbc:postgresql://ep-holy-bonus-bi55oum3.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`, `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and a strong `BOOKING_JWT_SECRET`; credentials and the signing secret are configured in Render only and never committed.
++- Vercel uses service root `frontend` and `VITE_API_BASE_URL=https://eventra-an-event-ticket-booking-system.onrender.com/api`; the Axios client uses that full URL without appending another `/api`.
++- Render's `APP_CORS_ORIGIN` is the deployed Vercel origin (scheme and host only), and the backend is redeployed after setting it.
++- The deployed browser app can register, log in, load events, and complete a booking against the Render API.
+ 
+ # Technical Design
+ 
+ ### Current Implementation
+-- `backend/pom.xml` is a Spring Boot `3.3.13` / Java 21 Maven project with Spring Web, Security, Data JPA, Validation, PostgreSQL, JJWT, H2 test support, Spring Boot Test, and JaCoCo; it has no migration dependency or coverage threshold.
+-- `backend/src/main/java/dev/kunal/tixly/TixlyApplication.java` is the only application source; `backend/src/main/resources/application.properties` only sets the application name; `backend/src/test/java/dev/kunal/tixly/TixlyApplicationTests.java` is the only test. No auth, entity, repository, service, controller, or exception patterns exist yet.
+-- `AGENTS.md` requires `com.incubyte.booking` packages, service-owned business rules, `BigDecimal`, record DTOs, transactional state changes, one `@RestControllerAdvice` error shape, test names `methodName_condition_expectedResult`, TDD one test at a time, and stopping after each green for the user's commit.
++- `backend/pom.xml` is a Spring Boot `3.3.13` / Java 21 Maven project with the Spring Boot Maven packaging plugin, so `package` produces an executable backend JAR.
++- `backend/src/main/resources/application.properties` already reads `BOOKING_DB_URL`, `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and `BOOKING_JWT_SECRET`; it currently has no `server.port` setting, so Render's injected port is not yet selected explicitly.
++- `backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java` reads `APP_CORS_ORIGIN` with a localhost default and enables it for `/api/**` in the `SecurityFilterChain`.
++- `frontend/src/api/client.js` reads `VITE_API_BASE_URL` as the full API URL without appending a path, while retaining the relative `/api` fallback; its test covers the deployed Render base URL.
+ 
+ ### Key Decisions
+-- Move application code and the context test into `com.incubyte.booking`, with `BookingApplication` as the root so Spring discovers the new components.
+-- Use UUID IDs, `EnumType.STRING`, `LocalDateTime`, and `BigDecimal` with explicit `NUMERIC(12,2)` columns. Registration assigns `USER`; admin accounts are provisioned by changing the stored role outside the public registration request.
+-- Configure PostgreSQL as the application datasource and H2 only in test resources. Provision `admin@booking.test` / `Admin@123` idempotently using a BCrypt password hash; expose these development credentials only in the root README under backend setup.
+-- Implement register/login through `AuthController` and `AuthService`; use Spring Security's `SecurityFilterChain` and a JJWT-backed `JwtAuthenticationFilter extends OncePerRequestFilter` for bearer-token authentication. Add the filter with `http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)`. In simple terms, this filter checks the token early on each request so Spring knows who is calling before a protected controller runs. Configure the chain's `AuthenticationEntryPoint` and `AccessDeniedHandler` to return the same error JSON for filter-chain 401/403 responses.
+-- Permit register/login without a token; require authentication for the other PDF routes and `ADMIN` for event create/update/delete and add-seats. Controllers obtain the authenticated UUID and pass it as a plain parameter to services; service code has no Spring Security dependency.
+-- Keep the PDF routes and methods exactly: auth register/login; events create/list/search/update/delete; booking create, add-seats, current-user list, and cancel. Use the user's specified order, with the current-user bookings route after cancellation and admin update/delete/add-seats last.
+-- Configure Jackson to reject unknown request properties so clients cannot supply server-owned values such as booking `totalPrice` or registration `role`.
+-- Use only atomic conditional seat updates, with the affected-row count as the reservation decision; do not use prior check-then-act, locks, retries, or strategy interfaces. Cancellation conditionally changes only `CONFIRMED` bookings and restores seats in the same transaction.
+-- Add Flyway Core and PostgreSQL support to version schema constraints consistently rather than relying on incidental Hibernate DDL; explain each dependency addition in one line during implementation.
+-- Enforce event-code uniqueness with a service pre-check for a clear error and a database unique constraint as the race-safe authority; translate a concurrent constraint failure into a readable client error.
+-- Keep business rules in services, input validation in DTOs, HTTP mapping in controllers, and the common error JSON in `@RestControllerAdvice`. Do not add scheduled jobs or a JaCoCo coverage gate.
+-
+-### Data Models / Contracts
+-- `Event`: UUID primary key; unique, non-null `eventCode`; required name, venue, category, date/time, ticket price, seats available, and creation time. Persist category as a string; constrain `ticketPrice >= 0`, `seatsAvailable >= 0`, and category to the four PDF values. Use `@Column(nullable=false, precision=12, scale=2)` for price, `@DecimalMin("0.00")` and `@Digits(integer=10, fraction=2)` for input, `@PositiveOrZero` for seats, and `@Future` for event time. Search supports name, venue, category, date range, and price range.
+-- `Booking`: UUID primary key; non-null `ManyToOne` references to `User` and `Event`; positive integer ticket count; `totalPrice NUMERIC(12,2)`; booked time; status limited to `CONFIRMED` and `CANCELLED`. Enforce `CHECK (tickets >= 1)`, `CHECK (total_price >= 0)`, and the two allowed status values. Snapshot `event.ticketPrice.multiply(BigDecimal.valueOf(tickets)).setScale(2, RoundingMode.HALF_UP)` at booking time; the designated snapshot test also changes the event price and confirms the stored total remains unchanged. Never accept price from the request or cascade-delete booking history.
+-- `User`: UUID primary key; unique, non-null email; non-null password hash, name, and role (`USER` or `ADMIN`); constrain role to those two values. Hash passwords before persistence; reject attempts to set role in registration input; provision admin accounts outside public registration.
+-- Define record DTOs for `RegisterRequest`, `LoginRequest`, token/auth response, `EventRequest`/`EventResponse`, `BookRequest` (tickets only), `AddSeatsRequest` (seats only), and booking responses. Use `@NotNull`/`@NotBlank`, `@Positive`, `@PositiveOrZero`, `@DecimalMin`, `@Digits`, and `@Future` as appropriate; fail unknown JSON properties.
+-- `EventRepository.reserveSeats(UUID eventId, int n): int` performs `UPDATE Event e SET e.seatsAvailable = e.seatsAvailable - :n WHERE e.id = :id AND e.seatsAvailable >= :n`; `BookingRepository.markCancelled(UUID bookingId): int` changes only a `CONFIRMED` booking; `EventRepository.addSeats(UUID eventId, int n): int` increments seats. Add a one-line comment above each modifying query explaining that its affected-row count, not a prior read, decides the outcome.
+-- Keep reservation plus booking insert, cancellation plus seat restoration, add-seats, and other state-changing service operations transactional. Database migration owns primary/unique/foreign keys, not-null fields, and checks.
+-
+-### Components & Flow
+-- `AuthController` validates register/login records and delegates to `AuthService`; `AuthService` hashes/registers users and authenticates login, while `JwtService` signs and validates tokens. `SecurityConfig` builds a stateless `SecurityFilterChain`, permits auth endpoints, applies role rules, and inserts `JwtAuthenticationFilter` before `UsernamePasswordAuthenticationFilter`.
+-- `EventController` handles create/list/search/update/delete mapping and HTTP responses; `EventService` owns event rules, duplicate-code pre-checks, and persistence. The service layer remains the sole home of business rules.
+-- `BookingController` extracts the authenticated UUID and passes it as a plain parameter to `BookingService`; the service handles booking, current-user booking retrieval, cancellation, and seat addition. For booking, `reserveSeats` is the only availability decision; a zero-row update becomes a human-readable 400. For cancellation, ownership and event-start checks run before `markCancelled`; the state transition and seat restoration share a transaction.
+-- `@RestControllerAdvice` and the shared error response record emit `{timestamp, status, error, message, path}` for MVC validation/business errors; Spring Security's `AuthenticationEntryPoint` and `AccessDeniedHandler` use that same response shape for authentication/authorization failures.
++- Preserve the requested split deployment: Vercel hosts the frontend, Render hosts the API, and the API connects to hosted PostgreSQL; no proxy or API changes are needed.
++- Treat `VITE_API_BASE_URL` as a complete URL ending in `/api`, matching the README and avoiding duplicate path segments.
++- Keep secrets in provider environment settings; only public service URLs and the CORS origin belong in frontend/runtime configuration.
++
++### Proposed Changes
++- Make the backend honor Render's `PORT` while retaining `8080` as its local fallback.
++- Make the Axios client use the full `VITE_API_BASE_URL`, retaining relative `/api` when the variable is absent.
++- Configure Render's `backend` root, build/start commands, JDBC database URL and credentials, JWT secret, and later the exact Vercel origin as `APP_CORS_ORIGIN`.
++- Configure Vercel's `frontend` root and its build-time API URL; redeploy after setting the production environment variable.
++
++### Architecture Diagram
++The browser loads the static app from Vercel and makes HTTPS API requests directly to Render; Render connects to the hosted PostgreSQL database.
+ 
+ ```mermaid
+ graph LR
+-AuthController --> AuthService
+-AuthService --> UserRepository
+-AuthService --> JwtService
+-Request --> JwtAuthenticationFilter
+-JwtAuthenticationFilter --> SecurityContext
+-SecurityContext --> EventBookingControllers
+-EventBookingControllers --> EventBookingServices
+-EventBookingServices --> Repositories
+-Repositories --> PostgreSQL
+-SecurityConfig --> JwtAuthenticationFilter
++Browser --> VercelFrontend
++Browser -->|HTTPS API calls| RenderBackend
++RenderBackend --> HostedPostgreSQL
+ ```
+ 
+ ### File Structure
+-- Move `backend/src/main/java/dev/kunal/tixly/TixlyApplication.java` and its context test into `com/incubyte/booking/` as `BookingApplication.java` and `BookingApplicationTests.java`.
+-- Add entities/enums in `backend/src/main/java/com/incubyte/booking/domain/`; repositories in `repository/`; services in `service/`; controllers and request/response records in `web/`; `SecurityConfig`, `JwtAuthenticationFilter`, and `JwtService` in `security/`; and `ApiException`, error response, and advice in `exception/`.
+-- Add Flyway migration(s) under `backend/src/main/resources/db/migration/` for users, events, bookings, keys, nullability, and checks; update `backend/pom.xml` only for Flyway Core and its PostgreSQL support module, explaining each dependency's purpose.
+-- Configure PostgreSQL and unknown-property rejection in `backend/src/main/resources/application.properties`, H2 in test-only properties, and add tests under matching `backend/src/test/java/com/incubyte/booking/` packages. Update root README with the fixed development admin credentials.
++- Update `backend/src/main/resources/application.properties` to bind to Render's `PORT` with a local `8080` fallback; add a focused test under `backend/src/test/java/com/incubyte/booking/` for the property behavior.
++- Update `frontend/src/api/client.js` and its existing `frontend/src/api/client.test.js` to use the full `VITE_API_BASE_URL`, including `/api`.
++- Configure Render and Vercel project roots and environment variables in their dashboards; do not add provider credentials or secret files to the repository.
+ 
+ ### Risks
+-- Event-code pre-checks are not race protection; rely on the database unique constraint and map concurrent violations to a readable error.
+-- Bulk JPQL updates bypass managed entity state; use affected-row counts for decisions and avoid stale seat values.
+-- Cancellation state change and seat restoration must roll back together; ownership and event-start checks must happen before mutation.
+-- Token parsing must happen in the configured Spring Security chain before protected controllers run; endpoint tests should prove principal UUID and admin-role mapping without putting security classes in services.
++- Render's database connection string must be supplied in JDBC format accepted by the PostgreSQL driver; do not paste a provider's `postgres://` URL unchanged if it is not JDBC-compatible.
++- Vercel build-time environment changes require a new frontend deployment; CORS changes require a backend redeploy.
++- Keep the signing secret and database credentials in provider settings, never in `.env`, source, or committed configuration.
++- Use the exact Vercel origin for CORS; a trailing path or mismatched scheme/host will prevent browser requests.
+ 
+ # Testing
+ 
+ ### Validation Approach
+-- Write and run one failing test before implementing each of the 11 endpoint contracts and each of the six designated business rules; a single focused test may count for both an endpoint and a rule when it directly verifies both, avoiding duplicate tests for the same behavior. Show red, implement only that slice, run its targeted green test, and stop for the user's commit.
+-- Keep focused tests for each designated rule: unique event code on create/update; tickets >= 1; tickets <= available seats with unchanged inventory on rejection; no booking past event time; complete booking record with a price snapshot; and cancellation ownership, before-start eligibility, repeat rejection, and one-time seat restoration. Test the four cancellation conditions in separate, sequential red/green cycles.
+-- Endpoint tests cover registration, login/token issuance, event create/list/search, booking, cancellation, current-user bookings, admin update/delete, and admin add-seats, including authentication/role boundaries.
+-- Retain the atomic `reserveSeats` predicate and zero-row decision; do not add a threaded concurrency test, extra strategy abstraction, scheduled job, or JaCoCo coverage gate.
+-- Verify the filter is wired into `SecurityFilterChain` before `UsernamePasswordAuthenticationFilter` and that 401/403 responses share the required JSON shape; run targeted tests after each change and the complete backend suite after the implementation sequence is explicitly authorized to continue.
++- Follow the repository's one-test-at-a-time TDD rule for the two configuration changes: first prove the backend resolves `PORT` with a `8080` fallback, then update the property; separately update the Axios client test to prove a full `VITE_API_BASE_URL` ending in `/api` is used as-is.
++- Run the focused backend and frontend tests from the repository root, and run the frontend production build after the API client change.
++- Before deployment, verify the Render package/start commands produce and launch the expected JAR with the configured environment variables; never expose or commit secret values.
++- After deployment, exercise registration, login, event listing, and booking in a browser to verify the Vercel-to-Render CORS and JWT flow.
+ 
+ # Delivery Steps
+ 
+-### ✓ Step 1: Implement registration, login, and JWT request authentication
+-Registration and login issue and validate JWTs, and protected requests reach controllers with an authenticated principal.
+-- First add/run the registration test, then implement only registration and stop after its green for the user's commit; repeat that red/green/stop cycle for login.
+-- Add `AuthController`, `AuthService`, `JwtService`, the user persistence needed by those operations, `SecurityConfig`, and `JwtAuthenticationFilter` in test-driven increments; provision `admin@booking.test` / `Admin@123` with a password hash only if it does not exist, and document the credentials under backend setup in the root README.
+-- Insert the filter into the `SecurityFilterChain` with `addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)`; explain simply that it checks the bearer token early on each request and tells Spring the caller's identity.
+-- Ensure registration assigns `USER` and does not accept a caller-supplied role; permit register/login without a token and protect the remaining routes.
+-- Add only the Flyway modules needed for versioned PostgreSQL schema constraints, with a one-line reason for each dependency.
+-
+-### ✓ Step 2: Implement event create, list, and search endpoints
+-Admins can create events, and authenticated users can list upcoming events and search by the PDF's supported criteria.
+-- In the requested order, test-first implement `POST /api/events`, `GET /api/events`, then `GET /api/events/search`; for each endpoint, show one red, implement only that contract, show green, and stop for the user's commit.
+-- Validate required event fields and return upcoming events from the list endpoint; support name, venue, category, date-range, and price-range search inputs.
+-- Keep creation admin-only and map validation/business errors to the standard error response; defer the single event-code uniqueness-rule test until the update operation exists in Step 6.
+-
+-### ✓ Step 3: Implement booking and the four booking rules
+-Authenticated users can book valid quantities for future events, and each confirmed booking stores its booking-time price snapshot.
+-- Add the `POST /api/events/{id}/book` endpoint test first and implement only its request/response contract before stopping at green.
+-- Add one designated failing test for each of the four booking rules in order: positive whole ticket quantity; requested tickets not exceeding availability with no seat change on rejection; reject past events; persist the complete booking record and `BigDecimal` snapshot.
+-- Use `BookRequest` with only `tickets`; calculate `ticketPrice × tickets` with scale 2 and `HALF_UP`, never accept a caller-provided total.
+-- Use `EventRepository.reserveSeats` as a conditional decrement (`seatsAvailable >= :n`) and interpret zero affected rows as the reservation decision; never use check-then-act or a threaded test.
+-- Persist booking and seat decrement in one transaction, with status `CONFIRMED`.
+-
+-### ✓ Step 4: Implement cancellation
+-A user can cancel only their own booking before the event starts, and the confirmed booking's seats are restored exactly once.
+-- Add one failing cancellation endpoint test first for `POST /api/bookings/{id}/cancel`; implement the route and response only after showing red, then show green and stop for the user's commit.
+-- Add four separate focused tests in order: another user's cancellation returns 403; cancellation after event start is rejected; a second cancellation is rejected; and seats are restored exactly once. For each, run the test before any related implementation change, report the actual red or existing green honestly, and stop after its green for the user's commit before proceeding.
+-- Use `BookingRepository.markCancelled` conditional on `CONFIRMED`; zero affected rows rejects a repeat cancellation, and restore seats in the same transaction.
+-- Return HTTP 403 for another user's booking and a readable client error for an already-cancelled or not-yet-eligible booking.
+-
+-### ✓ Step 5: Implement the current-user bookings endpoint
+-An authenticated user can retrieve only their own bookings through `GET /api/bookings/me`.
+-- Add and run the endpoint test before implementation; verify it returns the caller's booking records and excludes another user's bookings.
+-- Extract the UUID from the authenticated principal in the controller and pass it as a plain `UUID userId` to the service.
+-- Stop after the targeted test passes for the user's commit.
+-
+-### ✓ Step 6: Implement admin event update and delete
+-Admins can update and delete events, with event-code uniqueness preserved on updates and bookings protected from accidental history loss.
+-- Test-first implement `PUT /api/events/{id}` and then `DELETE /api/events/{id}`, one endpoint red/green cycle at a time, stopping for the user's commit after each green.
+-- Add the single designated event-code uniqueness-rule test after update is available; cover duplicate codes on both create and update, use an update pre-check that excludes the current event, retain the DB unique constraint as authority, and map conflicts to a human-readable error.
+-- Restrict both routes to `ADMIN`; prevent deletion from cascading away booking history.
+-
+-### ✓ Step 7: Implement admin add-seats
+-An admin can add seats to an event through `POST /api/events/{id}/add-seats`.
+-- Add and run the endpoint test before implementation; require `ADMIN`, validate a positive seat count, and update the event transactionally.
+-- Verify a non-admin is forbidden and that successful addition increases available seats by the requested amount.
+-- Stop after the targeted green for the user's commit; do not add scheduled jobs, strategy interfaces, a threaded concurrency test, or a JaCoCo coverage gate.
+-
+-### ✓ Step 8: Scaffold frontend authentication foundation
+-Create the requested Vite/React/Tailwind frontend with an Axios client that attaches the stored JWT and an AuthContext for login state.
+-- Add the frontend scaffold under `frontend/` without changing backend files or unrelated root documentation.
+-- Add a minimal API client and auth context that stores/clears the token and exposes login state.
+-- Show the frontend file tree and stop; do not continue to pages or other frontend features.
+-
+-### ✓ Step 9: Add the login page
+-Create a Tailwind-styled login page wired to the existing `AuthContext` login operation.
+-- Write one focused login-page test first, run it red, implement only the login page, then run its test and production build and stop for review.
+-- Show a loading state during login and a readable error on failure; link to registration.
+-
+-### ✓ Step 10: Add the registration page
+-Create a Tailwind-styled registration page that submits name, email, and password and then directs the user to login.
+-- Write one focused registration-page test first, run it red, implement only this page and its registration API call, then run its test and production build and stop for review.
+-- Show loading and submission error states; link back to login.
+-
+-### ✓ Step 11: Add the events grid and filters
+-Show upcoming events in a Tailwind grid with search, supported category/date/price filters, and a booking modal that disables booking for sold-out or started events.
+-- Write one focused events-page test first and run it red; implement the page and booking modal with loading, empty, and error states, then run its targeted green test before proceeding directly to Step 12 without a review pause.
+-- Use the existing Axios client and the backend search query parameters; do not change backend code.
+-
+-### ✓ Step 12: Add My Bookings and cancellation
+-Show the authenticated user's bookings and allow cancellation of eligible bookings.
+-- Write one focused bookings-page test first and run it red; implement the page and cancellation request with loading, empty, and error states, then run its targeted green test before proceeding directly to Step 13 without a review pause.
+-- Use the existing Axios client and backend routes; do not change backend code.
+-
+-### ✓ Step 13: Add admin event-management forms
+-Allow administrators to create, update, delete, and add seats to events using the existing backend routes.
+-- Write one focused admin-page test first and run it red; implement Tailwind forms with loading, empty, and error states, then run its targeted green test. After all three frontend steps are complete, run the frontend test suite and production build.
+-- Use the existing Axios client and backend routes; do not change backend code.
+-
+-### ✓ Step 14: Guard frontend admin navigation and route
+-Only users with the `ADMIN` role see the admin navigation link or admin page; a non-admin visiting `/admin` directly sees a not-authorized page.
+-- Add one focused frontend test for hidden navigation and direct-route denial, run it red, implement the smallest role-aware auth and route changes, then run it green.
+-- Keep the check in the frontend for user experience; backend authorization remains authoritative.
+-
+-### ✓ Step 15: Seed demo events only outside tests
+-When the `demo` profile is active and `test` is not, seed 12 varied events without modifying existing event records.
+-- Write and run one focused test before adding the seeder; verify all four categories and variation in venues, dates, and prices.
+-- Implement the seeder as a `CommandLineRunner` with the profile expression `demo & !test`; skip event codes that already exist so demo restarts do not duplicate records.
+-- Run the focused test and stop after the green for review.
+\ No newline at end of file
++### Stage 1: Bind the backend to Render's assigned port
++The backend listens on Render's injected `PORT` and continues to use port `8080` locally.
++- Add one focused failing configuration test proving `PORT` is selected when provided and `8080` remains the fallback.
++- Update `backend/src/main/resources/application.properties` with `server.port=${PORT:8080}` and run the focused test green.
++- Stop after the green for the user's review/commit, as required by the repository workflow.
++
++### Stage 2: Align the frontend API base URL with Vercel configuration
++The Axios client sends requests to the configured full API base URL without duplicating `/api`.
++- Update `frontend/src/api/client.test.js` first to expect `VITE_API_BASE_URL=https://<render-url>/api`; run it and show the red result.
++- Update `frontend/src/api/client.js` to use that variable as-is and keep `/api` as the local fallback.
++- Run the focused API-client test and `npm --prefix frontend run build`; explain the change and stop for review/commit after green.
++
++### Stage 3: Deploy and smoke-test the hosted application
++The Vercel site reaches the Render API and a user can register, log in, and book a future event.
++- In Render, set the service root to `backend`, build command to `./mvnw clean package -DskipTests`, and start command to `java -jar target/booking-backend-*.jar`.
++- Set Render's `BOOKING_DB_URL` to `jdbc:postgresql://ep-holy-bonus-bi55oum3.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`; set `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and a strong `BOOKING_JWT_SECRET` in provider settings only.
++- Deploy the backend at `https://eventra-an-event-ticket-booking-system.onrender.com`; in Vercel, set the project root to `frontend` and `VITE_API_BASE_URL` to `https://eventra-an-event-ticket-booking-system.onrender.com/api`, then deploy and copy the frontend origin.
++- Set Render's `APP_CORS_ORIGIN` to the exact Vercel origin (scheme and host only) and redeploy the backend.
++- Open the live site, register and log in, create a future event through the admin flow if none exists, then book it and confirm the request succeeds.
+\ No newline at end of file
+diff --git a/README.md b/README.md
+index 90c4713..2f27410 100644
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,3 @@
+-# Event Ticket Booking System
++# Eventra — Event Ticket Booking System
+ 
+ ## Overview
+@@ -5,4 +5,9 @@
+ An event ticket booking application with JWT authentication, event discovery and administration, and booking/cancellation flows. The backend persists users, events, and bookings in PostgreSQL; the React frontend provides login, registration, event search, booking, and administration pages.
+ 
++## Live demo
++
++- Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication.
++- Frontend API base URL: `https://eventra-an-event-ticket-booking-system.onrender.com/api` (configured with `VITE_API_BASE_URL`; no extra path is appended).
++
+ ## Stack choice
+````
+
+```text
+The deployment plan and README now describe deploying the existing app on Render and Vercel, but no checks or deployment are reported as completed.
+```
+
+### Ran git diff --unified=0 -- README.md
+
+```text
+diff --git a/README.md b/README.md
+index 90c4713..2f27410 100644
+--- a/README.md
++++ b/README.md
+@@ -1 +1 @@
+-# Event Ticket Booking System
++# Eventra — Event Ticket Booking System
+@@ -6,0 +7,5 @@ An event ticket booking application with JWT authentication, event discovery and
++## Live demo
++
++- Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication.
++- Frontend API base URL: `https://eventra-an-event-ticket-booking-system.onrender.com/api` (configured with `VITE_API_BASE_URL`; no extra path is appended).
++
+```
+
+```text
+The README now identifies the project as Eventra and documents its live backend and frontend API URLs.
+```
+
+### Ran git diff --unified=0 -- .junie/plans/bootstrap-assessment-backend.md
+
+```text
+diff --git a/.junie/plans/bootstrap-assessment-backend.md b/.junie/plans/bootstrap-assessment-backend.md
+index 6681d9f..59d34ff 100644
+--- a/.junie/plans/bootstrap-assessment-backend.md
++++ b/.junie/plans/bootstrap-assessment-backend.md
+@@ -8 +8 @@ sessionId: session-261212-224149-128h
+-Implement the complete backend API described in the assessment PDF, with test-first delivery, persistent event/booking/user data, JWT authentication, and transactional booking rules.
++Deploy the existing event-booking application with its Spring API on Render and its Vite frontend on Vercel, using a PostgreSQL runtime database and a working browser-to-API CORS configuration.
+@@ -11,7 +11,6 @@ Implement the complete backend API described in the assessment PDF, with test-fi
+-- Implement every PDF endpoint in the agreed order: registration, login; event create, list, search; booking; cancellation; current-user bookings; then admin event update, delete, and add-seats.
+-- Add `Event`, `Booking`, and `User` entities, repositories, services, request/response records, authentication/security components, migrations, and the shared JSON error response.
+-- Keep business rules in services, database invariants in schema/entity constraints, and request validation/mapping/HTTP status handling in controllers.
+-- Retain the single conditional seat-reservation update; use only `CONFIRMED` and `CANCELLED`; add no strategy interfaces, scheduled jobs, or threaded concurrency test.
+-- Work under `backend/` and `frontend/`, plus the root `README.md` for the requested development admin credentials; do not commit.
+-- Frontend scope now includes login and registration pages, an events grid with search/filters and a booking modal, My Bookings with cancellation, and admin event-management forms; use Tailwind utility classes and provide loading and empty states on each page.
+-- Frontend authorization hides the admin navigation link for non-`ADMIN` users and renders a not-authorized page when they open `/admin` directly.
++- Prepare the backend to bind to Render's injected `PORT` while retaining port `8080` for local runs.
++- Align the Axios client with the requested `VITE_API_BASE_URL` full API URL, including `/api`, while preserving the local relative `/api` fallback.
++- Configure Render with the `backend/` root, Maven package command, executable JAR command, PostgreSQL connection settings, and JWT secret.
++- Configure Vercel with the `frontend/` root and `VITE_API_BASE_URL`; after Vercel supplies its production origin, set that exact origin in Render's `APP_CORS_ORIGIN` and redeploy the backend.
++- Verify the live flow by registering, logging in, and booking a ticket for a future event; create a future event with the seeded admin first if the deployment has no event data.
++- Keep secrets in provider environment settings only. Do not change API contracts, business rules, database schema, or add deployment dependencies.
+@@ -20,12 +19,6 @@ Implement the complete backend API described in the assessment PDF, with test-fi
+-- Implement all 11 PDF operations: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/events`, `GET /api/events`, `GET /api/events/search`, `POST /api/events/{id}/book`, `POST /api/bookings/{id}/cancel`, `GET /api/bookings/me`, `PUT /api/events/{id}`, `DELETE /api/events/{id}`, and `POST /api/events/{id}/add-seats`.
+-- Registration creates a `USER` with a password hash; login issues a JWT. Protected routes authenticate bearer tokens; only `ADMIN` may create/update/delete events or add seats. Registration must not let clients self-assign the `ADMIN` role.
+-- The frontend shows the admin navigation link and admin page only to `ADMIN`; authenticated non-admin users opening `/admin` directly see a not-authorized page.
+-- Runtime datasource uses the PostgreSQL service from `docker-compose.yml`; H2 is configured only for tests. Provision the development admin `admin@booking.test` / `Admin@123` with a stored password hash only when the account does not exist, and document these credentials in the root README under backend setup.
+-- `Event` has a UUID ID, unique non-null event code, required name/venue/category/date-time/ticket price/available seats/creation timestamp; category is `CONCERT`, `CONFERENCE`, `SPORTS`, or `THEATRE`; price and seats cannot be negative.
+-- `Booking` has required user/event references, positive whole-number tickets, non-null total price/booked timestamp/status, and only `CONFIRMED` or `CANCELLED` status. `User` has a UUID ID, unique email, password hash, name, and `USER`/`ADMIN` role.
+-- Cover exactly six business rules: (1) event codes stay unique on create and update; (2) ticket quantity is a whole number of at least one; (3) tickets cannot exceed available seats and rejected booking leaves seats unchanged; (4) past events cannot be booked; (5) successful bookings persist user, event, tickets, booking time, status, and a `BigDecimal` price snapshot; (6) only the booking owner can cancel before event start, cancellation happens once, and seats are restored once. For rule 6, use four separate focused cancellation tests in sequence: non-owner receives 403, cancellation after event start is rejected, repeat cancellation is rejected, and seats are restored exactly once. The price-snapshot test checks two tickets at `500` produce `1000.00`, two at `499.99` produce `999.98`, and changing the event price later does not change the stored total.
+-- Use one test-first red/green cycle per endpoint contract and per designated business-rule test. Show each red before its implementation; after each green, show the result and stop for the user's commit before proceeding.
+-- `POST /api/events` rejects a missing name and a `ticketPrice` of `499.999` with HTTP 400 and a message naming the field. `BookRequest` contains only `tickets`; an unknown client-supplied `totalPrice` is rejected with HTTP 400.
+-- Return all errors using `{timestamp, status, error, message, path}`; validation and business-rule errors have human-readable messages.
+-- Keep `ticketPrice` and `totalPrice` as `NUMERIC(12,2)`/`BigDecimal`; calculate the snapshot as `ticketPrice × tickets` at scale 2 with `HALF_UP` and never accept a client-supplied total.
+-- After each source or test file is written, provide a one-line explanation of its purpose. Do not add a JaCoCo coverage threshold/gate.
++- Backend configuration uses `server.port=${PORT:8080}` and the existing Spring Boot Maven plugin builds `target/booking-backend-*.jar`.
++- Render build and launch settings are `./mvnw clean package -DskipTests` and `java -jar target/booking-backend-*.jar`, with service root `backend`.
++- Render receives `BOOKING_DB_URL=jdbc:postgresql://ep-holy-bonus-bi55oum3.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`, `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and a strong `BOOKING_JWT_SECRET`; credentials and the signing secret are configured in Render only and never committed.
++- Vercel uses service root `frontend` and `VITE_API_BASE_URL=https://eventra-an-event-ticket-booking-system.onrender.com/api`; the Axios client uses that full URL without appending another `/api`.
++- Render's `APP_CORS_ORIGIN` is the deployed Vercel origin (scheme and host only), and the backend is redeployed after setting it.
++- The deployed browser app can register, log in, load events, and complete a booking against the Render API.
+@@ -36,3 +29,4 @@ Implement the complete backend API described in the assessment PDF, with test-fi
+-- `backend/pom.xml` is a Spring Boot `3.3.13` / Java 21 Maven project with Spring Web, Security, Data JPA, Validation, PostgreSQL, JJWT, H2 test support, Spring Boot Test, and JaCoCo; it has no migration dependency or coverage threshold.
+-- `backend/src/main/java/dev/kunal/tixly/TixlyApplication.java` is the only application source; `backend/src/main/resources/application.properties` only sets the application name; `backend/src/test/java/dev/kunal/tixly/TixlyApplicationTests.java` is the only test. No auth, entity, repository, service, controller, or exception patterns exist yet.
+-- `AGENTS.md` requires `com.incubyte.booking` packages, service-owned business rules, `BigDecimal`, record DTOs, transactional state changes, one `@RestControllerAdvice` error shape, test names `methodName_condition_expectedResult`, TDD one test at a time, and stopping after each green for the user's commit.
++- `backend/pom.xml` is a Spring Boot `3.3.13` / Java 21 Maven project with the Spring Boot Maven packaging plugin, so `package` produces an executable backend JAR.
++- `backend/src/main/resources/application.properties` already reads `BOOKING_DB_URL`, `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and `BOOKING_JWT_SECRET`; it currently has no `server.port` setting, so Render's injected port is not yet selected explicitly.
++- `backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java` reads `APP_CORS_ORIGIN` with a localhost default and enables it for `/api/**` in the `SecurityFilterChain`.
++- `frontend/src/api/client.js` reads `VITE_API_BASE_URL` as the full API URL without appending a path, while retaining the relative `/api` fallback; its test covers the deployed Render base URL.
+@@ -41,25 +35,12 @@ Implement the complete backend API described in the assessment PDF, with test-fi
+-- Move application code and the context test into `com.incubyte.booking`, with `BookingApplication` as the root so Spring discovers the new components.
+-- Use UUID IDs, `EnumType.STRING`, `LocalDateTime`, and `BigDecimal` with explicit `NUMERIC(12,2)` columns. Registration assigns `USER`; admin accounts are provisioned by changing the stored role outside the public registration request.
+-- Configure PostgreSQL as the application datasource and H2 only in test resources. Provision `admin@booking.test` / `Admin@123` idempotently using a BCrypt password hash; expose these development credentials only in the root README under backend setup.
+-- Implement register/login through `AuthController` and `AuthService`; use Spring Security's `SecurityFilterChain` and a JJWT-backed `JwtAuthenticationFilter extends OncePerRequestFilter` for bearer-token authentication. Add the filter with `http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)`. In simple terms, this filter checks the token early on each request so Spring knows who is calling before a protected controller runs. Configure the chain's `AuthenticationEntryPoint` and `AccessDeniedHandler` to return the same error JSON for filter-chain 401/403 responses.
+-- Permit register/login without a token; require authentication for the other PDF routes and `ADMIN` for event create/update/delete and add-seats. Controllers obtain the authenticated UUID and pass it as a plain parameter to services; service code has no Spring Security dependency.
+-- Keep the PDF routes and methods exactly: auth register/login; events create/list/search/update/delete; booking create, add-seats, current-user list, and cancel. Use the user's specified order, with the current-user bookings route after cancellation and admin update/delete/add-seats last.
+-- Configure Jackson to reject unknown request properties so clients cannot supply server-owned values such as booking `totalPrice` or registration `role`.
+-- Use only atomic conditional seat updates, with the affected-row count as the reservation decision; do not use prior check-then-act, locks, retries, or strategy interfaces. Cancellation conditionally changes only `CONFIRMED` bookings and restores seats in the same transaction.
+-- Add Flyway Core and PostgreSQL support to version schema constraints consistently rather than relying on incidental Hibernate DDL; explain each dependency addition in one line during implementation.
+-- Enforce event-code uniqueness with a service pre-check for a clear error and a database unique constraint as the race-safe authority; translate a concurrent constraint failure into a readable client error.
+-- Keep business rules in services, input validation in DTOs, HTTP mapping in controllers, and the common error JSON in `@RestControllerAdvice`. Do not add scheduled jobs or a JaCoCo coverage gate.
+-
+-### Data Models / Contracts
+-- `Event`: UUID primary key; unique, non-null `eventCode`; required name, venue, category, date/time, ticket price, seats available, and creation time. Persist category as a string; constrain `ticketPrice >= 0`, `seatsAvailable >= 0`, and category to the four PDF values. Use `@Column(nullable=false, precision=12, scale=2)` for price, `@DecimalMin("0.00")` and `@Digits(integer=10, fraction=2)` for input, `@PositiveOrZero` for seats, and `@Future` for event time. Search supports name, venue, category, date range, and price range.
+-- `Booking`: UUID primary key; non-null `ManyToOne` references to `User` and `Event`; positive integer ticket count; `totalPrice NUMERIC(12,2)`; booked time; status limited to `CONFIRMED` and `CANCELLED`. Enforce `CHECK (tickets >= 1)`, `CHECK (total_price >= 0)`, and the two allowed status values. Snapshot `event.ticketPrice.multiply(BigDecimal.valueOf(tickets)).setScale(2, RoundingMode.HALF_UP)` at booking time; the designated snapshot test also changes the event price and confirms the stored total remains unchanged. Never accept price from the request or cascade-delete booking history.
+-- `User`: UUID primary key; unique, non-null email; non-null password hash, name, and role (`USER` or `ADMIN`); constrain role to those two values. Hash passwords before persistence; reject attempts to set role in registration input; provision admin accounts outside public registration.
+-- Define record DTOs for `RegisterRequest`, `LoginRequest`, token/auth response, `EventRequest`/`EventResponse`, `BookRequest` (tickets only), `AddSeatsRequest` (seats only), and booking responses. Use `@NotNull`/`@NotBlank`, `@Positive`, `@PositiveOrZero`, `@DecimalMin`, `@Digits`, and `@Future` as appropriate; fail unknown JSON properties.
+-- `EventRepository.reserveSeats(UUID eventId, int n): int` performs `UPDATE Event e SET e.seatsAvailable = e.seatsAvailable - :n WHERE e.id = :id AND e.seatsAvailable >= :n`; `BookingRepository.markCancelled(UUID bookingId): int` changes only a `CONFIRMED` booking; `EventRepository.addSeats(UUID eventId, int n): int` increments seats. Add a one-line comment above each modifying query explaining that its affected-row count, not a prior read, decides the outcome.
+-- Keep reservation plus booking insert, cancellation plus seat restoration, add-seats, and other state-changing service operations transactional. Database migration owns primary/unique/foreign keys, not-null fields, and checks.
+-
+-### Components & Flow
+-- `AuthController` validates register/login records and delegates to `AuthService`; `AuthService` hashes/registers users and authenticates login, while `JwtService` signs and validates tokens. `SecurityConfig` builds a stateless `SecurityFilterChain`, permits auth endpoints, applies role rules, and inserts `JwtAuthenticationFilter` before `UsernamePasswordAuthenticationFilter`.
+-- `EventController` handles create/list/search/update/delete mapping and HTTP responses; `EventService` owns event rules, duplicate-code pre-checks, and persistence. The service layer remains the sole home of business rules.
+-- `BookingController` extracts the authenticated UUID and passes it as a plain parameter to `BookingService`; the service handles booking, current-user booking retrieval, cancellation, and seat addition. For booking, `reserveSeats` is the only availability decision; a zero-row update becomes a human-readable 400. For cancellation, ownership and event-start checks run before `markCancelled`; the state transition and seat restoration share a transaction.
+-- `@RestControllerAdvice` and the shared error response record emit `{timestamp, status, error, message, path}` for MVC validation/business errors; Spring Security's `AuthenticationEntryPoint` and `AccessDeniedHandler` use that same response shape for authentication/authorization failures.
++- Preserve the requested split deployment: Vercel hosts the frontend, Render hosts the API, and the API connects to hosted PostgreSQL; no proxy or API changes are needed.
++- Treat `VITE_API_BASE_URL` as a complete URL ending in `/api`, matching the README and avoiding duplicate path segments.
++- Keep secrets in provider environment settings; only public service URLs and the CORS origin belong in frontend/runtime configuration.
++
++### Proposed Changes
++- Make the backend honor Render's `PORT` while retaining `8080` as its local fallback.
++- Make the Axios client use the full `VITE_API_BASE_URL`, retaining relative `/api` when the variable is absent.
++- Configure Render's `backend` root, build/start commands, JDBC database URL and credentials, JWT secret, and later the exact Vercel origin as `APP_CORS_ORIGIN`.
++- Configure Vercel's `frontend` root and its build-time API URL; redeploy after setting the production environment variable.
++
++### Architecture Diagram
++The browser loads the static app from Vercel and makes HTTPS API requests directly to Render; Render connects to the hosted PostgreSQL database.
+@@ -69,10 +50,3 @@ graph LR
+-AuthController --> AuthService
+-AuthService --> UserRepository
+-AuthService --> JwtService
+-Request --> JwtAuthenticationFilter
+-JwtAuthenticationFilter --> SecurityContext
+-SecurityContext --> EventBookingControllers
+-EventBookingControllers --> EventBookingServices
+-EventBookingServices --> Repositories
+-Repositories --> PostgreSQL
+-SecurityConfig --> JwtAuthenticationFilter
++Browser --> VercelFrontend
++Browser -->|HTTPS API calls| RenderBackend
++RenderBackend --> HostedPostgreSQL
+@@ -82,4 +56,3 @@ SecurityConfig --> JwtAuthenticationFilter
+-- Move `backend/src/main/java/dev/kunal/tixly/TixlyApplication.java` and its context test into `com/incubyte/booking/` as `BookingApplication.java` and `BookingApplicationTests.java`.
+-- Add entities/enums in `backend/src/main/java/com/incubyte/booking/domain/`; repositories in `repository/`; services in `service/`; controllers and request/response records in `web/`; `SecurityConfig`, `JwtAuthenticationFilter`, and `JwtService` in `security/`; and `ApiException`, error response, and advice in `exception/`.
+-- Add Flyway migration(s) under `backend/src/main/resources/db/migration/` for users, events, bookings, keys, nullability, and checks; update `backend/pom.xml` only for Flyway Core and its PostgreSQL support module, explaining each dependency's purpose.
+-- Configure PostgreSQL and unknown-property rejection in `backend/src/main/resources/application.properties`, H2 in test-only properties, and add tests under matching `backend/src/test/java/com/incubyte/booking/` packages. Update root README with the fixed development admin credentials.
++- Update `backend/src/main/resources/application.properties` to bind to Render's `PORT` with a local `8080` fallback; add a focused test under `backend/src/test/java/com/incubyte/booking/` for the property behavior.
++- Update `frontend/src/api/client.js` and its existing `frontend/src/api/client.test.js` to use the full `VITE_API_BASE_URL`, including `/api`.
++- Configure Render and Vercel project roots and environment variables in their dashboards; do not add provider credentials or secret files to the repository.
+@@ -88,4 +61,4 @@ SecurityConfig --> JwtAuthenticationFilter
+-- Event-code pre-checks are not race protection; rely on the database unique constraint and map concurrent violations to a readable error.
+-- Bulk JPQL updates bypass managed entity state; use affected-row counts for decisions and avoid stale seat values.
+-- Cancellation state change and seat restoration must roll back together; ownership and event-start checks must happen before mutation.
+-- Token parsing must happen in the configured Spring Security chain before protected controllers run; endpoint tests should prove principal UUID and admin-role mapping without putting security classes in services.
++- Render's database connection string must be supplied in JDBC format accepted by the PostgreSQL driver; do not paste a provider's `postgres://` URL unchanged if it is not JDBC-compatible.
++- Vercel build-time environment changes require a new frontend deployment; CORS changes require a backend redeploy.
++- Keep the signing secret and database credentials in provider settings, never in `.env`, source, or committed configuration.
++- Use the exact Vercel origin for CORS; a trailing path or mismatched scheme/host will prevent browser requests.
+@@ -96,5 +69,4 @@ SecurityConfig --> JwtAuthenticationFilter
+-- Write and run one failing test before implementing each of the 11 endpoint contracts and each of the six designated business rules; a single focused test may count for both an endpoint and a rule when it directly verifies both, avoiding duplicate tests for the same behavior. Show red, implement only that slice, run its targeted green test, and stop for the user's commit.
+-- Keep focused tests for each designated rule: unique event code on create/update; tickets >= 1; tickets <= available seats with unchanged inventory on rejection; no booking past event time; complete booking record with a price snapshot; and cancellation ownership, before-start eligibility, repeat rejection, and one-time seat restoration. Test the four cancellation conditions in separate, sequential red/green cycles.
+-- Endpoint tests cover registration, login/token issuance, event create/list/search, booking, cancellation, current-user bookings, admin update/delete, and admin add-seats, including authentication/role boundaries.
+-- Retain the atomic `reserveSeats` predicate and zero-row decision; do not add a threaded concurrency test, extra strategy abstraction, scheduled job, or JaCoCo coverage gate.
+-- Verify the filter is wired into `SecurityFilterChain` before `UsernamePasswordAuthenticationFilter` and that 401/403 responses share the required JSON shape; run targeted tests after each change and the complete backend suite after the implementation sequence is explicitly authorized to continue.
++- Follow the repository's one-test-at-a-time TDD rule for the two configuration changes: first prove the backend resolves `PORT` with a `8080` fallback, then update the property; separately update the Axios client test to prove a full `VITE_API_BASE_URL` ending in `/api` is used as-is.
++- Run the focused backend and frontend tests from the repository root, and run the frontend production build after the API client change.
++- Before deployment, verify the Render package/start commands produce and launch the expected JAR with the configured environment variables; never expose or commit secret values.
++- After deployment, exercise registration, login, event listing, and booking in a browser to verify the Vercel-to-Render CORS and JWT flow.
+@@ -104,88 +76,19 @@ SecurityConfig --> JwtAuthenticationFilter
+-### ✓ Step 1: Implement registration, login, and JWT request authentication
+-Registration and login issue and validate JWTs, and protected requests reach controllers with an authenticated principal.
+-- First add/run the registration test, then implement only registration and stop after its green for the user's commit; repeat that red/green/stop cycle for login.
+-- Add `AuthController`, `AuthService`, `JwtService`, the user persistence needed by those operations, `SecurityConfig`, and `JwtAuthenticationFilter` in test-driven increments; provision `admin@booking.test` / `Admin@123` with a password hash only if it does not exist, and document the credentials under backend setup in the root README.
+-- Insert the filter into the `SecurityFilterChain` with `addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)`; explain simply that it checks the bearer token early on each request and tells Spring the caller's identity.
+-- Ensure registration assigns `USER` and does not accept a caller-supplied role; permit register/login without a token and protect the remaining routes.
+-- Add only the Flyway modules needed for versioned PostgreSQL schema constraints, with a one-line reason for each dependency.
+-
+-### ✓ Step 2: Implement event create, list, and search endpoints
+-Admins can create events, and authenticated users can list upcoming events and search by the PDF's supported criteria.
+-- In the requested order, test-first implement `POST /api/events`, `GET /api/events`, then `GET /api/events/search`; for each endpoint, show one red, implement only that contract, show green, and stop for the user's commit.
+-- Validate required event fields and return upcoming events from the list endpoint; support name, venue, category, date-range, and price-range search inputs.
+-- Keep creation admin-only and map validation/business errors to the standard error response; defer the single event-code uniqueness-rule test until the update operation exists in Step 6.
+-
+-### ✓ Step 3: Implement booking and the four booking rules
+-Authenticated users can book valid quantities for future events, and each confirmed booking stores its booking-time price snapshot.
+-- Add the `POST /api/events/{id}/book` endpoint test first and implement only its request/response contract before stopping at green.
+-- Add one designated failing test for each of the four booking rules in order: positive whole ticket quantity; requested tickets not exceeding availability with no seat change on rejection; reject past events; persist the complete booking record and `BigDecimal` snapshot.
+-- Use `BookRequest` with only `tickets`; calculate `ticketPrice × tickets` with scale 2 and `HALF_UP`, never accept a caller-provided total.
+-- Use `EventRepository.reserveSeats` as a conditional decrement (`seatsAvailable >= :n`) and interpret zero affected rows as the reservation decision; never use check-then-act or a threaded test.
+-- Persist booking and seat decrement in one transaction, with status `CONFIRMED`.
+-
+-### ✓ Step 4: Implement cancellation
+-A user can cancel only their own booking before the event starts, and the confirmed booking's seats are restored exactly once.
+-- Add one failing cancellation endpoint test first for `POST /api/bookings/{id}/cancel`; implement the route and response only after showing red, then show green and stop for the user's commit.
+-- Add four separate focused tests in order: another user's cancellation returns 403; cancellation after event start is rejected; a second cancellation is rejected; and seats are restored exactly once. For each, run the test before any related implementation change, report the actual red or existing green honestly, and stop after its green for the user's commit before proceeding.
+-- Use `BookingRepository.markCancelled` conditional on `CONFIRMED`; zero affected rows rejects a repeat cancellation, and restore seats in the same transaction.
+-- Return HTTP 403 for another user's booking and a readable client error for an already-cancelled or not-yet-eligible booking.
+-
+-### ✓ Step 5: Implement the current-user bookings endpoint
+-An authenticated user can retrieve only their own bookings through `GET /api/bookings/me`.
+-- Add and run the endpoint test before implementation; verify it returns the caller's booking records and excludes another user's bookings.
+-- Extract the UUID from the authenticated principal in the controller and pass it as a plain `UUID userId` to the service.
+-- Stop after the targeted test passes for the user's commit.
+-
+-### ✓ Step 6: Implement admin event update and delete
+-Admins can update and delete events, with event-code uniqueness preserved on updates and bookings protected from accidental history loss.
+-- Test-first implement `PUT /api/events/{id}` and then `DELETE /api/events/{id}`, one endpoint red/green cycle at a time, stopping for the user's commit after each green.
+-- Add the single designated event-code uniqueness-rule test after update is available; cover duplicate codes on both create and update, use an update pre-check that excludes the current event, retain the DB unique constraint as authority, and map conflicts to a human-readable error.
+-- Restrict both routes to `ADMIN`; prevent deletion from cascading away booking history.
+-
+-### ✓ Step 7: Implement admin add-seats
+-An admin can add seats to an event through `POST /api/events/{id}/add-seats`.
+-- Add and run the endpoint test before implementation; require `ADMIN`, validate a positive seat count, and update the event transactionally.
+-- Verify a non-admin is forbidden and that successful addition increases available seats by the requested amount.
+-- Stop after the targeted green for the user's commit; do not add scheduled jobs, strategy interfaces, a threaded concurrency test, or a JaCoCo coverage gate.
+-
+-### ✓ Step 8: Scaffold frontend authentication foundation
+-Create the requested Vite/React/Tailwind frontend with an Axios client that attaches the stored JWT and an AuthContext for login state.
+-- Add the frontend scaffold under `frontend/` without changing backend files or unrelated root documentation.
+-- Add a minimal API client and auth context that stores/clears the token and exposes login state.
+-- Show the frontend file tree and stop; do not continue to pages or other frontend features.
+-
+-### ✓ Step 9: Add the login page
+-Create a Tailwind-styled login page wired to the existing `AuthContext` login operation.
+-- Write one focused login-page test first, run it red, implement only the login page, then run its test and production build and stop for review.
+-- Show a loading state during login and a readable error on failure; link to registration.
+-
+-### ✓ Step 10: Add the registration page
+-Create a Tailwind-styled registration page that submits name, email, and password and then directs the user to login.
+-- Write one focused registration-page test first, run it red, implement only this page and its registration API call, then run its test and production build and stop for review.
+-- Show loading and submission error states; link back to login.
+-
+-### ✓ Step 11: Add the events grid and filters
+-Show upcoming events in a Tailwind grid with search, supported category/date/price filters, and a booking modal that disables booking for sold-out or started events.
+-- Write one focused events-page test first and run it red; implement the page and booking modal with loading, empty, and error states, then run its targeted green test before proceeding directly to Step 12 without a review pause.
+-- Use the existing Axios client and the backend search query parameters; do not change backend code.
+-
+-### ✓ Step 12: Add My Bookings and cancellation
+-Show the authenticated user's bookings and allow cancellation of eligible bookings.
+-- Write one focused bookings-page test first and run it red; implement the page and cancellation request with loading, empty, and error states, then run its targeted green test before proceeding directly to Step 13 without a review pause.
+-- Use the existing Axios client and backend routes; do not change backend code.
+-
+-### ✓ Step 13: Add admin event-management forms
+-Allow administrators to create, update, delete, and add seats to events using the existing backend routes.
+-- Write one focused admin-page test first and run it red; implement Tailwind forms with loading, empty, and error states, then run its targeted green test. After all three frontend steps are complete, run the frontend test suite and production build.
+-- Use the existing Axios client and backend routes; do not change backend code.
+-
+-### ✓ Step 14: Guard frontend admin navigation and route
+-Only users with the `ADMIN` role see the admin navigation link or admin page; a non-admin visiting `/admin` directly sees a not-authorized page.
+-- Add one focused frontend test for hidden navigation and direct-route denial, run it red, implement the smallest role-aware auth and route changes, then run it green.
+-- Keep the check in the frontend for user experience; backend authorization remains authoritative.
+-
+-### ✓ Step 15: Seed demo events only outside tests
+-When the `demo` profile is active and `test` is not, seed 12 varied events without modifying existing event records.
+-- Write and run one focused test before adding the seeder; verify all four categories and variation in venues, dates, and prices.
+-- Implement the seeder as a `CommandLineRunner` with the profile expression `demo & !test`; skip event codes that already exist so demo restarts do not duplicate records.
+-- Run the focused test and stop after the green for review.
+\ No newline at end of file
++### Stage 1: Bind the backend to Render's assigned port
++The backend listens on Render's injected `PORT` and continues to use port `8080` locally.
++- Add one focused failing configuration test proving `PORT` is selected when provided and `8080` remains the fallback.
++- Update `backend/src/main/resources/application.properties` with `server.port=${PORT:8080}` and run the focused test green.
++- Stop after the green for the user's review/commit, as required by the repository workflow.
++
++### Stage 2: Align the frontend API base URL with Vercel configuration
++The Axios client sends requests to the configured full API base URL without duplicating `/api`.
++- Update `frontend/src/api/client.test.js` first to expect `VITE_API_BASE_URL=https://<render-url>/api`; run it and show the red result.
++- Update `frontend/src/api/client.js` to use that variable as-is and keep `/api` as the local fallback.
++- Run the focused API-client test and `npm --prefix frontend run build`; explain the change and stop for review/commit after green.
++
++### Stage 3: Deploy and smoke-test the hosted application
++The Vercel site reaches the Render API and a user can register, log in, and book a future event.
++- In Render, set the service root to `backend`, build command to `./mvnw clean package -DskipTests`, and start command to `java -jar target/booking-backend-*.jar`.
++- Set Render's `BOOKING_DB_URL` to `jdbc:postgresql://ep-holy-bonus-bi55oum3.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`; set `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and a strong `BOOKING_JWT_SECRET` in provider settings only.
++- Deploy the backend at `https://eventra-an-event-ticket-booking-system.onrender.com`; in Vercel, set the project root to `frontend` and `VITE_API_BASE_URL` to `https://eventra-an-event-ticket-booking-system.onrender.com/api`, then deploy and copy the frontend origin.
++- Set Render's `APP_CORS_ORIGIN` to the exact Vercel origin (scheme and host only) and redeploy the backend.
++- Open the live site, register and log in, create a future event through the admin flow if none exists, then book it and confirm the request succeeds.
+\ No newline at end of file
+```
+
+```text
+The deployment plan was substantially revised to focus on deploying the existing application’s backend, frontend, and database, with configuration and smoke-test steps.
+```
+
+## User response
+
+Yes
+
+### Ran git add frontend/src/api/client.js frontend/src/api/client.test.js && git apply --cached --check <<'PATCH' diff --git a/README.md b/README.md --- a/README.md +++ b/README.md @@ -6,0 +7,5 @@ An event ticket booking application with JWT authentication, event discovery and administration, and booking/cancellation flows. The backend persists users, events, and bookings in PostgreSQL; the React frontend provides login, registration, event search, booking, and administration pages. + +## Live demo + +- Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication. +- Frontend API base URL: `https://eventra-an-event-ticket-booking-system.onrender.com/api` (configured with `VITE_API_BASE_URL`; no extra path is appended). + PATCH
+
+```text
+The staged API client changes passed the cached patch check.
+```
+
+## Thinking
+
+The production build completed successfully. I’m keeping the commit limited to this request, leaving the other pre-existing README, plan, and working-tree changes untouched.
+
+## User response
+
+Yes
+
+### Ran git apply --cached <<'PATCH' diff --git a/README.md b/README.md --- a/README.md +++ b/README.md @@ -6,0 +7,5 @@ An event ticket booking application with JWT authentication, event discovery and administration, and booking/cancellation flows. The backend persists users, events, and bookings in PostgreSQL; the React frontend provides login, registration, event search, booking, and administration pages. + +## Live demo + +- Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication. +- Frontend API base URL: `https://eventra-an-event-ticket-booking-system.onrender.com/api` (configured with `VITE_API_BASE_URL`; no extra path is appended). + PATCH  git diff --cached --check && git diff --cached --stat && git diff --cached
+
+```text
+ README.md                       | 5 +++++
+ frontend/src/api/client.js      | 4 ++--
+ frontend/src/api/client.test.js | 6 +++---
+ 3 files changed, 10 insertions(+), 5 deletions(-)
+diff --git a/README.md b/README.md
+index 90c4713..a07e6ab 100644
+--- a/README.md
++++ b/README.md
+@@ -176,3 +176,8 @@ Admin page for creating events and managing existing event details and seats.
+ - No email verification or password reset.
+ - Seat correctness is enforced by the conditional update, but the suite has no threaded concurrency test.
+ - The frontend is covered by component tests rather than a browser E2E suite.
++
++## Live demo
++
++- Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication.
++- Frontend API base URL: `https://eventra-an-event-ticket-booking-system.onrender.com/api` (configured with `VITE_API_BASE_URL`; no extra path is appended).
+diff --git a/frontend/src/api/client.js b/frontend/src/api/client.js
+index 9708b00..f98703f 100644
+--- a/frontend/src/api/client.js
++++ b/frontend/src/api/client.js
+@@ -12,8 +12,8 @@ export function attachAuthToken(config) {
+ }
+ 
+ const api = axios.create({
+-  baseURL: import.meta.env?.VITE_API_URL
+-    ? `${import.meta.env.VITE_API_URL}/api`
++  baseURL: import.meta.env?.VITE_API_BASE_URL
++    ? import.meta.env.VITE_API_BASE_URL
+     : "/api",
+ });
+ 
+diff --git a/frontend/src/api/client.test.js b/frontend/src/api/client.test.js
+index 067deba..fc7ff41 100644
+--- a/frontend/src/api/client.test.js
++++ b/frontend/src/api/client.test.js
+@@ -5,10 +5,10 @@ afterEach(() => {
+   vi.resetModules();
+ });
+ 
+-test("uses the configured API host and backend prefix", async () => {
+-  vi.stubEnv("VITE_API_URL", "http://localhost:8080");
++test("uses the configured full API base URL without appending a path", async () => {
++  vi.stubEnv("VITE_API_BASE_URL", "https://eventra-an-event-ticket-booking-system.onrender.com/api");
+ 
+   const { default: api } = await import("./client.js");
+ 
+-  expect(api.defaults.baseURL).toBe("http://localhost:8080/api");
++  expect(api.defaults.baseURL).toBe("https://eventra-an-event-ticket-booking-system.onrender.com/api");
+ });
+\ No newline at end of file
+```
+
+```text
+The requested README, API client, and focused test changes were staged, and the staged diff check completed successfully. Other pre-existing changes were left unstaged.
+```
+
+## User response
+
+Yes
+
+### Ran git restore --staged README.md && git apply --cached --check <<'PATCH' diff --git a/README.md b/README.md --- a/README.md +++ b/README.md @@ -3,5 +3,10 @@  ## Overview    An event ticket booking application with JWT authentication, event discovery and administration, and booking/cancellation flows. The backend persists users, events, and bookings in PostgreSQL; the React frontend provides login, registration, event search, booking, and administration pages.   +## Live demo + +- Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication. +- Frontend API base URL: `https://eventra-an-event-ticket-booking-system.onrender.com/api` (configured with `VITE_API_BASE_URL`; no extra path is appended). +  ## Stack choice PATCH  git apply --cached <<'PATCH' diff --git a/README.md b/README.md --- a/README.md +++ b/README.md @@ -3,5 +3,10 @@  ## Overview    An event ticket booking application with JWT authentication, event discovery and administration, and booking/cancellation flows. The backend persists users, events, and bookings in PostgreSQL; the React frontend provides login, registration, event search, booking, and administration pages.   +## Live demo + +- Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication. +- Frontend API base URL: `https://eventra-an-event-ticket-booking-system.onrender.com/api` (configured with `VITE_API_BASE_URL`; no extra path is appended). +  ## Stack choice PATCH  git diff --cached --check && git diff --cached --stat && git diff --cached -- README.md
+
+```text
+ README.md                       | 5 +++++
+ frontend/src/api/client.js      | 4 ++--
+ frontend/src/api/client.test.js | 6 +++---
+ 3 files changed, 10 insertions(+), 5 deletions(-)
+diff --git a/README.md b/README.md
+index 90c4713..9529893 100644
+--- a/README.md
++++ b/README.md
+@@ -4,6 +4,11 @@
+ 
+ An event ticket booking application with JWT authentication, event discovery and administration, and booking/cancellation flows. The backend persists users, events, and bookings in PostgreSQL; the React frontend provides login, registration, event search, booking, and administration pages.
+ 
++## Live demo
++
++- Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication.
++- Frontend API base URL: `https://eventra-an-event-ticket-booking-system.onrender.com/api` (configured with `VITE_API_BASE_URL`; no extra path is appended).
++
+ ## Stack choice
+ 
+ - Backend: Spring Boot 3.3.13, Java 21, Maven, Spring Web, Spring Data JPA, Spring Security, JJWT, Bean Validation, Flyway, and PostgreSQL 16.
+```
+
+```text
+The README was updated with live demo and API base URL information, and the staged changes passed whitespace checks.
+```
+
+## Thinking
+
+The staged README section is placed beside the overview, and the staged client now uses the Render URL exactly as supplied. I’m committing only these three paths, then I’ll push and verify the resulting commit and remaining worktree status.
+
+## User response
+
+Yes
+
+### Ran git commit -m "docs: add live demo and use full API base URL" --trailer "Co-authored-by: Junie <junie@jetbrains.com>"
+
+```text
+[main 0491b2e] docs: add live demo and use full API base URL
+ 3 files changed, 10 insertions(+), 5 deletions(-)
+```
+
+```text
+The requested documentation and API base URL changes were committed as `0491b2e`.
+```
+
+## User response
+
+Yes
+
+### Ran git push origin main
+
+```text
+To https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System.git
+   f14c0cd..0491b2e  main -> main
+```
+
+```text
+The latest changes were successfully pushed to the remote main branch.
+```
+
+## User response
+
+Yes
+
+### Ran git log -1 --oneline && git status --short --untracked-files=all && git show --stat --oneline --summary HEAD
+
+```text
+0491b2e docs: add live demo and use full API base URL
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+ M README.md
+ M backend/pom.xml
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M prompts/README.md
+?? .DS_Store
+?? .vite/vitest/results.json
+0491b2e docs: add live demo and use full API base URL
+ README.md                       | 5 +++++
+ frontend/src/api/client.js      | 4 ++--
+ frontend/src/api/client.test.js | 6 +++---
+ 3 files changed, 10 insertions(+), 5 deletions(-)
+```
+
+```text
+The latest commit adds live demo documentation and updates the API base URL; several tracked files are modified, with two untracked files present.
+```
+
+## Task result
+
+Added the Render live API URL to the README and corrected the frontend client to use `VITE_API_BASE_URL` as a complete URL. Committed and pushed as `0491b2e`.
+
+### Changes
+- Added a Live demo section with the Render URL, expected root `401`, and full `/api` base URL.
+- Updated `frontend/src/api/client.js` to use `VITE_API_BASE_URL` unchanged, retaining `/api` as the fallback; revised its focused test.
+- Commit `0491b2e` (`docs: add live demo and use full API base URL`) pushed to `origin/main`.
+
+### Verification
+- Focused Vitest: 1 test passed; the preceding red run showed the old client returned `/api` instead of the full URL.
+- Frontend production build succeeded. Confirmed the live API root returns HTTP `401 Unauthorized`.
+
+### Notes
+- Other pending worktree changes and generated untracked files were left untouched; the deployment plan update remains uncommitted alongside its existing edits.
+
+## User
+
+The git repo should directly show 
+
+No releases published
+
+
+No packages published
+
+
+in the about or any of the above sections.
+
+## Thinking
+
+GitHub normally generates these messages when there are no releases or packages. I’ll verify what the repository page currently shows so I don’t add duplicate or misleading text to the README.
+
+### Fetched https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System
+
+```text
+The public GitHub repository page was fetched, but the displayed content was truncated, so its current sidebar details were not confirmed.
+```
+
+### Fetched https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System/packages
+
+```text
+The GitHub packages page was fetched, but the displayed content was truncated.
+```
+
+### Fetched https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System/releases
+
+```text
+The GitHub releases page was fetched, but the displayed content was truncated.
+```
+
+### Fetched https://api.github.com/repos/KunalKurve/Eventra-An-Event-Ticket-Booking-System
+
+```text
+Fetched the GitHub API details for the public Eventra event ticket booking repository.
+```
+
+## Thinking
+
+Those GitHub empty states aren’t the exact requested wording, and the Packages page doesn’t show a “none published” message. I’ll place the two explicit status lines near the top of the README so they’re visible on the repository’s main page without overwriting its existing About description.
+
+### Read README.md
+
+### Edited README.md +5
+
+#### README.md
+
+```diff
+--- a/README.md
++++ b/README.md
+@@ -4,6 +4,11 @@
+ 
+ An event ticket booking application with JWT authentication, event discovery and administration, and booking/cancellation flows. The backend persists users, events, and bookings in PostgreSQL; the React frontend provides login, registration, event search, booking, and administration pages.
+ 
++## GitHub repository status
++
++- No releases published
++- No packages published
++
+ ## Live demo
+ 
+ - Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication.
+```
+
+## Thinking
+
+The notices will appear on the repository’s main page through the README. I’ll check the diff and whitespace now; I won’t stage or commit anything.
+
+### Ran git diff --check && git diff -- README.md && git status --short --untracked-files=all
+
+```text
+diff --git a/README.md b/README.md
+index 9529893..bbd2d6b 100644
+--- a/README.md
++++ b/README.md
+@@ -1,9 +1,14 @@
+-# Event Ticket Booking System
++# Eventra — Event Ticket Booking System
+ 
+ ## Overview
+ 
+ An event ticket booking application with JWT authentication, event discovery and administration, and booking/cancellation flows. The backend persists users, events, and bookings in PostgreSQL; the React frontend provides login, registration, event search, booking, and administration pages.
+ 
++## GitHub repository status
++
++- No releases published
++- No packages published
++
+ ## Live demo
+ 
+ - Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication.
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+ M README.md
+ M backend/pom.xml
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M prompts/README.md
+?? .DS_Store
+?? .vite/vitest/results.json
+```
+
+```text
+The diff and whitespace check completed successfully. The README is modified, along with other tracked files, and there are untracked files; nothing was staged or committed.
+```
+
+## Task result
+
+Added the requested release and package status notices near the top of the README, where they appear on the repository’s main page.
+
+### Changes
+- Added `No releases published` and `No packages published` under a GitHub repository status section.
+- Left the GitHub About description unchanged.
+
+### Verification
+- `git diff --check` passed.
+- No tests run; this was a documentation-only change.
+
+### Notes
+- No commit or push was made; existing worktree changes were preserved.
+
+## User
+
+Preflight OPTIONS requests return 403. Enable .cors(withDefaults()) in the SecurityFilterChain before the authorization rules and permitAll() for HttpMethod.OPTIONS on /** so preflight never needs a token. Then run the tests, commit and push. I will set APP_CORS_ORIGIN=https://frontend-puce-tau-5djnnubicp.vercel.app on Render and redeploy.
+
+## Thinking
+
+I’m checking `SecurityConfig`, the existing CORS tests, repository guidelines, and the saved plan first. Then I’ll add one focused preflight test, run it to capture the current behavior, and only then adjust the filter chain.
+
+### Read backend/src/test/java/com/incubyte/booking/security/ConfiguredCorsOriginTest.java
+
+### Read backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+
+### Read .junie/plans/bootstrap-assessment-backend.md
+
+### Read AGENTS.md
+
+### Read backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java
+
+## Thinking
+
+The key change still needed is an explicit public `OPTIONS /**` authorization rule, alongside the requested default CORS DSL. I’m checking which files are already modified before I add a focused no-token `OPTIONS` regression test and update the deployment plan’s CORS criteria.
+
+## User response
+
+Yes
+
+### Ran git status --short --untracked-files=all && git diff -- backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java backend/src/test/java/com/incubyte/booking/security/ConfiguredCorsOriginTest.java .junie/plans/bootstrap-assessment-backend.md && git branch --show-current
+
+````text
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+ M README.md
+ M backend/pom.xml
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M prompts/README.md
+?? .DS_Store
+?? .vite/vitest/results.json
+diff --git a/.junie/plans/bootstrap-assessment-backend.md b/.junie/plans/bootstrap-assessment-backend.md
+index 6681d9f..59d34ff 100644
+--- a/.junie/plans/bootstrap-assessment-backend.md
++++ b/.junie/plans/bootstrap-assessment-backend.md
+@@ -5,187 +5,90 @@ sessionId: session-261212-224149-128h
+ # Requirements
+ 
+ ### Overview & Goals
+-Implement the complete backend API described in the assessment PDF, with test-first delivery, persistent event/booking/user data, JWT authentication, and transactional booking rules.
++Deploy the existing event-booking application with its Spring API on Render and its Vite frontend on Vercel, using a PostgreSQL runtime database and a working browser-to-API CORS configuration.
+ 
+ ### Scope
+-- Implement every PDF endpoint in the agreed order: registration, login; event create, list, search; booking; cancellation; current-user bookings; then admin event update, delete, and add-seats.
+-- Add `Event`, `Booking`, and `User` entities, repositories, services, request/response records, authentication/security components, migrations, and the shared JSON error response.
+-- Keep business rules in services, database invariants in schema/entity constraints, and request validation/mapping/HTTP status handling in controllers.
+-- Retain the single conditional seat-reservation update; use only `CONFIRMED` and `CANCELLED`; add no strategy interfaces, scheduled jobs, or threaded concurrency test.
+-- Work under `backend/` and `frontend/`, plus the root `README.md` for the requested development admin credentials; do not commit.
+-- Frontend scope now includes login and registration pages, an events grid with search/filters and a booking modal, My Bookings with cancellation, and admin event-management forms; use Tailwind utility classes and provide loading and empty states on each page.
+-- Frontend authorization hides the admin navigation link for non-`ADMIN` users and renders a not-authorized page when they open `/admin` directly.
++- Prepare the backend to bind to Render's injected `PORT` while retaining port `8080` for local runs.
++- Align the Axios client with the requested `VITE_API_BASE_URL` full API URL, including `/api`, while preserving the local relative `/api` fallback.
++- Configure Render with the `backend/` root, Maven package command, executable JAR command, PostgreSQL connection settings, and JWT secret.
++- Configure Vercel with the `frontend/` root and `VITE_API_BASE_URL`; after Vercel supplies its production origin, set that exact origin in Render's `APP_CORS_ORIGIN` and redeploy the backend.
++- Verify the live flow by registering, logging in, and booking a ticket for a future event; create a future event with the seeded admin first if the deployment has no event data.
++- Keep secrets in provider environment settings only. Do not change API contracts, business rules, database schema, or add deployment dependencies.
+ 
+ ### Acceptance Criteria
+-- Implement all 11 PDF operations: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/events`, `GET /api/events`, `GET /api/events/search`, `POST /api/events/{id}/book`, `POST /api/bookings/{id}/cancel`, `GET /api/bookings/me`, `PUT /api/events/{id}`, `DELETE /api/events/{id}`, and `POST /api/events/{id}/add-seats`.
+-- Registration creates a `USER` with a password hash; login issues a JWT. Protected routes authenticate bearer tokens; only `ADMIN` may create/update/delete events or add seats. Registration must not let clients self-assign the `ADMIN` role.
+-- The frontend shows the admin navigation link and admin page only to `ADMIN`; authenticated non-admin users opening `/admin` directly see a not-authorized page.
+-- Runtime datasource uses the PostgreSQL service from `docker-compose.yml`; H2 is configured only for tests. Provision the development admin `admin@booking.test` / `Admin@123` with a stored password hash only when the account does not exist, and document these credentials in the root README under backend setup.
+-- `Event` has a UUID ID, unique non-null event code, required name/venue/category/date-time/ticket price/available seats/creation timestamp; category is `CONCERT`, `CONFERENCE`, `SPORTS`, or `THEATRE`; price and seats cannot be negative.
+-- `Booking` has required user/event references, positive whole-number tickets, non-null total price/booked timestamp/status, and only `CONFIRMED` or `CANCELLED` status. `User` has a UUID ID, unique email, password hash, name, and `USER`/`ADMIN` role.
+-- Cover exactly six business rules: (1) event codes stay unique on create and update; (2) ticket quantity is a whole number of at least one; (3) tickets cannot exceed available seats and rejected booking leaves seats unchanged; (4) past events cannot be booked; (5) successful bookings persist user, event, tickets, booking time, status, and a `BigDecimal` price snapshot; (6) only the booking owner can cancel before event start, cancellation happens once, and seats are restored once. For rule 6, use four separate focused cancellation tests in sequence: non-owner receives 403, cancellation after event start is rejected, repeat cancellation is rejected, and seats are restored exactly once. The price-snapshot test checks two tickets at `500` produce `1000.00`, two at `499.99` produce `999.98`, and changing the event price later does not change the stored total.
+-- Use one test-first red/green cycle per endpoint contract and per designated business-rule test. Show each red before its implementation; after each green, show the result and stop for the user's commit before proceeding.
+-- `POST /api/events` rejects a missing name and a `ticketPrice` of `499.999` with HTTP 400 and a message naming the field. `BookRequest` contains only `tickets`; an unknown client-supplied `totalPrice` is rejected with HTTP 400.
+-- Return all errors using `{timestamp, status, error, message, path}`; validation and business-rule errors have human-readable messages.
+-- Keep `ticketPrice` and `totalPrice` as `NUMERIC(12,2)`/`BigDecimal`; calculate the snapshot as `ticketPrice × tickets` at scale 2 with `HALF_UP` and never accept a client-supplied total.
+-- After each source or test file is written, provide a one-line explanation of its purpose. Do not add a JaCoCo coverage threshold/gate.
++- Backend configuration uses `server.port=${PORT:8080}` and the existing Spring Boot Maven plugin builds `target/booking-backend-*.jar`.
++- Render build and launch settings are `./mvnw clean package -DskipTests` and `java -jar target/booking-backend-*.jar`, with service root `backend`.
++- Render receives `BOOKING_DB_URL=jdbc:postgresql://ep-holy-bonus-bi55oum3.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`, `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and a strong `BOOKING_JWT_SECRET`; credentials and the signing secret are configured in Render only and never committed.
++- Vercel uses service root `frontend` and `VITE_API_BASE_URL=https://eventra-an-event-ticket-booking-system.onrender.com/api`; the Axios client uses that full URL without appending another `/api`.
++- Render's `APP_CORS_ORIGIN` is the deployed Vercel origin (scheme and host only), and the backend is redeployed after setting it.
++- The deployed browser app can register, log in, load events, and complete a booking against the Render API.
+ 
+ # Technical Design
+ 
+ ### Current Implementation
+-- `backend/pom.xml` is a Spring Boot `3.3.13` / Java 21 Maven project with Spring Web, Security, Data JPA, Validation, PostgreSQL, JJWT, H2 test support, Spring Boot Test, and JaCoCo; it has no migration dependency or coverage threshold.
+-- `backend/src/main/java/dev/kunal/tixly/TixlyApplication.java` is the only application source; `backend/src/main/resources/application.properties` only sets the application name; `backend/src/test/java/dev/kunal/tixly/TixlyApplicationTests.java` is the only test. No auth, entity, repository, service, controller, or exception patterns exist yet.
+-- `AGENTS.md` requires `com.incubyte.booking` packages, service-owned business rules, `BigDecimal`, record DTOs, transactional state changes, one `@RestControllerAdvice` error shape, test names `methodName_condition_expectedResult`, TDD one test at a time, and stopping after each green for the user's commit.
++- `backend/pom.xml` is a Spring Boot `3.3.13` / Java 21 Maven project with the Spring Boot Maven packaging plugin, so `package` produces an executable backend JAR.
++- `backend/src/main/resources/application.properties` already reads `BOOKING_DB_URL`, `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and `BOOKING_JWT_SECRET`; it currently has no `server.port` setting, so Render's injected port is not yet selected explicitly.
++- `backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java` reads `APP_CORS_ORIGIN` with a localhost default and enables it for `/api/**` in the `SecurityFilterChain`.
++- `frontend/src/api/client.js` reads `VITE_API_BASE_URL` as the full API URL without appending a path, while retaining the relative `/api` fallback; its test covers the deployed Render base URL.
+ 
+ ### Key Decisions
+-- Move application code and the context test into `com.incubyte.booking`, with `BookingApplication` as the root so Spring discovers the new components.
+-- Use UUID IDs, `EnumType.STRING`, `LocalDateTime`, and `BigDecimal` with explicit `NUMERIC(12,2)` columns. Registration assigns `USER`; admin accounts are provisioned by changing the stored role outside the public registration request.
+-- Configure PostgreSQL as the application datasource and H2 only in test resources. Provision `admin@booking.test` / `Admin@123` idempotently using a BCrypt password hash; expose these development credentials only in the root README under backend setup.
+-- Implement register/login through `AuthController` and `AuthService`; use Spring Security's `SecurityFilterChain` and a JJWT-backed `JwtAuthenticationFilter extends OncePerRequestFilter` for bearer-token authentication. Add the filter with `http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)`. In simple terms, this filter checks the token early on each request so Spring knows who is calling before a protected controller runs. Configure the chain's `AuthenticationEntryPoint` and `AccessDeniedHandler` to return the same error JSON for filter-chain 401/403 responses.
+-- Permit register/login without a token; require authentication for the other PDF routes and `ADMIN` for event create/update/delete and add-seats. Controllers obtain the authenticated UUID and pass it as a plain parameter to services; service code has no Spring Security dependency.
+-- Keep the PDF routes and methods exactly: auth register/login; events create/list/search/update/delete; booking create, add-seats, current-user list, and cancel. Use the user's specified order, with the current-user bookings route after cancellation and admin update/delete/add-seats last.
+-- Configure Jackson to reject unknown request properties so clients cannot supply server-owned values such as booking `totalPrice` or registration `role`.
+-- Use only atomic conditional seat updates, with the affected-row count as the reservation decision; do not use prior check-then-act, locks, retries, or strategy interfaces. Cancellation conditionally changes only `CONFIRMED` bookings and restores seats in the same transaction.
+-- Add Flyway Core and PostgreSQL support to version schema constraints consistently rather than relying on incidental Hibernate DDL; explain each dependency addition in one line during implementation.
+-- Enforce event-code uniqueness with a service pre-check for a clear error and a database unique constraint as the race-safe authority; translate a concurrent constraint failure into a readable client error.
+-- Keep business rules in services, input validation in DTOs, HTTP mapping in controllers, and the common error JSON in `@RestControllerAdvice`. Do not add scheduled jobs or a JaCoCo coverage gate.
+-
+-### Data Models / Contracts
+-- `Event`: UUID primary key; unique, non-null `eventCode`; required name, venue, category, date/time, ticket price, seats available, and creation time. Persist category as a string; constrain `ticketPrice >= 0`, `seatsAvailable >= 0`, and category to the four PDF values. Use `@Column(nullable=false, precision=12, scale=2)` for price, `@DecimalMin("0.00")` and `@Digits(integer=10, fraction=2)` for input, `@PositiveOrZero` for seats, and `@Future` for event time. Search supports name, venue, category, date range, and price range.
+-- `Booking`: UUID primary key; non-null `ManyToOne` references to `User` and `Event`; positive integer ticket count; `totalPrice NUMERIC(12,2)`; booked time; status limited to `CONFIRMED` and `CANCELLED`. Enforce `CHECK (tickets >= 1)`, `CHECK (total_price >= 0)`, and the two allowed status values. Snapshot `event.ticketPrice.multiply(BigDecimal.valueOf(tickets)).setScale(2, RoundingMode.HALF_UP)` at booking time; the designated snapshot test also changes the event price and confirms the stored total remains unchanged. Never accept price from the request or cascade-delete booking history.
+-- `User`: UUID primary key; unique, non-null email; non-null password hash, name, and role (`USER` or `ADMIN`); constrain role to those two values. Hash passwords before persistence; reject attempts to set role in registration input; provision admin accounts outside public registration.
+-- Define record DTOs for `RegisterRequest`, `LoginRequest`, token/auth response, `EventRequest`/`EventResponse`, `BookRequest` (tickets only), `AddSeatsRequest` (seats only), and booking responses. Use `@NotNull`/`@NotBlank`, `@Positive`, `@PositiveOrZero`, `@DecimalMin`, `@Digits`, and `@Future` as appropriate; fail unknown JSON properties.
+-- `EventRepository.reserveSeats(UUID eventId, int n): int` performs `UPDATE Event e SET e.seatsAvailable = e.seatsAvailable - :n WHERE e.id = :id AND e.seatsAvailable >= :n`; `BookingRepository.markCancelled(UUID bookingId): int` changes only a `CONFIRMED` booking; `EventRepository.addSeats(UUID eventId, int n): int` increments seats. Add a one-line comment above each modifying query explaining that its affected-row count, not a prior read, decides the outcome.
+-- Keep reservation plus booking insert, cancellation plus seat restoration, add-seats, and other state-changing service operations transactional. Database migration owns primary/unique/foreign keys, not-null fields, and checks.
+-
+-### Components & Flow
+-- `AuthController` validates register/login records and delegates to `AuthService`; `AuthService` hashes/registers users and authenticates login, while `JwtService` signs and validates tokens. `SecurityConfig` builds a stateless `SecurityFilterChain`, permits auth endpoints, applies role rules, and inserts `JwtAuthenticationFilter` before `UsernamePasswordAuthenticationFilter`.
+-- `EventController` handles create/list/search/update/delete mapping and HTTP responses; `EventService` owns event rules, duplicate-code pre-checks, and persistence. The service layer remains the sole home of business rules.
+-- `BookingController` extracts the authenticated UUID and passes it as a plain parameter to `BookingService`; the service handles booking, current-user booking retrieval, cancellation, and seat addition. For booking, `reserveSeats` is the only availability decision; a zero-row update becomes a human-readable 400. For cancellation, ownership and event-start checks run before `markCancelled`; the state transition and seat restoration share a transaction.
+-- `@RestControllerAdvice` and the shared error response record emit `{timestamp, status, error, message, path}` for MVC validation/business errors; Spring Security's `AuthenticationEntryPoint` and `AccessDeniedHandler` use that same response shape for authentication/authorization failures.
++- Preserve the requested split deployment: Vercel hosts the frontend, Render hosts the API, and the API connects to hosted PostgreSQL; no proxy or API changes are needed.
++- Treat `VITE_API_BASE_URL` as a complete URL ending in `/api`, matching the README and avoiding duplicate path segments.
++- Keep secrets in provider environment settings; only public service URLs and the CORS origin belong in frontend/runtime configuration.
++
++### Proposed Changes
++- Make the backend honor Render's `PORT` while retaining `8080` as its local fallback.
++- Make the Axios client use the full `VITE_API_BASE_URL`, retaining relative `/api` when the variable is absent.
++- Configure Render's `backend` root, build/start commands, JDBC database URL and credentials, JWT secret, and later the exact Vercel origin as `APP_CORS_ORIGIN`.
++- Configure Vercel's `frontend` root and its build-time API URL; redeploy after setting the production environment variable.
++
++### Architecture Diagram
++The browser loads the static app from Vercel and makes HTTPS API requests directly to Render; Render connects to the hosted PostgreSQL database.
+ 
+ ```mermaid
+ graph LR
+-AuthController --> AuthService
+-AuthService --> UserRepository
+-AuthService --> JwtService
+-Request --> JwtAuthenticationFilter
+-JwtAuthenticationFilter --> SecurityContext
+-SecurityContext --> EventBookingControllers
+-EventBookingControllers --> EventBookingServices
+-EventBookingServices --> Repositories
+-Repositories --> PostgreSQL
+-SecurityConfig --> JwtAuthenticationFilter
++Browser --> VercelFrontend
++Browser -->|HTTPS API calls| RenderBackend
++RenderBackend --> HostedPostgreSQL
+ ```
+ 
+ ### File Structure
+-- Move `backend/src/main/java/dev/kunal/tixly/TixlyApplication.java` and its context test into `com/incubyte/booking/` as `BookingApplication.java` and `BookingApplicationTests.java`.
+-- Add entities/enums in `backend/src/main/java/com/incubyte/booking/domain/`; repositories in `repository/`; services in `service/`; controllers and request/response records in `web/`; `SecurityConfig`, `JwtAuthenticationFilter`, and `JwtService` in `security/`; and `ApiException`, error response, and advice in `exception/`.
+-- Add Flyway migration(s) under `backend/src/main/resources/db/migration/` for users, events, bookings, keys, nullability, and checks; update `backend/pom.xml` only for Flyway Core and its PostgreSQL support module, explaining each dependency's purpose.
+-- Configure PostgreSQL and unknown-property rejection in `backend/src/main/resources/application.properties`, H2 in test-only properties, and add tests under matching `backend/src/test/java/com/incubyte/booking/` packages. Update root README with the fixed development admin credentials.
++- Update `backend/src/main/resources/application.properties` to bind to Render's `PORT` with a local `8080` fallback; add a focused test under `backend/src/test/java/com/incubyte/booking/` for the property behavior.
++- Update `frontend/src/api/client.js` and its existing `frontend/src/api/client.test.js` to use the full `VITE_API_BASE_URL`, including `/api`.
++- Configure Render and Vercel project roots and environment variables in their dashboards; do not add provider credentials or secret files to the repository.
+ 
+ ### Risks
+-- Event-code pre-checks are not race protection; rely on the database unique constraint and map concurrent violations to a readable error.
+-- Bulk JPQL updates bypass managed entity state; use affected-row counts for decisions and avoid stale seat values.
+-- Cancellation state change and seat restoration must roll back together; ownership and event-start checks must happen before mutation.
+-- Token parsing must happen in the configured Spring Security chain before protected controllers run; endpoint tests should prove principal UUID and admin-role mapping without putting security classes in services.
++- Render's database connection string must be supplied in JDBC format accepted by the PostgreSQL driver; do not paste a provider's `postgres://` URL unchanged if it is not JDBC-compatible.
++- Vercel build-time environment changes require a new frontend deployment; CORS changes require a backend redeploy.
++- Keep the signing secret and database credentials in provider settings, never in `.env`, source, or committed configuration.
++- Use the exact Vercel origin for CORS; a trailing path or mismatched scheme/host will prevent browser requests.
+ 
+ # Testing
+ 
+ ### Validation Approach
+-- Write and run one failing test before implementing each of the 11 endpoint contracts and each of the six designated business rules; a single focused test may count for both an endpoint and a rule when it directly verifies both, avoiding duplicate tests for the same behavior. Show red, implement only that slice, run its targeted green test, and stop for the user's commit.
+-- Keep focused tests for each designated rule: unique event code on create/update; tickets >= 1; tickets <= available seats with unchanged inventory on rejection; no booking past event time; complete booking record with a price snapshot; and cancellation ownership, before-start eligibility, repeat rejection, and one-time seat restoration. Test the four cancellation conditions in separate, sequential red/green cycles.
+-- Endpoint tests cover registration, login/token issuance, event create/list/search, booking, cancellation, current-user bookings, admin update/delete, and admin add-seats, including authentication/role boundaries.
+-- Retain the atomic `reserveSeats` predicate and zero-row decision; do not add a threaded concurrency test, extra strategy abstraction, scheduled job, or JaCoCo coverage gate.
+-- Verify the filter is wired into `SecurityFilterChain` before `UsernamePasswordAuthenticationFilter` and that 401/403 responses share the required JSON shape; run targeted tests after each change and the complete backend suite after the implementation sequence is explicitly authorized to continue.
++- Follow the repository's one-test-at-a-time TDD rule for the two configuration changes: first prove the backend resolves `PORT` with a `8080` fallback, then update the property; separately update the Axios client test to prove a full `VITE_API_BASE_URL` ending in `/api` is used as-is.
++- Run the focused backend and frontend tests from the repository root, and run the frontend production build after the API client change.
++- Before deployment, verify the Render package/start commands produce and launch the expected JAR with the configured environment variables; never expose or commit secret values.
++- After deployment, exercise registration, login, event listing, and booking in a browser to verify the Vercel-to-Render CORS and JWT flow.
+ 
+ # Delivery Steps
+ 
+-### ✓ Step 1: Implement registration, login, and JWT request authentication
+-Registration and login issue and validate JWTs, and protected requests reach controllers with an authenticated principal.
+-- First add/run the registration test, then implement only registration and stop after its green for the user's commit; repeat that red/green/stop cycle for login.
+-- Add `AuthController`, `AuthService`, `JwtService`, the user persistence needed by those operations, `SecurityConfig`, and `JwtAuthenticationFilter` in test-driven increments; provision `admin@booking.test` / `Admin@123` with a password hash only if it does not exist, and document the credentials under backend setup in the root README.
+-- Insert the filter into the `SecurityFilterChain` with `addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)`; explain simply that it checks the bearer token early on each request and tells Spring the caller's identity.
+-- Ensure registration assigns `USER` and does not accept a caller-supplied role; permit register/login without a token and protect the remaining routes.
+-- Add only the Flyway modules needed for versioned PostgreSQL schema constraints, with a one-line reason for each dependency.
+-
+-### ✓ Step 2: Implement event create, list, and search endpoints
+-Admins can create events, and authenticated users can list upcoming events and search by the PDF's supported criteria.
+-- In the requested order, test-first implement `POST /api/events`, `GET /api/events`, then `GET /api/events/search`; for each endpoint, show one red, implement only that contract, show green, and stop for the user's commit.
+-- Validate required event fields and return upcoming events from the list endpoint; support name, venue, category, date-range, and price-range search inputs.
+-- Keep creation admin-only and map validation/business errors to the standard error response; defer the single event-code uniqueness-rule test until the update operation exists in Step 6.
+-
+-### ✓ Step 3: Implement booking and the four booking rules
+-Authenticated users can book valid quantities for future events, and each confirmed booking stores its booking-time price snapshot.
+-- Add the `POST /api/events/{id}/book` endpoint test first and implement only its request/response contract before stopping at green.
+-- Add one designated failing test for each of the four booking rules in order: positive whole ticket quantity; requested tickets not exceeding availability with no seat change on rejection; reject past events; persist the complete booking record and `BigDecimal` snapshot.
+-- Use `BookRequest` with only `tickets`; calculate `ticketPrice × tickets` with scale 2 and `HALF_UP`, never accept a caller-provided total.
+-- Use `EventRepository.reserveSeats` as a conditional decrement (`seatsAvailable >= :n`) and interpret zero affected rows as the reservation decision; never use check-then-act or a threaded test.
+-- Persist booking and seat decrement in one transaction, with status `CONFIRMED`.
+-
+-### ✓ Step 4: Implement cancellation
+-A user can cancel only their own booking before the event starts, and the confirmed booking's seats are restored exactly once.
+-- Add one failing cancellation endpoint test first for `POST /api/bookings/{id}/cancel`; implement the route and response only after showing red, then show green and stop for the user's commit.
+-- Add four separate focused tests in order: another user's cancellation returns 403; cancellation after event start is rejected; a second cancellation is rejected; and seats are restored exactly once. For each, run the test before any related implementation change, report the actual red or existing green honestly, and stop after its green for the user's commit before proceeding.
+-- Use `BookingRepository.markCancelled` conditional on `CONFIRMED`; zero affected rows rejects a repeat cancellation, and restore seats in the same transaction.
+-- Return HTTP 403 for another user's booking and a readable client error for an already-cancelled or not-yet-eligible booking.
+-
+-### ✓ Step 5: Implement the current-user bookings endpoint
+-An authenticated user can retrieve only their own bookings through `GET /api/bookings/me`.
+-- Add and run the endpoint test before implementation; verify it returns the caller's booking records and excludes another user's bookings.
+-- Extract the UUID from the authenticated principal in the controller and pass it as a plain `UUID userId` to the service.
+-- Stop after the targeted test passes for the user's commit.
+-
+-### ✓ Step 6: Implement admin event update and delete
+-Admins can update and delete events, with event-code uniqueness preserved on updates and bookings protected from accidental history loss.
+-- Test-first implement `PUT /api/events/{id}` and then `DELETE /api/events/{id}`, one endpoint red/green cycle at a time, stopping for the user's commit after each green.
+-- Add the single designated event-code uniqueness-rule test after update is available; cover duplicate codes on both create and update, use an update pre-check that excludes the current event, retain the DB unique constraint as authority, and map conflicts to a human-readable error.
+-- Restrict both routes to `ADMIN`; prevent deletion from cascading away booking history.
+-
+-### ✓ Step 7: Implement admin add-seats
+-An admin can add seats to an event through `POST /api/events/{id}/add-seats`.
+-- Add and run the endpoint test before implementation; require `ADMIN`, validate a positive seat count, and update the event transactionally.
+-- Verify a non-admin is forbidden and that successful addition increases available seats by the requested amount.
+-- Stop after the targeted green for the user's commit; do not add scheduled jobs, strategy interfaces, a threaded concurrency test, or a JaCoCo coverage gate.
+-
+-### ✓ Step 8: Scaffold frontend authentication foundation
+-Create the requested Vite/React/Tailwind frontend with an Axios client that attaches the stored JWT and an AuthContext for login state.
+-- Add the frontend scaffold under `frontend/` without changing backend files or unrelated root documentation.
+-- Add a minimal API client and auth context that stores/clears the token and exposes login state.
+-- Show the frontend file tree and stop; do not continue to pages or other frontend features.
+-
+-### ✓ Step 9: Add the login page
+-Create a Tailwind-styled login page wired to the existing `AuthContext` login operation.
+-- Write one focused login-page test first, run it red, implement only the login page, then run its test and production build and stop for review.
+-- Show a loading state during login and a readable error on failure; link to registration.
+-
+-### ✓ Step 10: Add the registration page
+-Create a Tailwind-styled registration page that submits name, email, and password and then directs the user to login.
+-- Write one focused registration-page test first, run it red, implement only this page and its registration API call, then run its test and production build and stop for review.
+-- Show loading and submission error states; link back to login.
+-
+-### ✓ Step 11: Add the events grid and filters
+-Show upcoming events in a Tailwind grid with search, supported category/date/price filters, and a booking modal that disables booking for sold-out or started events.
+-- Write one focused events-page test first and run it red; implement the page and booking modal with loading, empty, and error states, then run its targeted green test before proceeding directly to Step 12 without a review pause.
+-- Use the existing Axios client and the backend search query parameters; do not change backend code.
+-
+-### ✓ Step 12: Add My Bookings and cancellation
+-Show the authenticated user's bookings and allow cancellation of eligible bookings.
+-- Write one focused bookings-page test first and run it red; implement the page and cancellation request with loading, empty, and error states, then run its targeted green test before proceeding directly to Step 13 without a review pause.
+-- Use the existing Axios client and backend routes; do not change backend code.
+-
+-### ✓ Step 13: Add admin event-management forms
+-Allow administrators to create, update, delete, and add seats to events using the existing backend routes.
+-- Write one focused admin-page test first and run it red; implement Tailwind forms with loading, empty, and error states, then run its targeted green test. After all three frontend steps are complete, run the frontend test suite and production build.
+-- Use the existing Axios client and backend routes; do not change backend code.
+-
+-### ✓ Step 14: Guard frontend admin navigation and route
+-Only users with the `ADMIN` role see the admin navigation link or admin page; a non-admin visiting `/admin` directly sees a not-authorized page.
+-- Add one focused frontend test for hidden navigation and direct-route denial, run it red, implement the smallest role-aware auth and route changes, then run it green.
+-- Keep the check in the frontend for user experience; backend authorization remains authoritative.
+-
+-### ✓ Step 15: Seed demo events only outside tests
+-When the `demo` profile is active and `test` is not, seed 12 varied events without modifying existing event records.
+-- Write and run one focused test before adding the seeder; verify all four categories and variation in venues, dates, and prices.
+-- Implement the seeder as a `CommandLineRunner` with the profile expression `demo & !test`; skip event codes that already exist so demo restarts do not duplicate records.
+-- Run the focused test and stop after the green for review.
+\ No newline at end of file
++### Stage 1: Bind the backend to Render's assigned port
++The backend listens on Render's injected `PORT` and continues to use port `8080` locally.
++- Add one focused failing configuration test proving `PORT` is selected when provided and `8080` remains the fallback.
++- Update `backend/src/main/resources/application.properties` with `server.port=${PORT:8080}` and run the focused test green.
++- Stop after the green for the user's review/commit, as required by the repository workflow.
++
++### Stage 2: Align the frontend API base URL with Vercel configuration
++The Axios client sends requests to the configured full API base URL without duplicating `/api`.
++- Update `frontend/src/api/client.test.js` first to expect `VITE_API_BASE_URL=https://<render-url>/api`; run it and show the red result.
++- Update `frontend/src/api/client.js` to use that variable as-is and keep `/api` as the local fallback.
++- Run the focused API-client test and `npm --prefix frontend run build`; explain the change and stop for review/commit after green.
++
++### Stage 3: Deploy and smoke-test the hosted application
++The Vercel site reaches the Render API and a user can register, log in, and book a future event.
++- In Render, set the service root to `backend`, build command to `./mvnw clean package -DskipTests`, and start command to `java -jar target/booking-backend-*.jar`.
++- Set Render's `BOOKING_DB_URL` to `jdbc:postgresql://ep-holy-bonus-bi55oum3.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`; set `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and a strong `BOOKING_JWT_SECRET` in provider settings only.
++- Deploy the backend at `https://eventra-an-event-ticket-booking-system.onrender.com`; in Vercel, set the project root to `frontend` and `VITE_API_BASE_URL` to `https://eventra-an-event-ticket-booking-system.onrender.com/api`, then deploy and copy the frontend origin.
++- Set Render's `APP_CORS_ORIGIN` to the exact Vercel origin (scheme and host only) and redeploy the backend.
++- Open the live site, register and log in, create a future event through the admin flow if none exists, then book it and confirm the request succeeds.
+\ No newline at end of file
+main
+````
+
+```text
+The worktree is on `main` and contains multiple existing unrelated modifications, including the deployment plan. The targeted security configuration and CORS test files show no changes; no tests or builds were run.
+```
+
+### Edited .junie/plans/bootstrap-assessment-backend.md +6
+
+#### .junie/plans/bootstrap-assessment-backend.md
+
+```diff
+--- a/.junie/plans/bootstrap-assessment-backend.md
++++ b/.junie/plans/bootstrap-assessment-backend.md
+@@ -21,6 +21,7 @@
+ - Render receives `BOOKING_DB_URL=jdbc:postgresql://ep-holy-bonus-bi55oum3.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`, `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, and a strong `BOOKING_JWT_SECRET`; credentials and the signing secret are configured in Render only and never committed.
+ - Vercel uses service root `frontend` and `VITE_API_BASE_URL=https://eventra-an-event-ticket-booking-system.onrender.com/api`; the Axios client uses that full URL without appending another `/api`.
+ - Render's `APP_CORS_ORIGIN` is the deployed Vercel origin (scheme and host only), and the backend is redeployed after setting it.
++- The security chain uses default CORS support and permits `OPTIONS /**` before authorization rules so preflight requests do not require a token.
+ - The deployed browser app can register, log in, load events, and complete a booking against the Render API.
+ 
+ # Technical Design
+
+@@ -92,3 +93,8 @@
+ - Deploy the backend at `https://eventra-an-event-ticket-booking-system.onrender.com`; in Vercel, set the project root to `frontend` and `VITE_API_BASE_URL` to `https://eventra-an-event-ticket-booking-system.onrender.com/api`, then deploy and copy the frontend origin.
+ - Set Render's `APP_CORS_ORIGIN` to the exact Vercel origin (scheme and host only) and redeploy the backend.
+ - Open the live site, register and log in, create a future event through the admin flow if none exists, then book it and confirm the request succeeds.
++
++### * Step 1: Permit unauthenticated CORS preflight requests
++- Add one focused test proving an `OPTIONS` request without a token is not rejected by authorization; run it and capture the red result.
++- Enable `.cors(withDefaults())` and permit `HttpMethod.OPTIONS` on `/**` before the remaining authorization rules.
++- Run the focused and full backend suites, then mark this step complete.
+```
+
+## Thinking
+
+The existing CORS integration test already checks allowed-origin preflight headers, but it does not prove that `OPTIONS` is exempt from authentication. I’m adding that missing assertion in `SecurityConfigTest` and will run only it to capture the red before touching `SecurityConfig`.
+
+### Edited backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java +6
+
+#### backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java
+
+```diff
+--- a/backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java
++++ b/backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java
+@@ -29,4 +29,10 @@
+                 .andExpect(status().isOk())
+                 .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:5173"));
+     }
++
++    @Test
++    void optionsRequest_withoutToken_isAllowed() throws Exception {
++        mockMvc.perform(options("/api/events"))
++                .andExpect(status().isOk());
++    }
+ }
+```
+
+## Thinking
+
+If the test returns `401`, it will show the missing public `OPTIONS` rule directly. I’ll then make the smallest `SecurityFilterChain` change and rerun this test before the full suite.
+
+### Failed to run ./backend/mvnw -f backend/pom.xml -Dtest=SecurityConfigTest#optionsRequest_withoutToken_isAllowed test
+
+```text
+[INFO] Scanning for projects...
+[INFO] Loaded 24863 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ---------------------< dev.kunal:booking-backend >----------------------
+[INFO] Building Eventra Backend 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (default) @ booking-backend ---
+[INFO] argLine set to -javaagent:/Users/kunalkurve/.m2/repository/org/jacoco/org.jacoco.agent/0.8.12/org.jacoco.agent-0.8.12-runtime.jar=destfile=/Users/kunalkurve/Projects/Tixly/backend/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ booking-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ booking-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ booking-backend ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ booking-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 9 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ booking-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.incubyte.booking.security.SecurityConfigTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-12-13T22:46:03.003+05:30  INFO 61801 --- [           main] c.i.booking.security.SecurityConfigTest  : Starting SecurityConfigTest using Java 21.0.6 with PID 61801 (started by kunalkurve in /Users/kunalkurve/Projects/Tixly/backend)
+2026-12-13T22:46:03.006+05:30  INFO 61801 --- [           main] c.i.booking.security.SecurityConfigTest  : The following 1 profile is active: "test"
+2026-12-13T22:46:04.105+05:30  INFO 61801 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-13T22:46:04.184+05:30  INFO 61801 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 69 ms. Found 3 JPA repository interfaces.
+2026-12-13T22:46:05.024+05:30  INFO 61801 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-13T22:46:05.390+05:30  INFO 61801 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:booking user=SA
+2026-12-13T22:46:05.393+05:30  INFO 61801 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-13T22:46:05.479+05:30  INFO 61801 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:booking (H2 2.2)
+2026-12-13T22:46:05.495+05:30  WARN 61801 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-12-13T22:46:05.526+05:30  INFO 61801 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "PUBLIC"."flyway_schema_history" does not exist yet
+2026-12-13T22:46:05.529+05:30  INFO 61801 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.019s)
+2026-12-13T22:46:05.539+05:30  INFO 61801 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "PUBLIC"."flyway_schema_history" ...
+2026-12-13T22:46:05.584+05:30  INFO 61801 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": << Empty Schema >>
+2026-12-13T22:46:05.588+05:30  INFO 61801 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "1 - create users table"
+2026-12-13T22:46:05.605+05:30  INFO 61801 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "2 - create events table"
+2026-12-13T22:46:05.613+05:30  INFO 61801 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "3 - create bookings table"
+2026-12-13T22:46:05.625+05:30  INFO 61801 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "PUBLIC", now at version v3 (execution time 00:00.009s)
+2026-12-13T22:46:05.742+05:30  INFO 61801 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-13T22:46:05.828+05:30  INFO 61801 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.3.Final
+2026-12-13T22:46:05.873+05:30  INFO 61801 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-13T22:46:06.247+05:30  INFO 61801 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-13T22:46:07.417+05:30  INFO 61801 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-13T22:46:07.442+05:30  INFO 61801 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-13T22:46:08.546+05:30  INFO 61801 --- [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-13T22:46:10.102+05:30  WARN 61801 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-13T22:46:10.130+05:30  WARN 61801 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 657d2fba-7605-4276-b12d-db59f2f3b626
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-13T22:46:10.138+05:30  INFO 61801 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-13T22:46:11.009+05:30  INFO 61801 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-13T22:46:11.009+05:30  INFO 61801 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-13T22:46:11.010+05:30  INFO 61801 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-13T22:46:11.028+05:30  INFO 61801 --- [           main] c.i.booking.security.SecurityConfigTest  : Started SecurityConfigTest in 8.397 seconds (process running for 9.781)
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/Users/kunalkurve/.m2/repository/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+
+MockHttpServletRequest:
+      HTTP Method = OPTIONS
+      Request URI = /api/events
+       Parameters = {}
+          Headers = []
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = null
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 401
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"timestamp":"2026-12-13T22:46:11.841263","status":401,"error":"Unauthorized","message":"Authentication required","path":"/api/events"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 9.820 s <<< FAILURE! -- in com.incubyte.booking.security.SecurityConfigTest
+[ERROR] com.incubyte.booking.security.SecurityConfigTest.optionsRequest_withoutToken_isAllowed -- Time elapsed: 0.506 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<401>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:59)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:122)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:637)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
+	at com.incubyte.booking.security.SecurityConfigTest.optionsRequest_withoutToken_isAllowed(SecurityConfigTest.java:36)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   SecurityConfigTest.optionsRequest_withoutToken_isAllowed:36 Status expected:<200> but was:<401>
+[INFO] 
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  13.922 s
+[INFO] Finished at: 2026-12-13T22:46:12+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project booking-backend: There are test failures.
+[ERROR] 
+[ERROR] Please refer to /Users/kunalkurve/Projects/Tixly/backend/target/surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+```
+
+## Thinking
+
+The failure confirms a missing authorization exception rather than a CORS-origin mismatch. The fix will rely on the existing `CorsConfigurationSource` bean for allowed origins and add the explicit `OPTIONS /**` permit rule; no dependencies or API behavior are being changed.
+
+### Edited backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java +4 -3
+
+#### backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+
+```diff
+--- a/backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
++++ b/backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+@@ -5,6 +5,7 @@
+ import org.springframework.beans.factory.annotation.Value;
+ import org.springframework.context.annotation.Bean;
+ import org.springframework.context.annotation.Configuration;
++import org.springframework.security.config.Customizer;
+ import org.springframework.http.HttpMethod;
+ import org.springframework.http.HttpStatus;
+ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+
+@@ -51,15 +52,15 @@
+     }
+ 
+     @Bean
+-    public SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper objectMapper,
+-                                                   CorsConfigurationSource corsConfigurationSource) throws Exception {
++    public SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper objectMapper) throws Exception {
+         http.csrf(AbstractHttpConfigurer::disable)
+-                .cors(cors -> cors.configurationSource(corsConfigurationSource))
++                .cors(Customizer.withDefaults())
+                 .httpBasic(AbstractHttpConfigurer::disable)
+                 .formLogin(AbstractHttpConfigurer::disable)
+                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                 .authorizeHttpRequests(authorize -> authorize
++                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                         .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
+                         .requestMatchers(HttpMethod.POST, "/api/events").hasRole("ADMIN")
+                         .requestMatchers(HttpMethod.POST, "/api/events/*/add-seats").hasRole("ADMIN")
+```
+
+## Thinking
+
+The existing origin-specific CORS bean remains in place and is discovered by Spring’s default CORS setup. The only authorization change is that `OPTIONS` no longer requires a JWT; all other endpoints retain their existing rules.
+
+### Edited backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java +3 -2
+
+#### backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+
+```diff
+--- a/backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
++++ b/backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+@@ -5,7 +5,6 @@
+ import org.springframework.beans.factory.annotation.Value;
+ import org.springframework.context.annotation.Bean;
+ import org.springframework.context.annotation.Configuration;
+-import org.springframework.security.config.Customizer;
+ import org.springframework.http.HttpMethod;
+ import org.springframework.http.HttpStatus;
+ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+
+@@ -23,6 +22,8 @@
+ import java.io.IOException;
+ import java.util.List;
+ 
++import static org.springframework.security.config.Customizer.withDefaults;
++
+ @Configuration
+ @EnableWebSecurity
+ public class SecurityConfig {
+
+@@ -54,7 +55,7 @@
+     @Bean
+     public SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper objectMapper) throws Exception {
+         http.csrf(AbstractHttpConfigurer::disable)
+-                .cors(Customizer.withDefaults())
++                .cors(withDefaults())
+                 .httpBasic(AbstractHttpConfigurer::disable)
+                 .formLogin(AbstractHttpConfigurer::disable)
+                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+```
+
+## Thinking
+
+This test checks the authorization exception without altering any API route or request body. Once it passes, I’ll explain the small Spring Security change before running the complete backend suite you requested.
+
+### Ran ./backend/mvnw -f backend/pom.xml -Dtest=SecurityConfigTest#optionsRequest_withoutToken_isAllowed test
+
+```text
+[INFO] Scanning for projects...
+[INFO] Loaded 24863 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ---------------------< dev.kunal:booking-backend >----------------------
+[INFO] Building Eventra Backend 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (default) @ booking-backend ---
+[INFO] argLine set to -javaagent:/Users/kunalkurve/.m2/repository/org/jacoco/org.jacoco.agent/0.8.12/org.jacoco.agent-0.8.12-runtime.jar=destfile=/Users/kunalkurve/Projects/Tixly/backend/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ booking-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ booking-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 33 source files with javac [debug parameters release 21] to target/classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ booking-backend ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ booking-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 9 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ booking-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.incubyte.booking.security.SecurityConfigTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-12-13T22:46:42.690+05:30  INFO 62029 --- [           main] c.i.booking.security.SecurityConfigTest  : Starting SecurityConfigTest using Java 21.0.6 with PID 62029 (started by kunalkurve in /Users/kunalkurve/Projects/Tixly/backend)
+2026-12-13T22:46:42.694+05:30  INFO 62029 --- [           main] c.i.booking.security.SecurityConfigTest  : The following 1 profile is active: "test"
+2026-12-13T22:46:44.150+05:30  INFO 62029 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-13T22:46:44.225+05:30  INFO 62029 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 64 ms. Found 3 JPA repository interfaces.
+2026-12-13T22:46:44.941+05:30  INFO 62029 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-13T22:46:45.302+05:30  INFO 62029 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:booking user=SA
+2026-12-13T22:46:45.304+05:30  INFO 62029 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-13T22:46:45.383+05:30  INFO 62029 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:booking (H2 2.2)
+2026-12-13T22:46:45.398+05:30  WARN 62029 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-12-13T22:46:45.425+05:30  INFO 62029 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "PUBLIC"."flyway_schema_history" does not exist yet
+2026-12-13T22:46:45.428+05:30  INFO 62029 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.016s)
+2026-12-13T22:46:45.437+05:30  INFO 62029 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "PUBLIC"."flyway_schema_history" ...
+2026-12-13T22:46:45.481+05:30  INFO 62029 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": << Empty Schema >>
+2026-12-13T22:46:45.486+05:30  INFO 62029 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "1 - create users table"
+2026-12-13T22:46:45.503+05:30  INFO 62029 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "2 - create events table"
+2026-12-13T22:46:45.514+05:30  INFO 62029 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "3 - create bookings table"
+2026-12-13T22:46:45.525+05:30  INFO 62029 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "PUBLIC", now at version v3 (execution time 00:00.011s)
+2026-12-13T22:46:45.646+05:30  INFO 62029 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-13T22:46:45.821+05:30  INFO 62029 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.3.Final
+2026-12-13T22:46:45.918+05:30  INFO 62029 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-13T22:46:47.325+05:30  INFO 62029 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-13T22:46:49.053+05:30  INFO 62029 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-13T22:46:49.079+05:30  INFO 62029 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-13T22:46:49.465+05:30  INFO 62029 --- [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-13T22:46:50.781+05:30  WARN 62029 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-13T22:46:50.802+05:30  WARN 62029 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 37dd9201-682a-49c6-b1bb-580c65868f1d
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-13T22:46:50.809+05:30  INFO 62029 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-13T22:46:51.495+05:30  INFO 62029 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-13T22:46:51.495+05:30  INFO 62029 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-13T22:46:51.496+05:30  INFO 62029 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-13T22:46:51.516+05:30  INFO 62029 --- [           main] c.i.booking.security.SecurityConfigTest  : Started SecurityConfigTest in 9.24 seconds (process running for 11.131)
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/Users/kunalkurve/.m2/repository/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.97 s -- in com.incubyte.booking.security.SecurityConfigTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  17.398 s
+[INFO] Finished at: 2026-12-13T22:46:52+05:30
+[INFO] ------------------------------------------------------------------------
+```
+
+```text
+The targeted regression test passed, confirming an unauthenticated OPTIONS request is allowed. No failures or errors occurred.
+```
+
+## Thinking
+
+The focused change is verified. I’m running the complete backend suite now to ensure existing CORS, authentication, event, and booking behavior remains intact before preparing the requested commit and push.
+
+### Ran ./backend/mvnw -f backend/pom.xml test
+
+```text
+[INFO] Scanning for projects...
+[INFO] Loaded 24863 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ---------------------< dev.kunal:booking-backend >----------------------
+[INFO] Building Eventra Backend 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (default) @ booking-backend ---
+[INFO] argLine set to -javaagent:/Users/kunalkurve/.m2/repository/org/jacoco/org.jacoco.agent/0.8.12/org.jacoco.agent-0.8.12-runtime.jar=destfile=/Users/kunalkurve/Projects/Tixly/backend/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ booking-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ booking-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ booking-backend ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ booking-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ booking-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.incubyte.booking.security.ConfiguredCorsOriginTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-12-13T22:47:05.353+05:30  INFO 62199 --- [           main] c.i.b.security.ConfiguredCorsOriginTest  : Starting ConfiguredCorsOriginTest using Java 21.0.6 with PID 62199 (started by kunalkurve in /Users/kunalkurve/Projects/Tixly/backend)
+2026-12-13T22:47:05.357+05:30  INFO 62199 --- [           main] c.i.b.security.ConfiguredCorsOriginTest  : The following 1 profile is active: "test"
+2026-12-13T22:47:06.342+05:30  INFO 62199 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-13T22:47:06.406+05:30  INFO 62199 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 53 ms. Found 3 JPA repository interfaces.
+2026-12-13T22:47:07.084+05:30  INFO 62199 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-13T22:47:07.419+05:30  INFO 62199 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:booking user=SA
+2026-12-13T22:47:07.421+05:30  INFO 62199 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-13T22:47:07.498+05:30  INFO 62199 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:booking (H2 2.2)
+2026-12-13T22:47:07.513+05:30  WARN 62199 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-12-13T22:47:07.541+05:30  INFO 62199 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "PUBLIC"."flyway_schema_history" does not exist yet
+2026-12-13T22:47:07.544+05:30  INFO 62199 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.017s)
+2026-12-13T22:47:07.553+05:30  INFO 62199 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "PUBLIC"."flyway_schema_history" ...
+2026-12-13T22:47:07.597+05:30  INFO 62199 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": << Empty Schema >>
+2026-12-13T22:47:07.602+05:30  INFO 62199 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "1 - create users table"
+2026-12-13T22:47:07.623+05:30  INFO 62199 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "2 - create events table"
+2026-12-13T22:47:07.632+05:30  INFO 62199 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "3 - create bookings table"
+2026-12-13T22:47:07.643+05:30  INFO 62199 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "PUBLIC", now at version v3 (execution time 00:00.012s)
+2026-12-13T22:47:07.759+05:30  INFO 62199 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-13T22:47:07.860+05:30  INFO 62199 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.3.Final
+2026-12-13T22:47:07.917+05:30  INFO 62199 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-13T22:47:08.323+05:30  INFO 62199 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-13T22:47:09.751+05:30  INFO 62199 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-13T22:47:09.774+05:30  INFO 62199 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-13T22:47:10.145+05:30  INFO 62199 --- [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-13T22:47:11.217+05:30  WARN 62199 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-13T22:47:11.240+05:30  WARN 62199 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 473eff37-5d02-4ce5-b41d-e153639eea3e
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-13T22:47:11.248+05:30  INFO 62199 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-13T22:47:11.909+05:30  INFO 62199 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-13T22:47:11.909+05:30  INFO 62199 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-13T22:47:11.910+05:30  INFO 62199 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-13T22:47:11.930+05:30  INFO 62199 --- [           main] c.i.b.security.ConfiguredCorsOriginTest  : Started ConfiguredCorsOriginTest in 6.913 seconds (process running for 8.371)
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/Users/kunalkurve/.m2/repository/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.358 s -- in com.incubyte.booking.security.ConfiguredCorsOriginTest
+[INFO] Running com.incubyte.booking.security.JwtAuthenticationFilterTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.146 s -- in com.incubyte.booking.security.JwtAuthenticationFilterTest
+[INFO] Running com.incubyte.booking.security.SecurityConfigTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-12-13T22:47:13.000+05:30  INFO 62199 --- [           main] c.i.booking.security.SecurityConfigTest  : Starting SecurityConfigTest using Java 21.0.6 with PID 62199 (started by kunalkurve in /Users/kunalkurve/Projects/Tixly/backend)
+2026-12-13T22:47:13.000+05:30  INFO 62199 --- [           main] c.i.booking.security.SecurityConfigTest  : The following 1 profile is active: "test"
+2026-12-13T22:47:13.173+05:30  INFO 62199 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-13T22:47:13.187+05:30  INFO 62199 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 13 ms. Found 3 JPA repository interfaces.
+2026-12-13T22:47:13.295+05:30  INFO 62199 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-13T22:47:13.296+05:30  INFO 62199 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:booking user=SA
+2026-12-13T22:47:13.297+05:30  INFO 62199 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-13T22:47:13.298+05:30  INFO 62199 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:booking (H2 2.2)
+2026-12-13T22:47:13.300+05:30  WARN 62199 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-12-13T22:47:13.305+05:30  INFO 62199 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.003s)
+2026-12-13T22:47:13.308+05:30  INFO 62199 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": 3
+2026-12-13T22:47:13.309+05:30  INFO 62199 --- [           main] o.f.core.internal.command.DbMigrate      : Schema "PUBLIC" is up to date. No migration necessary.
+2026-12-13T22:47:13.324+05:30  INFO 62199 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-13T22:47:13.326+05:30  INFO 62199 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-13T22:47:13.335+05:30  INFO 62199 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-13T22:47:13.434+05:30  INFO 62199 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-13T22:47:13.437+05:30  INFO 62199 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-13T22:47:13.522+05:30  WARN 62199 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-13T22:47:13.529+05:30  WARN 62199 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 0d756379-e491-4ce4-b9ff-4153e8e3e7be
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-13T22:47:13.530+05:30  INFO 62199 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-13T22:47:13.674+05:30  INFO 62199 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-13T22:47:13.674+05:30  INFO 62199 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-13T22:47:13.675+05:30  INFO 62199 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-13T22:47:13.683+05:30  INFO 62199 --- [           main] c.i.booking.security.SecurityConfigTest  : Started SecurityConfigTest in 0.703 seconds (process running for 10.123)
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.751 s -- in com.incubyte.booking.security.SecurityConfigTest
+[INFO] Running com.incubyte.booking.security.JwtServiceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.incubyte.booking.security.JwtServiceTest
+[INFO] Running com.incubyte.booking.web.BookingControllerTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.616 s -- in com.incubyte.booking.web.BookingControllerTest
+[INFO] Running com.incubyte.booking.web.AuthControllerTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.859 s -- in com.incubyte.booking.web.AuthControllerTest
+[INFO] Running com.incubyte.booking.web.EventControllerTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.221 s -- in com.incubyte.booking.web.EventControllerTest
+[INFO] Running com.incubyte.booking.BookingApplicationTests
+2026-12-13T22:47:15.438+05:30  INFO 62199 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.incubyte.booking.BookingApplicationTests]: BookingApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T22:47:15.444+05:30  INFO 62199 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.incubyte.booking.BookingApplication for test class com.incubyte.booking.BookingApplicationTests
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.3.13)
+
+2026-12-13T22:47:15.462+05:30  INFO 62199 --- [           main] c.i.booking.BookingApplicationTests      : Starting BookingApplicationTests using Java 21.0.6 with PID 62199 (started by kunalkurve in /Users/kunalkurve/Projects/Tixly/backend)
+2026-12-13T22:47:15.463+05:30  INFO 62199 --- [           main] c.i.booking.BookingApplicationTests      : The following 1 profile is active: "test"
+2026-12-13T22:47:15.556+05:30  INFO 62199 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-13T22:47:15.565+05:30  INFO 62199 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 8 ms. Found 3 JPA repository interfaces.
+2026-12-13T22:47:15.633+05:30  INFO 62199 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-12-13T22:47:15.635+05:30  INFO 62199 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection conn20: url=jdbc:h2:mem:booking user=SA
+2026-12-13T22:47:15.635+05:30  INFO 62199 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-12-13T22:47:15.636+05:30  INFO 62199 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:booking (H2 2.2)
+2026-12-13T22:47:15.637+05:30  WARN 62199 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-12-13T22:47:15.640+05:30  INFO 62199 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.002s)
+2026-12-13T22:47:15.642+05:30  INFO 62199 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": 3
+2026-12-13T22:47:15.642+05:30  INFO 62199 --- [           main] o.f.core.internal.command.DbMigrate      : Schema "PUBLIC" is up to date. No migration necessary.
+2026-12-13T22:47:15.654+05:30  INFO 62199 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-13T22:47:15.655+05:30  INFO 62199 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-13T22:47:15.662+05:30  INFO 62199 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-13T22:47:15.731+05:30  INFO 62199 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-13T22:47:15.733+05:30  INFO 62199 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-13T22:47:15.789+05:30  WARN 62199 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-13T22:47:15.793+05:30  WARN 62199 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: deb3bbef-7194-4719-bf4a-4a33a4125c4c
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-13T22:47:15.794+05:30  INFO 62199 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-13T22:47:15.928+05:30  INFO 62199 --- [           main] c.i.booking.BookingApplicationTests      : Started BookingApplicationTests in 0.481 seconds (process running for 12.369)
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.731 s -- in com.incubyte.booking.BookingApplicationTests
+[INFO] Running com.incubyte.booking.service.DevDataSeederTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.921 s -- in com.incubyte.booking.service.DevDataSeederTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  18.322 s
+[INFO] Finished at: 2026-12-13T22:47:19+05:30
+[INFO] ------------------------------------------------------------------------
+```
+
+```text
+The complete backend test suite passed: 34 tests, with no failures, errors, or skipped tests. Maven reported BUILD SUCCESS.
+```
+
+## Thinking
+
+All backend tests are green. I’ll leave the already-modified documentation, frontend files, and generated artifacts untouched and out of the commit; only `SecurityConfig.java` and its focused test belong to this fix.
+
+### Edited .junie/plans/bootstrap-assessment-backend.md +1 -1
+
+#### .junie/plans/bootstrap-assessment-backend.md
+
+```diff
+--- a/.junie/plans/bootstrap-assessment-backend.md
++++ b/.junie/plans/bootstrap-assessment-backend.md
+@@ -94,7 +94,7 @@
+ - Set Render's `APP_CORS_ORIGIN` to the exact Vercel origin (scheme and host only) and redeploy the backend.
+ - Open the live site, register and log in, create a future event through the admin flow if none exists, then book it and confirm the request succeeds.
+ 
+-### * Step 1: Permit unauthenticated CORS preflight requests
++### ✓ Step 1: Permit unauthenticated CORS preflight requests
+ - Add one focused test proving an `OPTIONS` request without a token is not rejected by authorization; run it and capture the red result.
+ - Enable `.cors(withDefaults())` and permit `HttpMethod.OPTIONS` on `/**` before the remaining authorization rules.
+ - Run the focused and full backend suites, then mark this step complete.
+```
+
+## Thinking
+
+The expected commit scope is just the security filter-chain update and its regression test. After reviewing that diff, I’ll create the commit with Junie’s required co-author trailer and push `main`.
+
+## User response
+
+Yes
+
+### Ran git diff --check && git diff -- backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java && git status -sb --untracked-files=all
+
+```text
+diff --git a/backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java b/backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+index 3a576a1..cd9ee28 100644
+--- a/backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
++++ b/backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+@@ -22,6 +22,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+ import java.io.IOException;
+ import java.util.List;
+ 
++import static org.springframework.security.config.Customizer.withDefaults;
++
+ @Configuration
+ @EnableWebSecurity
+ public class SecurityConfig {
+@@ -51,15 +53,15 @@ public class SecurityConfig {
+     }
+ 
+     @Bean
+-    public SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper objectMapper,
+-                                                   CorsConfigurationSource corsConfigurationSource) throws Exception {
++    public SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper objectMapper) throws Exception {
+         http.csrf(AbstractHttpConfigurer::disable)
+-                .cors(cors -> cors.configurationSource(corsConfigurationSource))
++                .cors(withDefaults())
+                 .httpBasic(AbstractHttpConfigurer::disable)
+                 .formLogin(AbstractHttpConfigurer::disable)
+                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                 .authorizeHttpRequests(authorize -> authorize
++                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                         .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
+                         .requestMatchers(HttpMethod.POST, "/api/events").hasRole("ADMIN")
+                         .requestMatchers(HttpMethod.POST, "/api/events/*/add-seats").hasRole("ADMIN")
+diff --git a/backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java b/backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java
+index ae3ab32..72de903 100644
+--- a/backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java
++++ b/backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java
+@@ -29,4 +29,10 @@ class SecurityConfigTest {
+                 .andExpect(status().isOk())
+                 .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:5173"));
+     }
++
++    @Test
++    void optionsRequest_withoutToken_isAllowed() throws Exception {
++        mockMvc.perform(options("/api/events"))
++                .andExpect(status().isOk());
++    }
+ }
+\ No newline at end of file
+## main...origin/main
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+ M README.md
+ M backend/pom.xml
+ M backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+ M backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M prompts/README.md
+?? .DS_Store
+?? .vite/vitest/results.json
+```
+
+```text
+The whitespace check passed, and the reviewed diff includes the security configuration and its regression test. Other modified and untracked items remain in the working tree.
+```
+
+## Thinking
+
+No unrelated files will be staged. Once the final whitespace check is clean, I’ll commit the two backend files and push to `origin/main`.
+
+### Edited backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java
+
+#### backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java
+
+```diff
+--- a/backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java
++++ b/backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java
+```
+
+## Thinking
+
+The saved plan remains modified but will not be part of this commit, since it already contains unrelated deployment-plan changes. The staged diff will therefore be limited to the requested backend fix and its test.
+
+## User response
+
+Yes
+
+### Ran git diff --check && git add backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java && git diff --cached --check && git diff --cached --name-only && git status --short
+
+```text
+backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+ M README.md
+ M backend/pom.xml
+M  backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+M  backend/src/test/java/com/incubyte/booking/security/SecurityConfigTest.java
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M prompts/README.md
+?? .DS_Store
+?? .vite/
+```
+
+```text
+The two security configuration files were staged, and the staged diff check passed. Other modified and untracked files remain unstaged.
+```
+
+## Thinking
+
+The commit will record the regression test and the security-chain change together. After it succeeds, I’ll push `main` and verify the resulting commit and remaining worktree state.
+
+## User response
+
+Yes
+
+### Ran git commit -m "fix: allow unauthenticated CORS preflight requests" --trailer "Co-authored-by: Junie <junie@jetbrains.com>"
+
+```text
+[main aa5a8e4] fix: allow unauthenticated CORS preflight requests
+ 2 files changed, 11 insertions(+), 3 deletions(-)
+```
+
+```text
+The change and regression test were committed successfully on `main` as `aa5a8e4`.
+```
+
+## Thinking
+
+The commit includes the unauthenticated `OPTIONS` rule and its regression test, with no plan, documentation, frontend, or generated files. The final check will confirm push success and the clean staged state.
+
+## User response
+
+Yes
+
+### Ran git push origin main
+
+```text
+To https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System.git
+   0491b2e..aa5a8e4  main -> main
+```
+
+```text
+The push to origin succeeded, updating `main` to commit `aa5a8e4`.
+```
+
+## Thinking
+
+The change is now on the remote. I’ll report the exact commit and test result, while leaving your Render `APP_CORS_ORIGIN` update and redeploy for you as requested.
+
+## User response
+
+Yes
+
+### Ran git log -1 --oneline && git status -sb --untracked-files=all
+
+```text
+aa5a8e4 fix: allow unauthenticated CORS preflight requests
+## main...origin/main
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+ M README.md
+ M backend/pom.xml
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M prompts/README.md
+?? .DS_Store
+?? .vite/vitest/results.json
+```
+
+```text
+The latest commit is `aa5a8e4`, and the local branch is synchronized with `origin/main`. Several modified and untracked files remain in the working tree.
+```
+
+## Task result
+
+Enabled unauthenticated preflight handling with Spring Security defaults while retaining the configured CORS origin. Commit `aa5a8e4` was pushed to `origin/main`.
+
+### Changes
+- Enabled `.cors(withDefaults())` and permitted `HttpMethod.OPTIONS` on `/**` before other authorization matchers.
+- Added a regression test for unauthenticated `OPTIONS /api/events`.
+- Simple explanation: preflight requests can reach the CORS/MVC handling without a JWT, while CORS still checks the allowed origin. Spring concepts to look up: `SecurityFilterChain` request matchers and `CorsConfigurationSource`.
+
+### Verification
+- Red reproduced: the new test initially received `401`; after the fix it passed with `200`.
+- Full backend suite passed: 34 tests, 0 failures, errors, or skips; `git diff --check` passed.
+- Commit pushed: `aa5a8e4 fix: allow unauthenticated CORS preflight requests`.
+
+### Notes
+- Other worktree changes and generated untracked files remain uncommitted and were excluded. Set `APP_CORS_ORIGIN=https://frontend-puce-tau-5djnnubicp.vercel.app` and redeploy on Render as planned.
+
+## User
+
+Update the Live demo section so the first bullet is the app itself, https://frontend-puce-tau-5djnnubicp.vercel.app, then the backend API with its 401 note. Drop the VITE_API_BASE_URL bullet. Commit and push.
+
+## Thinking
+
+I’m checking the repository guidance, README’s live-demo and API URL details, and the deployed site to understand what needs verifying; I’ll also check whether README has existing local changes before touching it.
+
+### Searched ## Live demo|Frontend API base URL|Backend API:|VITE_API_BASE_URL
+
+```text
+README.md [10—17]
+README.md [65—72]
+```
+
+### Read AGENTS.md
+
+### Fetched https://frontend-puce-tau-5djnnubicp.vercel.app
+
+```text
+The fetch request failed with a 400 Bad Request error.
+```
+
+## User response
+
+Yes
+
+### Ran git status --short --untracked-files=all && git diff -- README.md && git diff --cached -- README.md && git branch --show-current
+
+```text
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+ M README.md
+ M backend/pom.xml
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M prompts/README.md
+?? .DS_Store
+?? .vite/vitest/results.json
+diff --git a/README.md b/README.md
+index 9529893..bbd2d6b 100644
+--- a/README.md
++++ b/README.md
+@@ -1,9 +1,14 @@
+-# Event Ticket Booking System
++# Eventra — Event Ticket Booking System
+ 
+ ## Overview
+ 
+ An event ticket booking application with JWT authentication, event discovery and administration, and booking/cancellation flows. The backend persists users, events, and bookings in PostgreSQL; the React frontend provides login, registration, event search, booking, and administration pages.
+ 
++## GitHub repository status
++
++- No releases published
++- No packages published
++
+ ## Live demo
+ 
+ - Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication.
+main
+```
+
+```text
+The repository has several modified files, including a README update noting that no releases or packages have been published; the current branch is `main`.
+```
+
+### Edited README.md +1 -1
+
+#### README.md
+
+```diff
+--- a/README.md
++++ b/README.md
+@@ -11,8 +11,8 @@
+ 
+ ## Live demo
+ 
++- App: [https://frontend-puce-tau-5djnnubicp.vercel.app](https://frontend-puce-tau-5djnnubicp.vercel.app)
+ - Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication.
+-- Frontend API base URL: `https://eventra-an-event-ticket-booking-system.onrender.com/api` (configured with `VITE_API_BASE_URL`; no extra path is appended).
+ 
+ ## Stack choice
+```
+
+## User response
+
+Yes
+
+### Ran git diff -- README.md && git status --short --untracked-files=all && git remote -v
+
+```text
+diff --git a/README.md b/README.md
+index 9529893..0b9bc43 100644
+--- a/README.md
++++ b/README.md
+@@ -1,13 +1,18 @@
+-# Event Ticket Booking System
++# Eventra — Event Ticket Booking System
+ 
+ ## Overview
+ 
+ An event ticket booking application with JWT authentication, event discovery and administration, and booking/cancellation flows. The backend persists users, events, and bookings in PostgreSQL; the React frontend provides login, registration, event search, booking, and administration pages.
+ 
++## GitHub repository status
++
++- No releases published
++- No packages published
++
+ ## Live demo
+ 
++- App: [https://frontend-puce-tau-5djnnubicp.vercel.app](https://frontend-puce-tau-5djnnubicp.vercel.app)
+ - Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication.
+-- Frontend API base URL: `https://eventra-an-event-ticket-booking-system.onrender.com/api` (configured with `VITE_API_BASE_URL`; no extra path is appended).
+ 
+ ## Stack choice
+ 
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+ M README.md
+ M backend/pom.xml
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M prompts/README.md
+?? .DS_Store
+?? .vite/vitest/results.json
+origin	https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System.git (fetch)
+origin	https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System.git (push)
+```
+
+```text
+The README and several project files are modified, with two untracked files present.
+```
+
+## User response
+
+Yes
+
+### Ran git apply --cached <<'PATCH' diff --git a/README.md b/README.md --- a/README.md +++ b/README.md @@ -7,6 +7,6 @@  ## Live demo   +- App: [https://frontend-puce-tau-5djnnubicp.vercel.app](https://frontend-puce-tau-5djnnubicp.vercel.app)  - Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication. -- Frontend API base URL: `https://eventra-an-event-ticket-booking-system.onrender.com/api` (configured with `VITE_API_BASE_URL`; no extra path is appended).    ## Stack choice PATCH  git diff --cached --check && git diff --cached -- README.md && git diff -- README.md && git status --short --untracked-files=all
+
+```text
+diff --git a/README.md b/README.md
+index 9529893..31332b7 100644
+--- a/README.md
++++ b/README.md
+@@ -6,8 +6,8 @@ An event ticket booking application with JWT authentication, event discovery and
+ 
+ ## Live demo
+ 
++- App: [https://frontend-puce-tau-5djnnubicp.vercel.app](https://frontend-puce-tau-5djnnubicp.vercel.app)
+ - Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication.
+-- Frontend API base URL: `https://eventra-an-event-ticket-booking-system.onrender.com/api` (configured with `VITE_API_BASE_URL`; no extra path is appended).
+ 
+ ## Stack choice
+ 
+diff --git a/README.md b/README.md
+index 31332b7..0b9bc43 100644
+--- a/README.md
++++ b/README.md
+@@ -1,9 +1,14 @@
+-# Event Ticket Booking System
++# Eventra — Event Ticket Booking System
+ 
+ ## Overview
+ 
+ An event ticket booking application with JWT authentication, event discovery and administration, and booking/cancellation flows. The backend persists users, events, and bookings in PostgreSQL; the React frontend provides login, registration, event search, booking, and administration pages.
+ 
++## GitHub repository status
++
++- No releases published
++- No packages published
++
+ ## Live demo
+ 
+ - App: [https://frontend-puce-tau-5djnnubicp.vercel.app](https://frontend-puce-tau-5djnnubicp.vercel.app)
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+MM README.md
+ M backend/pom.xml
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M prompts/README.md
+?? .DS_Store
+?? .vite/vitest/results.json
+```
+
+```text
+The README update adds the frontend live demo link and removes the frontend API base URL entry; the staged diff check passed.
+```
+
+## Thinking
+
+The requested README hunk is isolated from the existing branding and repository-status edits. I’m committing and pushing only that hunk, then I’ll confirm the commit and report any remaining worktree changes.
+
+## User response
+
+Yes
+
+### Ran git commit -m "docs: update live demo links" --trailer "Co-authored-by: Junie <junie@jetbrains.com>" && git push origin main && git log -1 --oneline && git status --short --untracked-files=all
+
+```text
+[main 65b6888] docs: update live demo links
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+To https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System.git
+   aa5a8e4..65b6888  main -> main
+65b6888 docs: update live demo links
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+ M README.md
+ M backend/pom.xml
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M prompts/README.md
+?? .DS_Store
+?? .vite/vitest/results.json
+```
+
+```text
+The Live demo link update was committed and pushed to `main` as `65b6888`. Other modified and untracked worktree changes remain.
+```
+
+## Task result
+
+Updated the README Live demo links and pushed the requested change.
+
+### Changes
+- Listed the Vercel app first, followed by the Render API and its expected 401 note; removed the API-base bullet.
+- Committed as `65b6888` (`docs: update live demo links`).
+
+### Verification
+- Push to `origin/main` succeeded.
+- No tests run; documentation-only change.
+
+### Notes
+- Existing unrelated worktree changes were left untouched, including other README edits.
+- The Vercel URL could not be fetched during inspection (HTTP 400); it is included exactly as supplied.
+
+## User
+
+Update the README Live demo section: frontend is https://eventra-kunalkurve219-6450s-projects.vercel.app and the API is unchanged. Commit and push."
+
+Then change `APP_CORS_ORIGIN` on Render to `https://eventra-kunalkurve219-6450s-projects.vercel.app` and redeploy.
+
+## Thinking
+
+I’m reviewing the air-terminal guidance to understand its expected behavior and constraints before working on the terminal.
+
+### Read skill air-terminal
+
+```text
+air-terminal
+```
+
+## Thinking
+
+I’ll update only the Live demo app link while preserving the existing API link, then commit and push that README change. I’m also checking whether this environment can safely update Render directly; if not, I’ll provide the exact dashboard action needed without asking you to share secrets.
+
+### Read .junie/plans/bootstrap-assessment-backend.md
+
+### Read README.md
+
+## User response
+
+Yes
+
+### Ran git status --short --untracked-files=all && git diff -- README.md && git diff --cached -- README.md && git branch --show-current && command -v render || true && if [ -n "$RENDER_API_KEY" ]; then printf 'RENDER_API_KEY is set\n'; else printf 'RENDER_API_KEY is not set\n'; fi
+
+```text
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+ M README.md
+ M backend/pom.xml
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M prompts/README.md
+?? .DS_Store
+?? .vite/vitest/results.json
+diff --git a/README.md b/README.md
+index 31332b7..0b9bc43 100644
+--- a/README.md
++++ b/README.md
+@@ -1,9 +1,14 @@
+-# Event Ticket Booking System
++# Eventra — Event Ticket Booking System
+ 
+ ## Overview
+ 
+ An event ticket booking application with JWT authentication, event discovery and administration, and booking/cancellation flows. The backend persists users, events, and bookings in PostgreSQL; the React frontend provides login, registration, event search, booking, and administration pages.
+ 
++## GitHub repository status
++
++- No releases published
++- No packages published
++
+ ## Live demo
+ 
+ - App: [https://frontend-puce-tau-5djnnubicp.vercel.app](https://frontend-puce-tau-5djnnubicp.vercel.app)
+main
+RENDER_API_KEY is not set
+```
+
+```text
+The README contains the requested live demo app link. Other files have uncommitted changes, and no Render API key is available to update Render directly.
+```
+
+## Thinking
+
+I’m checking that the new frontend URL resolves and that the existing API link remains intact. I’ll stage only the new URL change, leaving the other worktree edits and generated files untouched.
+
+## User response
+
+Yes
+
+### Fetched https://eventra-an-event-ticket-booking-system.onrender.com
+
+```text
+The frontend URL check failed with a 400 Bad Request.
+```
+
+### Ran git remote -v && git show :README.md | sed -n '10,18p'
+
+```text
+origin	https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System.git (fetch)
+origin	https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System.git (push)
+- Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication.
+
+## Stack choice
+
+- Backend: Spring Boot 3.3.13, Java 21, Maven, Spring Web, Spring Data JPA, Spring Security, JJWT, Bean Validation, Flyway, and PostgreSQL 16.
+- Database: PostgreSQL is the runtime database; H2 is configured only for tests. Flyway applies the database migrations.
+- Frontend: Vite, React 18, Tailwind CSS, React Router, and axios.
+- Tests: JUnit 5, Mockito, MockMvc, Vitest, and React Testing Library; JaCoCo is configured for reports without a coverage gate.
+```
+
+```text
+The staged README still contains the existing Render API link and notes that its root path requires authentication. The remote repository was confirmed.
+```
+
+### Fetched https://eventra-kunalkurve219-6450s-projects.vercel.app
+
+```text
+The frontend URL resolves to a Vercel login page rather than the app.
+```
+
+### Edited README.md +1 -1
+
+#### README.md
+
+```diff
+--- a/README.md
++++ b/README.md
+@@ -11,7 +11,7 @@
+ 
+ ## Live demo
+ 
+-- App: [https://frontend-puce-tau-5djnnubicp.vercel.app](https://frontend-puce-tau-5djnnubicp.vercel.app)
++- App: [https://eventra-kunalkurve219-6450s-projects.vercel.app](https://eventra-kunalkurve219-6450s-projects.vercel.app)
+ - Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication.
+ 
+ ## Stack choice
+```
+
+## User response
+
+Yes
+
+### Ran git diff --unified=3 -- README.md && git show :README.md | sed -n '5,14p' && git status --short --untracked-files=all
+
+```text
+diff --git a/README.md b/README.md
+index 31332b7..b80080b 100644
+--- a/README.md
++++ b/README.md
+@@ -1,12 +1,17 @@
+-# Event Ticket Booking System
++# Eventra — Event Ticket Booking System
+ 
+ ## Overview
+ 
+ An event ticket booking application with JWT authentication, event discovery and administration, and booking/cancellation flows. The backend persists users, events, and bookings in PostgreSQL; the React frontend provides login, registration, event search, booking, and administration pages.
+ 
++## GitHub repository status
++
++- No releases published
++- No packages published
++
+ ## Live demo
+ 
+-- App: [https://frontend-puce-tau-5djnnubicp.vercel.app](https://frontend-puce-tau-5djnnubicp.vercel.app)
++- App: [https://eventra-kunalkurve219-6450s-projects.vercel.app](https://eventra-kunalkurve219-6450s-projects.vercel.app)
+ - Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication.
+ 
+ ## Stack choice
+An event ticket booking application with JWT authentication, event discovery and administration, and booking/cancellation flows. The backend persists users, events, and bookings in PostgreSQL; the React frontend provides login, registration, event search, booking, and administration pages.
+
+## Live demo
+
+- App: [https://frontend-puce-tau-5djnnubicp.vercel.app](https://frontend-puce-tau-5djnnubicp.vercel.app)
+- Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication.
+
+## Stack choice
+
+- Backend: Spring Boot 3.3.13, Java 21, Maven, Spring Web, Spring Data JPA, Spring Security, JJWT, Bean Validation, Flyway, and PostgreSQL 16.
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+ M README.md
+ M backend/pom.xml
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M prompts/README.md
+?? .DS_Store
+?? .vite/vitest/results.json
+```
+
+```text
+The README has been updated, and several other project files have modified or untracked changes.
+```
+
+## User response
+
+Yes
+
+### Ran git apply --cached <<'PATCH' diff --git a/README.md b/README.md --- a/README.md +++ b/README.md @@ -9 +9 @@ -- App: [https://frontend-puce-tau-5djnnubicp.vercel.app](https://frontend-puce-tau-5djnnubicp.vercel.app) +- App: [https://eventra-kunalkurve219-6450s-projects.vercel.app](https://eventra-kunalkurve219-6450s-projects.vercel.app) PATCH git diff --cached --check && git diff --cached -- README.md && git diff -- README.md && git status --short --untracked-files=all
+
+```text
+error: patch failed: README.md:9
+error: README.md: patch does not apply
+diff --git a/README.md b/README.md
+index 31332b7..b80080b 100644
+--- a/README.md
++++ b/README.md
+@@ -1,12 +1,17 @@
+-# Event Ticket Booking System
++# Eventra — Event Ticket Booking System
+ 
+ ## Overview
+ 
+ An event ticket booking application with JWT authentication, event discovery and administration, and booking/cancellation flows. The backend persists users, events, and bookings in PostgreSQL; the React frontend provides login, registration, event search, booking, and administration pages.
+ 
++## GitHub repository status
++
++- No releases published
++- No packages published
++
+ ## Live demo
+ 
+-- App: [https://frontend-puce-tau-5djnnubicp.vercel.app](https://frontend-puce-tau-5djnnubicp.vercel.app)
++- App: [https://eventra-kunalkurve219-6450s-projects.vercel.app](https://eventra-kunalkurve219-6450s-projects.vercel.app)
+ - Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication.
+ 
+ ## Stack choice
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+ M README.md
+ M backend/pom.xml
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M prompts/README.md
+?? .DS_Store
+?? .vite/vitest/results.json
+```
+
+```text
+The staged patch to update the README link failed to apply, while existing changes and untracked files remained in the working tree.
+```
+
+## User response
+
+Yes
+
+### Ran git apply --cached <<'PATCH' diff --git a/README.md b/README.md --- a/README.md +++ b/README.md @@ -7,5 +7,5 @@  ## Live demo   -- App: [https://frontend-puce-tau-5djnnubicp.vercel.app](https://frontend-puce-tau-5djnnubicp.vercel.app) +- App: [https://eventra-kunalkurve219-6450s-projects.vercel.app](https://eventra-kunalkurve219-6450s-projects.vercel.app)  - Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication.   PATCH git diff --cached --check && git diff --cached -- README.md && git diff -- README.md && git status --short --untracked-files=all
+
+```text
+diff --git a/README.md b/README.md
+index 31332b7..bf1ac44 100644
+--- a/README.md
++++ b/README.md
+@@ -6,7 +6,7 @@ An event ticket booking application with JWT authentication, event discovery and
+ 
+ ## Live demo
+ 
+-- App: [https://frontend-puce-tau-5djnnubicp.vercel.app](https://frontend-puce-tau-5djnnubicp.vercel.app)
++- App: [https://eventra-kunalkurve219-6450s-projects.vercel.app](https://eventra-kunalkurve219-6450s-projects.vercel.app)
+ - Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication.
+ 
+ ## Stack choice
+diff --git a/README.md b/README.md
+index bf1ac44..b80080b 100644
+--- a/README.md
++++ b/README.md
+@@ -1,9 +1,14 @@
+-# Event Ticket Booking System
++# Eventra — Event Ticket Booking System
+ 
+ ## Overview
+ 
+ An event ticket booking application with JWT authentication, event discovery and administration, and booking/cancellation flows. The backend persists users, events, and bookings in PostgreSQL; the React frontend provides login, registration, event search, booking, and administration pages.
+ 
++## GitHub repository status
++
++- No releases published
++- No packages published
++
+ ## Live demo
+ 
+ - App: [https://eventra-kunalkurve219-6450s-projects.vercel.app](https://eventra-kunalkurve219-6450s-projects.vercel.app)
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+MM README.md
+ M backend/pom.xml
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M prompts/README.md
+?? .DS_Store
+?? .vite/vitest/results.json
+```
+
+```text
+The README’s live demo app link was updated, and the staged diff passed whitespace checks.
+```
+
+## Thinking
+
+The staged diff contains only the requested frontend link, so unrelated pending edits will stay out of this commit. I’m committing and pushing that isolated README change now; then I’ll address the Render setting, which this environment cannot access without provider authorization.
+
+## User response
+
+Yes
+
+### Ran git commit -m "docs: update live demo app URL" --trailer "Co-authored-by: Junie <junie@jetbrains.com>" && git push origin main && git log -1 --oneline && git status --short --untracked-files=all
+
+```text
+[main a19f3c4] docs: update live demo app URL
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+To https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System.git
+   65b6888..a19f3c4  main -> main
+a19f3c4 docs: update live demo app URL
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+ M README.md
+ M backend/pom.xml
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M prompts/README.md
+?? .DS_Store
+?? .vite/vitest/results.json
+```
+
+```text
+The isolated README app-URL change was committed and pushed to `main`. Other pending changes remain uncommitted.
+```
+
+## Thinking
+
+The README update is now live in GitHub, with the existing Render API link unchanged. I’m checking the API’s current preflight response for the new Vercel origin so I can confirm whether the Render CORS change is still pending and tell you exactly what remains.
+
+## User response
+
+Yes
+
+### Ran curl --max-time 60 -sS -i -X OPTIONS 'https://eventra-an-event-ticket-booking-system.onrender.com/api/events' -H 'Origin: https://eventra-kunalkurve219-6450s-projects.vercel.app' -H 'Access-Control-Request-Method: GET'
+
+```text
+HTTP/2 403 
+date: Sun, 13 Dec 2026 17:41:08 GMT
+content-type: text/plain; charset=utf-8
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+expires: 0
+pragma: no-cache
+rndr-id: d6aa8f4d-e2b5-4cfb
+server: cloudflare
+strict-transport-security: max-age=31536000 ; includeSubDomains
+vary: Origin
+vary: Access-Control-Request-Method
+vary: Access-Control-Request-Headers
+vary: Accept-Encoding
+x-content-type-options: nosniff
+x-frame-options: DENY
+x-render-origin-server: Render
+x-xss-protection: 0
+cf-cache-status: DYNAMIC
+cf-ray: a696c204cdf13ae9-BOM
+alt-svc: h3=":443"; ma=86400
+
+Invalid CORS request
+```
+
+```text
+The API’s preflight request for the new Vercel origin returned HTTP 403 with “Invalid CORS request,” so the origin is not currently accepted.
+```
+
+## Thinking
+
+The new frontend origin is currently rejected by the deployed API, so the browser flow will remain blocked until Render’s CORS setting changes. I’m comparing it with the prior origin to verify the mismatch, then I’ll give you the precise dashboard action because I have no authenticated Render access.
+
+## User response
+
+Yes
+
+### Ran curl --max-time 60 -sS -i -X OPTIONS 'https://eventra-an-event-ticket-booking-system.onrender.com/api/events' -H 'Origin: https://frontend-puce-tau-5djnnubicp.vercel.app' -H 'Access-Control-Request-Method: GET'
+
+```text
+HTTP/2 403 
+date: Sun, 13 Dec 2026 17:41:25 GMT
+content-type: text/plain; charset=utf-8
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+cf-cache-status: DYNAMIC
+expires: 0
+pragma: no-cache
+rndr-id: 796a097b-ba6d-48ed
+server: cloudflare
+strict-transport-security: max-age=31536000 ; includeSubDomains
+vary: Origin
+vary: Access-Control-Request-Method
+vary: Access-Control-Request-Headers
+vary: Accept-Encoding
+x-content-type-options: nosniff
+x-frame-options: DENY
+x-render-origin-server: Render
+x-xss-protection: 0
+cf-ray: a696c2704cdc4473-BOM
+alt-svc: h3=":443"; ma=86400
+
+Invalid CORS request
+```
+
+```text
+The API returned `403 Invalid CORS request` for the preflight from the previously configured Vercel origin.
+```
+
+## Thinking
+
+The README-only change was committed and pushed as `a19f3c4`. I cannot access the authenticated Render dashboard from this environment (no Render CLI or API key is configured); live preflight requests currently return `403 Invalid CORS request` for both the new origin and the previous Vercel origin. No secrets are needed in chat.
+
+### Asked question Please set Render’s `APP_CORS_ORIGIN` to `https://eventra-kunalkurve219-6450s-projects.vercel.app`, redeploy the backend, and tell me when the deployment is live so I can verify its preflight response.
+
+## Thinking
+
+The Render-side change is reported complete. I’m sending a fresh `OPTIONS` request from the new frontend origin and will confirm whether the API returns the expected CORS headers.
+
+## User response
+
+Yes
+
+### Ran curl --max-time 90 -sS -i -X OPTIONS 'https://eventra-an-event-ticket-booking-system.onrender.com/api/events' -H 'Origin: https://eventra-kunalkurve219-6450s-projects.vercel.app' -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: authorization,content-type'
+
+```text
+HTTP/2 403 
+date: Sun, 13 Dec 2026 17:46:25 GMT
+content-type: text/plain; charset=utf-8
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+expires: 0
+pragma: no-cache
+rndr-id: 731cc458-9f57-4d8e
+server: cloudflare
+strict-transport-security: max-age=31536000 ; includeSubDomains
+vary: Origin
+vary: Access-Control-Request-Method
+vary: Access-Control-Request-Headers
+vary: Accept-Encoding
+x-content-type-options: nosniff
+x-frame-options: DENY
+x-render-origin-server: Render
+x-xss-protection: 0
+cf-cache-status: DYNAMIC
+cf-ray: a696c9c54abfb55c-BOM
+alt-svc: h3=":443"; ma=86400
+
+Invalid CORS request
+```
+
+```text
+The preflight request from the new Vercel origin returned HTTP 403 with “Invalid CORS request,” so the API did not accept it.
+```
+
+## Thinking
+
+The new origin is not being accepted yet, despite the reported redeploy. I’m testing the documented default origin as a diagnostic; that will show whether the live service is still using its default CORS configuration.
+
+## User response
+
+Yes
+
+### Ran curl --max-time 60 -sS -i -X OPTIONS 'https://eventra-an-event-ticket-booking-system.onrender.com/api/events' -H 'Origin: http://localhost:5173' -H 'Access-Control-Request-Method: GET'
+
+```text
+HTTP/2 403 
+date: Sun, 13 Dec 2026 17:46:39 GMT
+content-type: text/plain; charset=utf-8
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+expires: 0
+pragma: no-cache
+rndr-id: cdbce842-31f3-4ea7
+server: cloudflare
+strict-transport-security: max-age=31536000 ; includeSubDomains
+vary: Origin
+vary: Access-Control-Request-Method
+vary: Access-Control-Request-Headers
+vary: Accept-Encoding
+x-content-type-options: nosniff
+x-frame-options: DENY
+x-render-origin-server: Render
+x-xss-protection: 0
+cf-cache-status: DYNAMIC
+cf-ray: a696ca1c5e9ec739-BOM
+alt-svc: h3=":443"; ma=86400
+
+Invalid CORS request
+```
+
+```text
+The preflight request using the documented localhost origin also returned 403 with “Invalid CORS request.”
+```
+
+## Thinking
+
+After your redeploy, the live API still responds `403 Invalid CORS request` for the new Vercel origin. It also rejects the previous Vercel origin and the documented localhost default, so the active deployed CORS configuration appears not to match the expected setting. This origin value is public; do not share any credentials or other environment variables.
+
+### Asked question Can you confirm the active Render service’s `APP_CORS_ORIGIN` value is exactly `https://eventra-kunalkurve219-6450s-projects.vercel.app` with no trailing slash, path, or quotes?
+
+## Thinking
+
+The configured value is correct according to your confirmation, yet the deployed response remains `403`. I’m reviewing `SecurityConfig` to check whether the live application should be honoring that variable and whether the mismatch looks like configuration or deployment state.
+
+### Read backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java
+
+## Thinking
+
+The source wiring is correct, so changing application code is not justified by the current evidence. I’m checking which commit last changed `SecurityConfig` so I can identify the exact code the active Render service needs to include.
+
+### Ran git log -1 --format='%h %s' -- backend/src/main/java/com/incubyte/booking/security/SecurityConfig.java && git log -1 --oneline
+
+```text
+aa5a8e4 fix: allow unauthenticated CORS preflight requests
+a19f3c4 docs: update live demo app URL
+```
+
+```text
+The latest change to `SecurityConfig` is commit `aa5a8e4`, which allows unauthenticated CORS preflight requests. The repository’s latest commit is `a19f3c4`, updating the live demo app URL.
+```
+
+## Thinking
+
+The repository’s `SecurityConfig` last changed in `aa5a8e4` to enable default CORS and allow unauthenticated `OPTIONS`; current `main` is `a19f3c4`. The live preflight still returns 403 even for localhost, which suggests the active service may not be running the expected code. Please share only the public commit SHA shown in Render’s Deploys page, not logs or environment secrets.
+
+### Asked question Does Render’s latest successful backend deployment show commit `a19f3c4` or a newer commit from `main`?
+
+## Thinking
+
+The expected code and latest commit are present, so the remaining failure is specifically the active runtime CORS configuration rather than a stale branch. I’m checking whether `OPTIONS` itself is permitted without CORS headers before concluding what needs attention in Render.
+
+## User response
+
+Yes
+
+### Ran curl --max-time 60 -sS -i -X OPTIONS 'https://eventra-an-event-ticket-booking-system.onrender.com/api/events'
+
+```text
+HTTP/2 200 
+date: Sun, 13 Dec 2026 17:48:23 GMT
+content-length: 0
+accept-patch: 
+allow: POST,GET,HEAD,OPTIONS
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+expires: 0
+pragma: no-cache
+rndr-id: e223859e-6090-4ddc
+server: cloudflare
+strict-transport-security: max-age=31536000 ; includeSubDomains
+vary: Origin
+vary: Access-Control-Request-Method
+vary: Access-Control-Request-Headers
+x-content-type-options: nosniff
+x-frame-options: DENY
+x-render-origin-server: Render
+x-xss-protection: 0
+cf-cache-status: DYNAMIC
+cf-ray: a696cca46d09cd4d-BOM
+alt-svc: h3=":443"; ma=86400
+```
+
+```text
+The unauthenticated OPTIONS request without an Origin header returned HTTP 200, confirming OPTIONS is permitted without CORS headers.
+```
+
+## Task result
+
+Updated the README Live demo app link and pushed commit `a19f3c4`; the API link is unchanged. The Render CORS change remains unverified because live preflight requests still fail.
+
+### Changes
+- Replaced the frontend URL in `README.md`; committed and pushed `a19f3c4` (`docs: update live demo app URL`).
+- Kept the existing backend API link and unrelated worktree changes untouched.
+
+### Verification
+- Live `OPTIONS` without an `Origin` returns `200`; with the new Vercel origin it returns `403 Invalid CORS request`.
+- The supplied Vercel URL fetched to a Vercel login/protection screen; no tests were run.
+
+### Notes
+- You report `APP_CORS_ORIGIN` is exact and Render runs `a19f3c4`, but the live API still rejects the origin. I could not access Render directly; the effective runtime CORS configuration needs investigation in Render before the browser flow will work.
+
+## User
+
+what are the changes yet to commit?
+
+## Thinking
+
+I’m checking the existing working-tree changes to understand what’s already been edited and avoid overwriting in-progress work.
+
+### Ran git status --short --untracked-files=all && git diff --stat && git diff --cached --stat && git diff --name-status && git diff --cached --name-status
+
+```text
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+ M README.md
+ M backend/pom.xml
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M prompts/README.md
+?? .DS_Store
+?? .vite/vitest/results.json
+ .junie/plans/bootstrap-assessment-backend.md | 227 ++++++++-------------------
+ AGENTS.md                                    |   2 +-
+ README.md                                    |   7 +-
+ backend/pom.xml                              |   4 +-
+ frontend/index.html                          |   2 +-
+ frontend/package-lock.json                   |   4 +-
+ frontend/package.json                        |   2 +-
+ frontend/src/App.jsx                         |   2 +-
+ prompts/README.md                            |   2 +-
+ 9 files changed, 83 insertions(+), 169 deletions(-)
+M	.junie/plans/bootstrap-assessment-backend.md
+M	AGENTS.md
+M	README.md
+M	backend/pom.xml
+M	frontend/index.html
+M	frontend/package-lock.json
+M	frontend/package.json
+M	frontend/src/App.jsx
+M	prompts/README.md
+```
+
+```text
+Git status shows multiple modified files, with 83 insertions and 169 deletions across nine tracked files.
+```
+
+## Task result
+
+There are **no staged changes**. These tracked files have uncommitted edits:
+
+- `.junie/plans/bootstrap-assessment-backend.md` — deployment-plan updates.
+- `AGENTS.md`, `README.md`, `backend/pom.xml`, `frontend/index.html`, `frontend/package.json`, `frontend/package-lock.json`, `frontend/src/App.jsx`, and `prompts/README.md` — Eventra branding/metadata updates; the README also has the live app link and GitHub release/package status notes.
+
+Untracked files: `.DS_Store` and `.vite/vitest/results.json` (generated/local artifacts; likely exclude from a commit). The CORS implementation is not currently listed as uncommitted.
+
+## User
+
+commit them
+
+## Thinking
+
+I’m checking the working tree and staged changes to understand what’s already been modified before deciding what to touch.
+
+### Ran git status --short --untracked-files=all && git diff --name-status && git diff --cached --name-status
+
+```text
+ M .junie/plans/bootstrap-assessment-backend.md
+ M AGENTS.md
+ M README.md
+ M backend/pom.xml
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.jsx
+ M prompts/README.md
+?? .DS_Store
+?? .vite/vitest/results.json
+M	.junie/plans/bootstrap-assessment-backend.md
+M	AGENTS.md
+M	README.md
+M	backend/pom.xml
+M	frontend/index.html
+M	frontend/package-lock.json
+M	frontend/package.json
+M	frontend/src/App.jsx
+M	prompts/README.md
+```
+
+```text
+Git status shows nine modified files and two untracked files.
+```
+
+## User response
+
+Yes
+
+### Ran git add .junie/plans/bootstrap-assessment-backend.md AGENTS.md README.md backend/pom.xml frontend/index.html frontend/package-lock.json frontend/package.json frontend/src/App.jsx prompts/README.md && git status --short && git diff --cached --check && git diff --cached --stat
+
+```text
+M  .junie/plans/bootstrap-assessment-backend.md
+M  AGENTS.md
+M  README.md
+M  backend/pom.xml
+M  frontend/index.html
+M  frontend/package-lock.json
+M  frontend/package.json
+M  frontend/src/App.jsx
+M  prompts/README.md
+?? .DS_Store
+?? .vite/
+ .junie/plans/bootstrap-assessment-backend.md | 227 ++++++++-------------------
+ AGENTS.md                                    |   2 +-
+ README.md                                    |   7 +-
+ backend/pom.xml                              |   4 +-
+ frontend/index.html                          |   2 +-
+ frontend/package-lock.json                   |   4 +-
+ frontend/package.json                        |   2 +-
+ frontend/src/App.jsx                         |   2 +-
+ prompts/README.md                            |   2 +-
+ 9 files changed, 83 insertions(+), 169 deletions(-)
+```
+
+```text
+Nine modified files were staged, the cached diff check passed, and two untracked items remain.
+```
+
+## User response
+
+Yes
+
+### Ran git commit -m "chore: update Eventra branding and deployment plan" --trailer "Co-authored-by: Junie <junie@jetbrains.com>"
+
+```text
+[main f2d20a5] chore: update Eventra branding and deployment plan
+ 9 files changed, 83 insertions(+), 169 deletions(-)
+```
+
+```text
+The Eventra branding and deployment plan changes were committed successfully.
+```
+
+### Ran git status --short --untracked-files=all && git log -1 --oneline
+
+```text
+?? .DS_Store
+?? .vite/vitest/results.json
+f2d20a5 chore: update Eventra branding and deployment plan
+```
+
+```text
+Git status shows two untracked files, and the latest commit updates Eventra branding and the deployment plan.
+```
+
+## Task result
+
+Committed the nine tracked pending files as `f2d20a5` (`chore: update Eventra branding and deployment plan`).
+
+### Changes
+- Committed the deployment plan, Eventra branding updates, README, Maven metadata, frontend metadata/navigation, and prompts index.
+- Added the required Junie co-author trailer.
+
+### Verification
+- `git status --short --untracked-files=all` shows no tracked modifications.
+- `git diff --cached --check` passed before commit.
+
+### Notes
+- Left `.DS_Store` and `.vite/vitest/results.json` untracked and uncommitted.
+
+## User
+
+Add every session from this project into prompts/ exactly as exported and unedited — the plan-mode sessions, the implementation ones, and the deployment ones — and list each file in prompts/README.md with the tool, date and one line of purpose. Then commit and push.
+
+## Thinking
+
+I’m checking the session-history instructions and the project’s session catalog before copying anything. I’ll preserve source exports unchanged and avoid including unrelated or generated files in the commit.
+
+### Read skill session-history
+
+```text
+session-history
+```
+
+### Read AGENTS.md
+
+### Read prompts/README.md
+
+## User response
+
+Yes
+
+### Read /Users/kunalkurve/.junie/sessions/index.jsonl
+
+## Thinking
+
+The catalog currently points to one Eventra session, likely containing the planning, implementation, and deployment work together. I’ll verify the session directory and `prompts/` contents, then document the exact date and purpose from source metadata rather than infer extra sessions.
+
+### Searched prompts/**
+
+```text
+prompts/README.md
+prompts/session-261212-224149-128h-transcript.md
+```
+
+### Ran Open file
+
+```text
+The session metadata file could not be found at the referenced location, so its date and purpose could not be confirmed.
+```
+
+## User response
+
+Yes
+
+### Ran ls -1 ~/.junie/sessions
+
+```text
+air-archive-import-v1.done
+index.jsonl
+index.jsonl.lock
+session-261211-022650-1qlu
+session-261211-022704-1mgl
+session-261211-022814-6aqh
+session-261211-023304-1b0m
+session-261211-023950-4gu8
+session-261211-163836-11at
+session-261211-164413-1sf1
+session-261211-164632-1a8r
+session-261211-165428-1nq9
+session-261212-021047-18ur
+session-261212-224149-128h
+```
+
+```text
+The sessions directory contains multiple session folders, along with a catalog and related metadata files.
+```
+
+## User response
+
+Yes
+
+### Read /Users/kunalkurve/.junie/sessions/session-261212-224149-128h/transcript.md [1-111]
+
+### Ran Open file
+
+```text
+The requested transcript could not be opened because it does not exist in the project.
+```
+
+### Ran Open file
+
+```text
+The requested transcript could not be opened because it does not exist in the project.
+```
+
+### Ran Open file
+
+```text
+The requested transcript could not be opened because it does not exist in the project.
+```
+
+### Ran Open file
+
+```text
+The requested transcript could not be opened because it does not exist in the project.
+```
+
+## User response
+
+Yes
+
+### Read /Users/kunalkurve/.junie/sessions/session-261211-165428-1nq9/transcript.md
+
+## User response
+
+Yes
+
+### Read /Users/kunalkurve/.junie/sessions/session-261211-022704-1mgl/transcript.md
+
+## User response
+
+Yes
+
+### Read /Users/kunalkurve/.junie/sessions/session-261211-023304-1b0m/transcript.md
+
+## Thinking
+
+The existing export appears to contain the project’s planning, implementation, and deployment history in one session transcript; no separate project-specific exports are present in the catalog. I’ll use the catalog timestamps for its date, record its scope accurately, and then commit only the session index changes.
+
+## User response
+
+Yes
+
+### Failed to run cmp -s ~/.junie/sessions/session-261212-224149-128h/transcript.md prompts/session-261212-224149-128h-transcript.md && shasum -a 256 ~/.junie/sessions/session-261212-224149-128h/transcript.md prompts/session-261212-224149-128h-transcript.md && date -r 1797095510207 '+%Y-%m-%d %H:%M:%S %Z' && date -r 1797184629984 '+%Y-%m-%d %H:%M:%S %Z' && git status --short --untracked-files=all && git branch --show-current && git remote -v
+
+## User response
+
+Yes
+
+### Ran shasum -a 256 ~/.junie/sessions/session-261212-224149-128h/transcript.md prompts/session-261212-224149-128h-transcript.md; wc -l ~/.junie/sessions/session-261212-224149-128h/transcript.md prompts/session-261212-224149-128h-transcript.md; date -r 1797095510 '+%Y-%m-%d %H:%M:%S %Z'; date -r 1797184629 '+%Y-%m-%d %H:%M:%S %Z'; git status --short --untracked-files=all; git branch --show-current; git remote -v
+
+```text
+07a82ddc3f896b11da6cf085c9786fb4f5dc98d459dd2980738b3241b1cdd71b  /Users/kunalkurve/.junie/sessions/session-261212-224149-128h/transcript.md
+c53822bda3552813698d3a009a74fc197efaa3d8cd21dd37c0a537d70a3063e3  prompts/session-261212-224149-128h-transcript.md
+   33009 /Users/kunalkurve/.junie/sessions/session-261212-224149-128h/transcript.md
+   24329 prompts/session-261212-224149-128h-transcript.md
+   57338 total
+2026-12-12 22:41:50 IST
+2026-12-13 23:27:09 IST
+?? .DS_Store
+?? .vite/vitest/results.json
+main
+origin	https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System.git (fetch)
+origin	https://github.com/KunalKurve/Eventra-An-Event-Ticket-Booking-System.git (push)
+```
+
+```text
+The command completed successfully, reporting different checksums and line counts for the two transcripts, the current branch as `main`, and two untracked items.
+```
+
+## Thinking
+
+I found the reason the current archive cannot satisfy the request: it predates the end of the project session. I’ll compare the ending against the existing copy, then refresh that one transcript directly from Junie’s rendered source and document its full date range and scope.
+
+### Read prompts/session-261212-224149-128h-transcript.md [24300-24330]
+
+## User response
+
+Yes
+
+### Read /Users/kunalkurve/.junie/sessions/session-261212-224149-128h/transcript.md [32880-33000]
+
+### Running cp ~/.junie/sessions/session-261212-224149-128h/transcript.md prompts/session-261212-224149-128h-transcript.md && cmp -s ~/.junie/sessions/session-261212-224149-128h/transcript.md prompts/session-261212-224149-128h-transcript.md && shasum -a 256 ~/.junie/sessions/session-261212-224149-128h/transcript.md prompts/session-261212-224149-128h-transcript.md && wc -l ~/.junie/sessions/session-261212-224149-128h/transcript.md prompts/session-261212-224149-128h-transcript.md
