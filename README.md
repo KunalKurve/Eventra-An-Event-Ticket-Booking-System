@@ -27,6 +27,11 @@ cd backend
 
 To start the local PostgreSQL database, run `docker compose up -d` from the repository root. The configured database, username, and password are all `booking`.
 
+On backend startup, a development admin account is created if it does not already exist:
+
+- Email: `admin@booking.test`
+- Password: `Admin@123`
+
 ## Setup (frontend)
 
 Deferred: the `frontend/` scaffold has not been created in this bootstrap pass.

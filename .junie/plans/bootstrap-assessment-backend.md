@@ -17,7 +17,7 @@ Implement the complete backend API described in the assessment PDF, with test-fi
 ### Acceptance Criteria
 - Implement all 11 PDF operations: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/events`, `GET /api/events`, `GET /api/events/search`, `POST /api/events/{id}/book`, `POST /api/bookings/{id}/cancel`, `GET /api/bookings/me`, `PUT /api/events/{id}`, `DELETE /api/events/{id}`, and `POST /api/events/{id}/add-seats`.
 - Registration creates a `USER` with a password hash; login issues a JWT. Protected routes authenticate bearer tokens; only `ADMIN` may create/update/delete events or add seats. Registration must not let clients self-assign the `ADMIN` role.
-- Runtime datasource uses the PostgreSQL service from `docker-compose.yml`; H2 is configured only for tests. Provision the development admin `admin@booking.local` / `BookingAdmin123!` with a stored password hash and document these credentials in the root README.
+- Runtime datasource uses the PostgreSQL service from `docker-compose.yml`; H2 is configured only for tests. Provision the development admin `admin@booking.test` / `Admin@123` with a stored password hash only when the account does not exist, and document these credentials in the root README under backend setup.
 - `Event` has a UUID ID, unique non-null event code, required name/venue/category/date-time/ticket price/available seats/creation timestamp; category is `CONCERT`, `CONFERENCE`, `SPORTS`, or `THEATRE`; price and seats cannot be negative.
 - `Booking` has required user/event references, positive whole-number tickets, non-null total price/booked timestamp/status, and only `CONFIRMED` or `CANCELLED` status. `User` has a UUID ID, unique email, password hash, name, and `USER`/`ADMIN` role.
 - Cover exactly six business rules with one focused test each: (1) event codes stay unique on create and update; (2) ticket quantity is a whole number of at least one; (3) tickets cannot exceed available seats and rejected booking leaves seats unchanged; (4) past events cannot be booked; (5) successful bookings persist user, event, tickets, booking time, status, and a `BigDecimal` price snapshot; (6) only the booking owner can cancel before event start, cancellation happens once, and seats are restored once. The price-snapshot test checks two tickets at `500` produce `1000.00`, two at `499.99` produce `999.98`, and changing the event price later does not change the stored total.
@@ -37,7 +37,7 @@ Implement the complete backend API described in the assessment PDF, with test-fi
 ### Key Decisions
 - Move application code and the context test into `com.incubyte.booking`, with `BookingApplication` as the root so Spring discovers the new components.
 - Use UUID IDs, `EnumType.STRING`, `LocalDateTime`, and `BigDecimal` with explicit `NUMERIC(12,2)` columns. Registration assigns `USER`; admin accounts are provisioned by changing the stored role outside the public registration request.
-- Configure PostgreSQL as the application datasource and H2 only in test resources. Provision the fixed local admin account idempotently using a BCrypt password hash; expose its development credentials only in the root README.
+- Configure PostgreSQL as the application datasource and H2 only in test resources. Provision `admin@booking.test` / `Admin@123` idempotently using a BCrypt password hash; expose these development credentials only in the root README under backend setup.
 - Implement register/login through `AuthController` and `AuthService`; use Spring Security's `SecurityFilterChain` and a JJWT-backed `JwtAuthenticationFilter extends OncePerRequestFilter` for bearer-token authentication. Add the filter with `http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)`. In simple terms, this filter checks the token early on each request so Spring knows who is calling before a protected controller runs. Configure the chain's `AuthenticationEntryPoint` and `AccessDeniedHandler` to return the same error JSON for filter-chain 401/403 responses.
 - Permit register/login without a token; require authentication for the other PDF routes and `ADMIN` for event create/update/delete and add-seats. Controllers obtain the authenticated UUID and pass it as a plain parameter to services; service code has no Spring Security dependency.
 - Keep the PDF routes and methods exactly: auth register/login; events create/list/search/update/delete; booking create, add-seats, current-user list, and cancel. Use the user's specified order, with the current-user bookings route after cancellation and admin update/delete/add-seats last.
@@ -98,15 +98,15 @@ SecurityConfig --> JwtAuthenticationFilter
 
 # Delivery Steps
 
-### * Step 1: Implement registration, login, and JWT request authentication
+### ✓ Step 1: Implement registration, login, and JWT request authentication
 Registration and login issue and validate JWTs, and protected requests reach controllers with an authenticated principal.
 - First add/run the registration test, then implement only registration and stop after its green for the user's commit; repeat that red/green/stop cycle for login.
-- Add `AuthController`, `AuthService`, `JwtService`, the user persistence needed by those operations, `SecurityConfig`, and `JwtAuthenticationFilter` in test-driven increments; provision the documented development admin account with a password hash.
+- Add `AuthController`, `AuthService`, `JwtService`, the user persistence needed by those operations, `SecurityConfig`, and `JwtAuthenticationFilter` in test-driven increments; provision `admin@booking.test` / `Admin@123` with a password hash only if it does not exist, and document the credentials under backend setup in the root README.
 - Insert the filter into the `SecurityFilterChain` with `addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)`; explain simply that it checks the bearer token early on each request and tells Spring the caller's identity.
 - Ensure registration assigns `USER` and does not accept a caller-supplied role; permit register/login without a token and protect the remaining routes.
 - Add only the Flyway modules needed for versioned PostgreSQL schema constraints, with a one-line reason for each dependency.
 
-###   Step 2: Implement event create, list, and search endpoints
+### * Step 2: Implement event create, list, and search endpoints
 Admins can create events, and authenticated users can list upcoming events and search by the PDF's supported criteria.
 - In the requested order, test-first implement `POST /api/events`, `GET /api/events`, then `GET /api/events/search`; for each endpoint, show one red, implement only that contract, show green, and stop for the user's commit.
 - Validate required event fields and return upcoming events from the list endpoint; support name, venue, category, date-range, and price-range search inputs.
