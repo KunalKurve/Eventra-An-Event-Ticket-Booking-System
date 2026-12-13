@@ -1,4 +1,4 @@
-# Project guidelines — Event Ticket Booking System
+# Project guidelines — Eventra
 
 ## Stack
 - Backend: Spring Boot 3.3, Java 21, Maven, Spring Web, Spring Security + JJWT,

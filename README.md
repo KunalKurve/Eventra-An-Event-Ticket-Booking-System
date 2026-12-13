@@ -1,8 +1,13 @@
-# Event Ticket Booking System
+# Eventra — Event Ticket Booking System
 
 ## Overview
 
 An event ticket booking application with JWT authentication, event discovery and administration, and booking/cancellation flows. The backend persists users, events, and bookings in PostgreSQL; the React frontend provides login, registration, event search, booking, and administration pages.
+
+## GitHub repository status
+
+- No releases published
+- No packages published
 
 ## Live demo
 

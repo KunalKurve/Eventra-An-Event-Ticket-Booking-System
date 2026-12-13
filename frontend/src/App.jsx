@@ -15,7 +15,7 @@ function AuthenticatedLayout() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
           <Link className="text-lg font-bold text-slate-900" to="/events">
-            Event Booking
+            Eventra
           </Link>
           <nav className="flex flex-wrap items-center gap-4 text-sm font-medium text-slate-600">
             <Link className="hover:text-indigo-600" to="/events">Events</Link>

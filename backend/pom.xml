@@ -11,8 +11,8 @@
     <groupId>dev.kunal</groupId>
     <artifactId>booking-backend</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>booking-backend</name>
-    <description>Event ticket booking backend assessment scaffold</description>
+    <name>Eventra Backend</name>
+    <description>Eventra event ticket booking backend</description>
     <url/>
     <licenses>
         <license/>
