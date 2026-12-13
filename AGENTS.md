@@ -22,6 +22,8 @@
 9. After each green test, stop and let me commit. Do not continue to the next
    test without me asking.
 10. If you are unsure about a requirement, ask me instead of assuming.
+11. Always run commands from the repository root. Never create or reference a
+    path starting with `backend/` while inside `backend/`.
 
 ## Conventions
 - Packages: com.incubyte.booking.{domain,repository,service,web,security,exception}
