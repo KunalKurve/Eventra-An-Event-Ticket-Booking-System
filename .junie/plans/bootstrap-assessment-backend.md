@@ -162,17 +162,17 @@ Create a Tailwind-styled registration page that submits name, email, and passwor
 - Write one focused registration-page test first, run it red, implement only this page and its registration API call, then run its test and production build and stop for review.
 - Show loading and submission error states; link back to login.
 
-### * Step 11: Add the events grid and filters
+### ✓ Step 11: Add the events grid and filters
 Show upcoming events in a Tailwind grid with search, supported category/date/price filters, and a booking modal that disables booking for sold-out or started events.
-- Write one focused events-page test first, then implement the page and booking modal with loading, empty, and error states; run its test and production build and stop for review.
+- Write one focused events-page test first and run it red; implement the page and booking modal with loading, empty, and error states, then run its targeted green test before proceeding directly to Step 12 without a review pause.
 - Use the existing Axios client and the backend search query parameters; do not change backend code.
 
-###   Step 12: Add My Bookings and cancellation
+### ✓ Step 12: Add My Bookings and cancellation
 Show the authenticated user's bookings and allow cancellation of eligible bookings.
-- Write one focused bookings-page test first, then implement the page and cancellation request with loading, empty, and error states; run its test and production build and stop for review.
+- Write one focused bookings-page test first and run it red; implement the page and cancellation request with loading, empty, and error states, then run its targeted green test before proceeding directly to Step 13 without a review pause.
 - Use the existing Axios client and backend routes; do not change backend code.
 
-###   Step 13: Add admin event-management forms
+### ✓ Step 13: Add admin event-management forms
 Allow administrators to create, update, delete, and add seats to events using the existing backend routes.
-- Write one focused admin-page test first, then implement Tailwind forms with loading, empty, and error states; run its test and production build and stop for review.
+- Write one focused admin-page test first and run it red; implement Tailwind forms with loading, empty, and error states, then run its targeted green test. After all three frontend steps are complete, run the frontend test suite and production build.
 - Use the existing Axios client and backend routes; do not change backend code.
