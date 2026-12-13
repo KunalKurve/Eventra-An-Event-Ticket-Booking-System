@@ -3,6 +3,7 @@ package com.incubyte.booking.repository;
 import com.incubyte.booking.domain.Event;
 import com.incubyte.booking.domain.EventCategory;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -16,6 +17,12 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
     boolean existsByEventCode(String eventCode);
 
     List<Event> findByDateTimeAfter(LocalDateTime dateTime);
+
+    // The affected-row count decides whether seats were reserved, not a prior read.
+    @Modifying
+    @Query("UPDATE Event event SET event.seatsAvailable = event.seatsAvailable - :tickets " +
+            "WHERE event.id = :eventId AND event.seatsAvailable >= :tickets")
+    int reserveSeats(@Param("eventId") UUID eventId, @Param("tickets") int tickets);
 
     @Query("""
             SELECT event FROM Event event

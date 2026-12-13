@@ -100,6 +100,24 @@ class BookingControllerTest {
     }
 
     @Test
+    void book_ticketsExceedingAvailability_returnsBadRequestWithoutChangingSeats() throws Exception {
+        User user = userRepository.saveAndFlush(new User(
+                "Booking User", "booking-" + UUID.randomUUID() + "@example.com", "hashed-password", UserRole.USER));
+        Event event = eventRepository.saveAndFlush(new Event(
+                "BOOK-" + UUID.randomUUID(), "Booking Event", "Booking Hall", EventCategory.CONCERT,
+                LocalDateTime.now().plusDays(1), new BigDecimal("500.00"), 5));
+
+        mockMvc.perform(post("/api/events/{id}/book", event.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtService.generateToken(user))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"tickets\": 6}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Not enough seats available"));
+
+        assertEquals(5, eventRepository.findById(event.getId()).orElseThrow().getSeatsAvailable());
+    }
+
+    @Test
     void unmappedRoute_returnsNotFoundWithStandardErrorJson() throws Exception {
         User user = new User("Test User", "test@example.com", "hashed-password", UserRole.USER);
         ReflectionTestUtils.setField(user, "id", UUID.randomUUID());
