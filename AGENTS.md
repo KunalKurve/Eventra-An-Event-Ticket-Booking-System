@@ -26,6 +26,8 @@
     path starting with `backend/` while inside `backend/`.
 12. After every green test, explain in simple words what the code does and name
     any new Spring concept used, including a concept to look up.
+13. Never start the next test until the explanation for the previous green test
+    has been given.
 
 ## Conventions
 - Packages: com.incubyte.booking.{domain,repository,service,web,security,exception}
