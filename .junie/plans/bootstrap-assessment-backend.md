@@ -13,7 +13,7 @@ Implement the complete backend API described in the assessment PDF, with test-fi
 - Keep business rules in services, database invariants in schema/entity constraints, and request validation/mapping/HTTP status handling in controllers.
 - Retain the single conditional seat-reservation update; use only `CONFIRMED` and `CANCELLED`; add no strategy interfaces, scheduled jobs, or threaded concurrency test.
 - Work under `backend/` and `frontend/`, plus the root `README.md` for the requested development admin credentials; do not commit.
-- Frontend scope now includes login and registration pages, an events grid with search/filters, and My Bookings with cancellation; use Tailwind utility classes and provide loading and empty states.
+- Frontend scope now includes login and registration pages, an events grid with search/filters and a booking modal, My Bookings with cancellation, and admin event-management forms; use Tailwind utility classes and provide loading and empty states on each page.
 
 ### Acceptance Criteria
 - Implement all 11 PDF operations: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/events`, `GET /api/events`, `GET /api/events/search`, `POST /api/events/{id}/book`, `POST /api/bookings/{id}/cancel`, `GET /api/bookings/me`, `PUT /api/events/{id}`, `DELETE /api/events/{id}`, and `POST /api/events/{id}/add-seats`.
@@ -157,17 +157,22 @@ Create a Tailwind-styled login page wired to the existing `AuthContext` login op
 - Write one focused login-page test first, run it red, implement only the login page, then run its test and production build and stop for review.
 - Show a loading state during login and a readable error on failure; link to registration.
 
-### * Step 10: Add the registration page
+### ✓ Step 10: Add the registration page
 Create a Tailwind-styled registration page that submits name, email, and password and then directs the user to login.
 - Write one focused registration-page test first, run it red, implement only this page and its registration API call, then run its test and production build and stop for review.
 - Show loading and submission error states; link back to login.
 
-###   Step 11: Add the events grid and filters
-Show upcoming events in a Tailwind grid with search and supported category/date/price filters.
-- Write one focused events-page test first, then implement the page with loading, empty, and error states; run its test and production build and stop for review.
+### * Step 11: Add the events grid and filters
+Show upcoming events in a Tailwind grid with search, supported category/date/price filters, and a booking modal that disables booking for sold-out or started events.
+- Write one focused events-page test first, then implement the page and booking modal with loading, empty, and error states; run its test and production build and stop for review.
 - Use the existing Axios client and the backend search query parameters; do not change backend code.
 
 ###   Step 12: Add My Bookings and cancellation
 Show the authenticated user's bookings and allow cancellation of eligible bookings.
 - Write one focused bookings-page test first, then implement the page and cancellation request with loading, empty, and error states; run its test and production build and stop for review.
+- Use the existing Axios client and backend routes; do not change backend code.
+
+###   Step 13: Add admin event-management forms
+Allow administrators to create, update, delete, and add seats to events using the existing backend routes.
+- Write one focused admin-page test first, then implement Tailwind forms with loading, empty, and error states; run its test and production build and stop for review.
 - Use the existing Axios client and backend routes; do not change backend code.

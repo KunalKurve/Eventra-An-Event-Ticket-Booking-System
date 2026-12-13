@@ -1,6 +1,7 @@
-import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth/AuthContext.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import RegisterPage from "./pages/RegisterPage.jsx";
 
 export default function App() {
   const { isAuthenticated, logout } = useAuth();
@@ -9,17 +10,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
-        <Route
-          path="/register"
-          element={
-            <main className="mx-auto max-w-3xl p-8">
-              <p className="text-slate-700">Registration page is coming next.</p>
-              <Link className="mt-4 inline-block text-indigo-600" to="/login">
-                Back to sign in
-              </Link>
-            </main>
-          }
-        />
+        <Route path="/register" element={<RegisterPage />} />
         <Route
           path="/"
           element={
