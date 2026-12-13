@@ -17,12 +17,15 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -68,6 +71,32 @@ class BookingControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.tickets").value(2))
                 .andExpect(jsonPath("$.status").value("CONFIRMED"));
+    }
+
+    @Test
+    void book_nonPositiveTickets_returnsBadRequestWithoutChangingSeats() throws Exception {
+        User user = userRepository.saveAndFlush(new User(
+                "Booking User", "booking-" + UUID.randomUUID() + "@example.com", "hashed-password", UserRole.USER));
+        Event event = eventRepository.saveAndFlush(new Event(
+                "BOOK-" + UUID.randomUUID(), "Booking Event", "Booking Hall", EventCategory.CONCERT,
+                LocalDateTime.now().plusDays(1), new BigDecimal("500.00"), 10));
+        String authorization = "Bearer " + jwtService.generateToken(user);
+
+        MvcResult zeroTickets = mockMvc.perform(post("/api/events/{id}/book", event.getId())
+                        .header(HttpHeaders.AUTHORIZATION, authorization)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"tickets\": 0}"))
+                .andReturn();
+        MvcResult negativeTickets = mockMvc.perform(post("/api/events/{id}/book", event.getId())
+                        .header(HttpHeaders.AUTHORIZATION, authorization)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"tickets\": -1}"))
+                .andReturn();
+
+        assertAll(
+                () -> assertEquals(400, zeroTickets.getResponse().getStatus()),
+                () -> assertEquals(400, negativeTickets.getResponse().getStatus()),
+                () -> assertEquals(10, eventRepository.findById(event.getId()).orElseThrow().getSeatsAvailable()));
     }
 
     @Test
