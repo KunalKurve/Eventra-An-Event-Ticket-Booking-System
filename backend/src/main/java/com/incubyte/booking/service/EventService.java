@@ -43,7 +43,7 @@ public class EventService {
     }
 
     @Transactional(readOnly = true)
-    public List<Event> searchByName(String name) {
-        return eventRepository.findByDateTimeAfterAndNameContainingIgnoreCase(LocalDateTime.now(), name);
+    public List<Event> search(String name, String venue) {
+        return eventRepository.searchUpcomingByNameAndVenue(LocalDateTime.now(), name, venue);
     }
 }

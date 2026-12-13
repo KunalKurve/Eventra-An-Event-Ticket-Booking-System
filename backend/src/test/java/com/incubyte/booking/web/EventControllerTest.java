@@ -119,6 +119,24 @@ class EventControllerTest {
                 .andExpect(jsonPath("$[0].name", is("Jazz Night")));
     }
 
+    @Test
+    void searchEvents_byVenue_returnsMatchingEvents() throws Exception {
+        eventRepository.deleteAll();
+        eventRepository.saveAndFlush(new Event(
+                "JAZZ-002", "Jazz Night", "Blue Hall", EventCategory.CONCERT,
+                LocalDateTime.now().plusDays(1), new BigDecimal("40.00"), 50));
+        eventRepository.saveAndFlush(new Event(
+                "ROCK-002", "Rock Night", "Red Hall", EventCategory.CONCERT,
+                LocalDateTime.now().plusDays(2), new BigDecimal("60.00"), 75));
+
+        mockMvc.perform(get("/api/events/search")
+                        .queryParam("venue", "Blue Hall")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenFor(UserRole.USER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].name", is("Jazz Night")));
+    }
+
     private String tokenFor(UserRole role) {
         User user = new User("Test User", "test-" + role + "@example.com", "hashed-password", role);
         ReflectionTestUtils.setField(user, "id", UUID.randomUUID());

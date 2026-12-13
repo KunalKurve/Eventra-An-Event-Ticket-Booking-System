@@ -38,8 +38,10 @@ public class EventController {
     }
 
     @GetMapping("/search")
-    public List<EventResponse> search(@RequestParam String name) {
-        return eventService.searchByName(name).stream()
+    public List<EventResponse> search(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String venue) {
+        return eventService.search(name, venue).stream()
                 .map(EventResponse::from)
                 .toList();
     }
