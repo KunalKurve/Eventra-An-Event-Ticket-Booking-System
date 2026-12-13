@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
@@ -47,6 +48,9 @@ class BookingControllerTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void getCurrentUserBookings_withoutToken_returnsUnauthorized() throws Exception {
@@ -115,6 +119,31 @@ class BookingControllerTest {
                 .andExpect(jsonPath("$.message").value("Not enough seats available"));
 
         assertEquals(5, eventRepository.findById(event.getId()).orElseThrow().getSeatsAvailable());
+    }
+
+    @Test
+    void book_pastEvent_returnsBadRequest() throws Exception {
+        User user = userRepository.saveAndFlush(new User(
+                "Booking User", "booking-" + UUID.randomUUID() + "@example.com", "hashed-password", UserRole.USER));
+        UUID eventId = UUID.randomUUID();
+        LocalDateTime pastDateTime = LocalDateTime.now().minusDays(1);
+        jdbcTemplate.update("""
+                        INSERT INTO events (id, event_code, name, venue, category, date_time, ticket_price,
+                                            seats_available, created_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                eventId, "PAST-" + UUID.randomUUID(), "Past Event", "Past Hall", "CONCERT", pastDateTime,
+                new BigDecimal("500.00"), 5, LocalDateTime.now().minusDays(2));
+
+        mockMvc.perform(post("/api/events/{id}/book", eventId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtService.generateToken(user))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"tickets\": 1}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Past events cannot be booked"));
+
+        assertEquals(5, jdbcTemplate.queryForObject(
+                "SELECT seats_available FROM events WHERE id = ?", Integer.class, eventId));
     }
 
     @Test
