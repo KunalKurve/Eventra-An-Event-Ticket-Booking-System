@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -58,6 +59,11 @@ public class BookingService {
                 .multiply(BigDecimal.valueOf(tickets))
                 .setScale(2, RoundingMode.HALF_UP);
         return bookingRepository.save(new Booking(user, event, tickets, totalPrice, BookingStatus.CONFIRMED));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Booking> findByUserId(UUID userId) {
+        return bookingRepository.findByUser_Id(userId);
     }
 
     @Transactional

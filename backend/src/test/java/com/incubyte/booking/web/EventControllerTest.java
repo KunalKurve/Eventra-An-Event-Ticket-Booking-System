@@ -28,6 +28,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -77,6 +78,39 @@ class EventControllerTest {
                                 .content(EVENT_REQUEST))
                         .andExpect(status().isCreated())
         );
+    }
+
+    @Test
+    void updateEvent_adminUpdatesEvent() throws Exception {
+        Event event = eventRepository.saveAndFlush(new Event(
+                "UPDATE-" + UUID.randomUUID(), "Old Event", "Old Hall", EventCategory.CONCERT,
+                LocalDateTime.now().plusDays(1), new BigDecimal("100.00"), 10));
+        String updatedCode = "UPDATED-" + UUID.randomUUID();
+        LocalDateTime updatedDateTime = LocalDateTime.now().plusDays(3).withNano(0);
+        String request = """
+                {
+                  "eventCode": "%s",
+                  "name": "Updated Event",
+                  "venue": "Updated Hall",
+                  "category": "SPORTS",
+                  "dateTime": "%s",
+                  "ticketPrice": 750.25,
+                  "seatsAvailable": 25
+                }
+                """.formatted(updatedCode, updatedDateTime);
+
+        mockMvc.perform(put("/api/events/{id}", event.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenFor(UserRole.ADMIN))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id", is(event.getId().toString())))
+                .andExpect(jsonPath("$.eventCode", is(updatedCode)))
+                .andExpect(jsonPath("$.name", is("Updated Event")))
+                .andExpect(jsonPath("$.venue", is("Updated Hall")))
+                .andExpect(jsonPath("$.category", is("SPORTS")))
+                .andExpect(jsonPath("$.ticketPrice", is(750.25)))
+                .andExpect(jsonPath("$.seatsAvailable", is(25)));
     }
 
     @Test

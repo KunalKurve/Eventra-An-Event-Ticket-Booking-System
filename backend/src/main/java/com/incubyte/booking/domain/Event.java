@@ -119,6 +119,17 @@ public class Event {
         return seatsAvailable;
     }
 
+    public void update(String eventCode, String name, String venue, EventCategory category, LocalDateTime dateTime,
+                       BigDecimal ticketPrice, int seatsAvailable) {
+        this.eventCode = eventCode;
+        this.name = name;
+        this.venue = venue;
+        this.category = category;
+        this.dateTime = dateTime;
+        this.ticketPrice = ticketPrice;
+        this.seatsAvailable = seatsAvailable;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }

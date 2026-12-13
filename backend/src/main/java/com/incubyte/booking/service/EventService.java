@@ -12,6 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class EventService {
@@ -29,6 +31,25 @@ public class EventService {
         }
 
         Event event = new Event(
+                request.eventCode(),
+                request.name(),
+                request.venue(),
+                request.category(),
+                request.dateTime(),
+                request.ticketPrice(),
+                request.seatsAvailable());
+        return eventRepository.save(event);
+    }
+
+    @Transactional
+    public Event update(UUID id, EventRequest request) {
+        Optional<Event> eventResult = eventRepository.findById(id);
+        if (eventResult.isEmpty()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Event not found");
+        }
+
+        Event event = eventResult.get();
+        event.update(
                 request.eventCode(),
                 request.name(),
                 request.venue(),

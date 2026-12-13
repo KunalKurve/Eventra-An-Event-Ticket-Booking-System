@@ -127,13 +127,13 @@ A user can cancel only their own booking before the event starts, and the confir
 - Use `BookingRepository.markCancelled` conditional on `CONFIRMED`; zero affected rows rejects a repeat cancellation, and restore seats in the same transaction.
 - Return HTTP 403 for another user's booking and a readable client error for an already-cancelled or not-yet-eligible booking.
 
-### * Step 5: Implement the current-user bookings endpoint
+### ✓ Step 5: Implement the current-user bookings endpoint
 An authenticated user can retrieve only their own bookings through `GET /api/bookings/me`.
 - Add and run the endpoint test before implementation; verify it returns the caller's booking records and excludes another user's bookings.
 - Extract the UUID from the authenticated principal in the controller and pass it as a plain `UUID userId` to the service.
 - Stop after the targeted test passes for the user's commit.
 
-###   Step 6: Implement admin event update and delete
+### * Step 6: Implement admin event update and delete
 Admins can update and delete events, with event-code uniqueness preserved on updates and bookings protected from accidental history loss.
 - Test-first implement `PUT /api/events/{id}` and then `DELETE /api/events/{id}`, one endpoint red/green cycle at a time, stopping for the user's commit after each green.
 - Add the single designated event-code uniqueness-rule test after update is available; cover duplicate codes on both create and update, use an update pre-check that excludes the current event, retain the DB unique constraint as authority, and map conflicts to a human-readable error.
