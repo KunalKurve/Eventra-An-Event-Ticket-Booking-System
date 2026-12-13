@@ -16,6 +16,8 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
 
     boolean existsByEventCode(String eventCode);
 
+    boolean existsByEventCodeAndIdNot(String eventCode, UUID id);
+
     List<Event> findByDateTimeAfter(LocalDateTime dateTime);
 
     // The affected-row count decides whether seats were reserved, not a prior read.

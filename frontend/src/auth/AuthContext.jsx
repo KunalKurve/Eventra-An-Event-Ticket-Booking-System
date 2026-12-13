@@ -4,6 +4,29 @@ import { authReducer, initialAuthState } from "./authReducer.js";
 
 const AuthContext = createContext(null);
 
+function getRoleFromToken(token) {
+  if (!token) {
+    return null;
+  }
+
+  try {
+    const tokenParts = token.split(".");
+    if (tokenParts.length !== 3) {
+      return null;
+    }
+
+    let payload = tokenParts[1].replace(/-/g, "+").replace(/_/g, "/");
+    while (payload.length % 4 !== 0) {
+      payload += "=";
+    }
+
+    const claims = JSON.parse(atob(payload));
+    return claims.role || null;
+  } catch {
+    return null;
+  }
+}
+
 export function AuthProvider({ children }) {
   const [state, dispatch] = useReducer(authReducer, initialAuthState, () => {
     const token = localStorage.getItem(TOKEN_STORAGE_KEY);
@@ -29,6 +52,7 @@ export function AuthProvider({ children }) {
   const value = {
     token: state.token,
     isAuthenticated: state.isAuthenticated,
+    role: getRoleFromToken(state.token),
     login,
     logout,
   };

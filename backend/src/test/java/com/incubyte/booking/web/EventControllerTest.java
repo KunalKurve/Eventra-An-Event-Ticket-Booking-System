@@ -24,9 +24,12 @@ import java.sql.Timestamp;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -114,8 +117,91 @@ class EventControllerTest {
     }
 
     @Test
+    void updateEvent_duplicateEventCode_returnsConflictWithoutChangingEventCode() throws Exception {
+        String duplicateCode = "DUPLICATE-" + UUID.randomUUID();
+        Event existingEvent = eventRepository.saveAndFlush(new Event(
+                duplicateCode, "Existing Event", "Existing Hall", EventCategory.CONCERT,
+                LocalDateTime.now().plusDays(1), new BigDecimal("100.00"), 10));
+        String originalEventCode = "UPDATE-" + UUID.randomUUID();
+        Event eventToUpdate = eventRepository.saveAndFlush(new Event(
+                originalEventCode, "Update Event", "Update Hall", EventCategory.CONCERT,
+                LocalDateTime.now().plusDays(2), new BigDecimal("200.00"), 20));
+        String request = """
+                {
+                  "eventCode": "%s",
+                  "name": "Replacement Event",
+                  "venue": "Replacement Hall",
+                  "category": "SPORTS",
+                  "dateTime": "2099-06-01T19:00:00",
+                  "ticketPrice": 300.00,
+                  "seatsAvailable": 30
+                }
+                """.formatted(duplicateCode);
+        String adminToken = tokenFor(UserRole.ADMIN);
+
+        mockMvc.perform(post("/api/events")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Event code is already in use"));
+
+        mockMvc.perform(put("/api/events/{id}", eventToUpdate.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Event code is already in use"));
+
+        assertEquals(originalEventCode, jdbcTemplate.queryForObject(
+                "SELECT event_code FROM events WHERE id = ?", String.class, eventToUpdate.getId()));
+        assertEquals(duplicateCode, jdbcTemplate.queryForObject(
+                "SELECT event_code FROM events WHERE id = ?", String.class, existingEvent.getId()));
+    }
+
+    @Test
+    void deleteEvent_adminDeletesEvent() throws Exception {
+        Event event = eventRepository.saveAndFlush(new Event(
+                "DELETE-" + UUID.randomUUID(), "Delete Event", "Delete Hall", EventCategory.CONCERT,
+                LocalDateTime.now().plusDays(1), new BigDecimal("100.00"), 10));
+
+        mockMvc.perform(delete("/api/events/{id}", event.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenFor(UserRole.ADMIN)))
+                .andExpect(status().isNoContent());
+
+        assertFalse(eventRepository.existsById(event.getId()));
+    }
+
+    @Test
+    void addSeats_userForbidden_adminAddsRequestedSeats() throws Exception {
+        Event event = eventRepository.saveAndFlush(new Event(
+                "SEATS-" + UUID.randomUUID(), "Seats Event", "Seats Hall", EventCategory.CONCERT,
+                LocalDateTime.now().plusDays(1), new BigDecimal("100.00"), 10));
+        String request = "{\"seats\": 5}";
+
+        mockMvc.perform(post("/api/events/{id}/add-seats", event.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenFor(UserRole.USER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isForbidden());
+
+        assertEquals(10, jdbcTemplate.queryForObject(
+                "SELECT seats_available FROM events WHERE id = ?", Integer.class, event.getId()));
+
+        mockMvc.perform(post("/api/events/{id}/add-seats", event.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenFor(UserRole.ADMIN))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.seatsAvailable", is(15)));
+
+        assertEquals(15, jdbcTemplate.queryForObject(
+                "SELECT seats_available FROM events WHERE id = ?", Integer.class, event.getId()));
+    }
+
+    @Test
     void listEvents_returnsOnlyFutureEvents() throws Exception {
-        eventRepository.deleteAll();
+        clearBookingsAndEvents();
         jdbcTemplate.update("""
                         INSERT INTO events (id, event_code, name, venue, category, date_time,
                                             ticket_price, seats_available, created_at)
@@ -137,7 +223,7 @@ class EventControllerTest {
 
     @Test
     void searchEvents_byName_returnsMatchingEvents() throws Exception {
-        eventRepository.deleteAll();
+        clearBookingsAndEvents();
         eventRepository.saveAndFlush(new Event(
                 "JAZZ-001", "Jazz Night", "Blue Hall", EventCategory.CONCERT,
                 LocalDateTime.now().plusDays(1), new BigDecimal("40.00"), 50));
@@ -155,7 +241,7 @@ class EventControllerTest {
 
     @Test
     void searchEvents_byVenue_returnsMatchingEvents() throws Exception {
-        eventRepository.deleteAll();
+        clearBookingsAndEvents();
         eventRepository.saveAndFlush(new Event(
                 "JAZZ-002", "Jazz Night", "Blue Hall", EventCategory.CONCERT,
                 LocalDateTime.now().plusDays(1), new BigDecimal("40.00"), 50));
@@ -173,7 +259,7 @@ class EventControllerTest {
 
     @Test
     void searchEvents_byCategoryDateAndPriceRange_returnsMatchingEvents() throws Exception {
-        eventRepository.deleteAll();
+        clearBookingsAndEvents();
         LocalDateTime now = LocalDateTime.now().withNano(0);
         LocalDateTime start = now.plusDays(2);
         LocalDateTime end = now.plusDays(8);
@@ -212,5 +298,10 @@ class EventControllerTest {
         User user = new User("Test User", "test-" + role + "@example.com", "hashed-password", role);
         ReflectionTestUtils.setField(user, "id", UUID.randomUUID());
         return jwtService.generateToken(user);
+    }
+
+    private void clearBookingsAndEvents() {
+        jdbcTemplate.update("DELETE FROM bookings");
+        eventRepository.deleteAll();
     }
 }

@@ -14,10 +14,12 @@ Implement the complete backend API described in the assessment PDF, with test-fi
 - Retain the single conditional seat-reservation update; use only `CONFIRMED` and `CANCELLED`; add no strategy interfaces, scheduled jobs, or threaded concurrency test.
 - Work under `backend/` and `frontend/`, plus the root `README.md` for the requested development admin credentials; do not commit.
 - Frontend scope now includes login and registration pages, an events grid with search/filters and a booking modal, My Bookings with cancellation, and admin event-management forms; use Tailwind utility classes and provide loading and empty states on each page.
+- Frontend authorization hides the admin navigation link for non-`ADMIN` users and renders a not-authorized page when they open `/admin` directly.
 
 ### Acceptance Criteria
 - Implement all 11 PDF operations: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/events`, `GET /api/events`, `GET /api/events/search`, `POST /api/events/{id}/book`, `POST /api/bookings/{id}/cancel`, `GET /api/bookings/me`, `PUT /api/events/{id}`, `DELETE /api/events/{id}`, and `POST /api/events/{id}/add-seats`.
 - Registration creates a `USER` with a password hash; login issues a JWT. Protected routes authenticate bearer tokens; only `ADMIN` may create/update/delete events or add seats. Registration must not let clients self-assign the `ADMIN` role.
+- The frontend shows the admin navigation link and admin page only to `ADMIN`; authenticated non-admin users opening `/admin` directly see a not-authorized page.
 - Runtime datasource uses the PostgreSQL service from `docker-compose.yml`; H2 is configured only for tests. Provision the development admin `admin@booking.test` / `Admin@123` with a stored password hash only when the account does not exist, and document these credentials in the root README under backend setup.
 - `Event` has a UUID ID, unique non-null event code, required name/venue/category/date-time/ticket price/available seats/creation timestamp; category is `CONCERT`, `CONFERENCE`, `SPORTS`, or `THEATRE`; price and seats cannot be negative.
 - `Booking` has required user/event references, positive whole-number tickets, non-null total price/booked timestamp/status, and only `CONFIRMED` or `CANCELLED` status. `User` has a UUID ID, unique email, password hash, name, and `USER`/`ADMIN` role.
@@ -176,3 +178,8 @@ Show the authenticated user's bookings and allow cancellation of eligible bookin
 Allow administrators to create, update, delete, and add seats to events using the existing backend routes.
 - Write one focused admin-page test first and run it red; implement Tailwind forms with loading, empty, and error states, then run its targeted green test. After all three frontend steps are complete, run the frontend test suite and production build.
 - Use the existing Axios client and backend routes; do not change backend code.
+
+### ✓ Step 14: Guard frontend admin navigation and route
+Only users with the `ADMIN` role see the admin navigation link or admin page; a non-admin visiting `/admin` directly sees a not-authorized page.
+- Add one focused frontend test for hidden navigation and direct-route denial, run it red, implement the smallest role-aware auth and route changes, then run it green.
+- Keep the check in the frontend for user experience; backend authorization remains authoritative.

@@ -49,6 +49,10 @@ public class EventService {
         }
 
         Event event = eventResult.get();
+        if (eventRepository.existsByEventCodeAndIdNot(request.eventCode(), id)) {
+            throw new ApiException(HttpStatus.CONFLICT, "Event code is already in use");
+        }
+
         event.update(
                 request.eventCode(),
                 request.name(),
@@ -58,6 +62,30 @@ public class EventService {
                 request.ticketPrice(),
                 request.seatsAvailable());
         return eventRepository.save(event);
+    }
+
+    @Transactional
+    public void delete(UUID id) {
+        Optional<Event> eventResult = eventRepository.findById(id);
+        if (eventResult.isEmpty()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Event not found");
+        }
+
+        eventRepository.delete(eventResult.get());
+    }
+
+    @Transactional
+    public Event addSeats(UUID id, int seats) {
+        int updatedRows = eventRepository.addSeats(id, seats);
+        if (updatedRows == 0) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Event not found");
+        }
+
+        Optional<Event> eventResult = eventRepository.findById(id);
+        if (eventResult.isEmpty()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Event not found");
+        }
+        return eventResult.get();
     }
 
     @Transactional(readOnly = true)

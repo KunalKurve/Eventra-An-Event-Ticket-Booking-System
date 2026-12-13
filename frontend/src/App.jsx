@@ -5,9 +5,10 @@ import RegisterPage from "./pages/RegisterPage.jsx";
 import EventsPage from "./pages/EventsPage.jsx";
 import BookingsPage from "./pages/BookingsPage.jsx";
 import AdminEventsPage from "./pages/AdminEventsPage.jsx";
+import NotAuthorizedPage from "./pages/NotAuthorizedPage.jsx";
 
 function AuthenticatedLayout() {
-  const { logout } = useAuth();
+  const { logout, role } = useAuth();
 
   return (
     <div className="min-h-screen bg-slate-100">
@@ -19,7 +20,7 @@ function AuthenticatedLayout() {
           <nav className="flex flex-wrap items-center gap-4 text-sm font-medium text-slate-600">
             <Link className="hover:text-indigo-600" to="/events">Events</Link>
             <Link className="hover:text-indigo-600" to="/bookings">My Bookings</Link>
-            <Link className="hover:text-indigo-600" to="/admin">Admin</Link>
+            {role === "ADMIN" && <Link className="hover:text-indigo-600" to="/admin">Admin</Link>}
             <button className="text-slate-900 hover:text-indigo-600" onClick={logout} type="button">
               Log out
             </button>
@@ -32,7 +33,7 @@ function AuthenticatedLayout() {
 }
 
 export default function App() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, role } = useAuth();
 
   return (
     <BrowserRouter>
@@ -46,7 +47,10 @@ export default function App() {
           <Route index element={<Navigate replace to="/events" />} />
           <Route path="events" element={<EventsPage />} />
           <Route path="bookings" element={<BookingsPage />} />
-          <Route path="admin" element={<AdminEventsPage />} />
+          <Route
+            path="admin"
+            element={role === "ADMIN" ? <AdminEventsPage /> : <NotAuthorizedPage />}
+          />
         </Route>
         <Route path="*" element={<Navigate replace to={isAuthenticated ? "/events" : "/login"} />} />
       </Routes>
