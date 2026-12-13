@@ -1,8 +1,12 @@
 package com.incubyte.booking.web;
 
 import com.incubyte.booking.BookingApplication;
+import com.incubyte.booking.domain.Event;
+import com.incubyte.booking.domain.EventCategory;
 import com.incubyte.booking.domain.User;
 import com.incubyte.booking.domain.UserRole;
+import com.incubyte.booking.repository.EventRepository;
+import com.incubyte.booking.repository.UserRepository;
 import com.incubyte.booking.security.JwtService;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -10,13 +14,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -31,10 +39,35 @@ class BookingControllerTest {
     @Autowired
     private JwtService jwtService;
 
+    @Autowired
+    private EventRepository eventRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
     @Test
     void getCurrentUserBookings_withoutToken_returnsUnauthorized() throws Exception {
         mockMvc.perform(get("/api/bookings/me"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void book_validRequest_returnsCreatedConfirmedBooking() throws Exception {
+        User user = userRepository.saveAndFlush(new User(
+                "Booking User", "booking-" + UUID.randomUUID() + "@example.com", "hashed-password", UserRole.USER));
+        Event event = eventRepository.saveAndFlush(new Event(
+                "BOOK-" + UUID.randomUUID(), "Booking Event", "Booking Hall", EventCategory.CONCERT,
+                LocalDateTime.now().plusDays(1), new BigDecimal("500.00"), 10));
+
+        mockMvc.perform(post("/api/events/{id}/book", event.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtService.generateToken(user))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"tickets": 2}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.tickets").value(2))
+                .andExpect(jsonPath("$.status").value("CONFIRMED"));
     }
 
     @Test
