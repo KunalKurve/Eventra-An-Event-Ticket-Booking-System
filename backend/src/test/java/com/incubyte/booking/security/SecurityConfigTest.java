@@ -29,4 +29,10 @@ class SecurityConfigTest {
                 .andExpect(status().isOk())
                 .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:5173"));
     }
+
+    @Test
+    void optionsRequest_withoutToken_isAllowed() throws Exception {
+        mockMvc.perform(options("/api/events"))
+                .andExpect(status().isOk());
+    }
 }
