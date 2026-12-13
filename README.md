@@ -4,6 +4,11 @@
 
 An event ticket booking application with JWT authentication, event discovery and administration, and booking/cancellation flows. The backend persists users, events, and bookings in PostgreSQL; the React frontend provides login, registration, event search, booking, and administration pages.
 
+## Live demo
+
+- Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication.
+- Frontend API base URL: `https://eventra-an-event-ticket-booking-system.onrender.com/api` (configured with `VITE_API_BASE_URL`; no extra path is appended).
+
 ## Stack choice
 
 - Backend: Spring Boot 3.3.13, Java 21, Maven, Spring Web, Spring Data JPA, Spring Security, JJWT, Bean Validation, Flyway, and PostgreSQL 16.
