@@ -137,6 +137,43 @@ class EventControllerTest {
                 .andExpect(jsonPath("$[0].name", is("Jazz Night")));
     }
 
+    @Test
+    void searchEvents_byCategoryDateAndPriceRange_returnsMatchingEvents() throws Exception {
+        eventRepository.deleteAll();
+        LocalDateTime now = LocalDateTime.now().withNano(0);
+        LocalDateTime start = now.plusDays(2);
+        LocalDateTime end = now.plusDays(8);
+        eventRepository.saveAndFlush(new Event(
+                "THEATRE-001", "In Range", "Main Hall", EventCategory.THEATRE,
+                now.plusDays(5), new BigDecimal("75.00"), 50));
+        eventRepository.saveAndFlush(new Event(
+                "CONCERT-001", "Wrong Category", "Main Hall", EventCategory.CONCERT,
+                now.plusDays(5), new BigDecimal("75.00"), 50));
+        eventRepository.saveAndFlush(new Event(
+                "THEATRE-002", "Too Early", "Main Hall", EventCategory.THEATRE,
+                now.plusDays(1), new BigDecimal("75.00"), 50));
+        eventRepository.saveAndFlush(new Event(
+                "THEATRE-003", "Too Late", "Main Hall", EventCategory.THEATRE,
+                now.plusDays(10), new BigDecimal("75.00"), 50));
+        eventRepository.saveAndFlush(new Event(
+                "THEATRE-004", "Too Cheap", "Main Hall", EventCategory.THEATRE,
+                now.plusDays(5), new BigDecimal("25.00"), 50));
+        eventRepository.saveAndFlush(new Event(
+                "THEATRE-005", "Too Expensive", "Main Hall", EventCategory.THEATRE,
+                now.plusDays(5), new BigDecimal("125.00"), 50));
+
+        mockMvc.perform(get("/api/events/search")
+                        .queryParam("category", "THEATRE")
+                        .queryParam("startDateTime", start.toString())
+                        .queryParam("endDateTime", end.toString())
+                        .queryParam("minPrice", "50.00")
+                        .queryParam("maxPrice", "100.00")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenFor(UserRole.USER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].name", is("In Range")));
+    }
+
     private String tokenFor(UserRole role) {
         User user = new User("Test User", "test-" + role + "@example.com", "hashed-password", role);
         ReflectionTestUtils.setField(user, "id", UUID.randomUUID());

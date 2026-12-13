@@ -1,6 +1,7 @@
 package com.incubyte.booking.web;
 
 import com.incubyte.booking.domain.Event;
+import com.incubyte.booking.domain.EventCategory;
 import com.incubyte.booking.service.EventService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -12,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -40,8 +43,13 @@ public class EventController {
     @GetMapping("/search")
     public List<EventResponse> search(
             @RequestParam(required = false) String name,
-            @RequestParam(required = false) String venue) {
-        return eventService.search(name, venue).stream()
+            @RequestParam(required = false) String venue,
+            @RequestParam(required = false) EventCategory category,
+            @RequestParam(required = false) LocalDateTime startDateTime,
+            @RequestParam(required = false) LocalDateTime endDateTime,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice) {
+        return eventService.search(name, venue, category, startDateTime, endDateTime, minPrice, maxPrice).stream()
                 .map(EventResponse::from)
                 .toList();
     }

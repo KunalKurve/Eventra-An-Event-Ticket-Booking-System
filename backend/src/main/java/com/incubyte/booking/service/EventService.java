@@ -1,6 +1,7 @@
 package com.incubyte.booking.service;
 
 import com.incubyte.booking.domain.Event;
+import com.incubyte.booking.domain.EventCategory;
 import com.incubyte.booking.exception.ApiException;
 import com.incubyte.booking.repository.EventRepository;
 import com.incubyte.booking.web.EventRequest;
@@ -8,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -43,7 +45,15 @@ public class EventService {
     }
 
     @Transactional(readOnly = true)
-    public List<Event> search(String name, String venue) {
-        return eventRepository.searchUpcomingByNameAndVenue(LocalDateTime.now(), name, venue);
+    public List<Event> search(
+            String name,
+            String venue,
+            EventCategory category,
+            LocalDateTime startDateTime,
+            LocalDateTime endDateTime,
+            BigDecimal minPrice,
+            BigDecimal maxPrice) {
+        return eventRepository.searchUpcomingByNameAndVenue(
+                LocalDateTime.now(), name, venue, category, startDateTime, endDateTime, minPrice, maxPrice);
     }
 }
