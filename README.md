@@ -6,7 +6,7 @@ An event ticket booking application with JWT authentication, event discovery and
 
 ## Live demo
 
-- App: [https://frontend-puce-tau-5djnnubicp.vercel.app](https://frontend-puce-tau-5djnnubicp.vercel.app)
+- App: [https://eventra-kunalkurve219-6450s-projects.vercel.app](https://eventra-kunalkurve219-6450s-projects.vercel.app)
 - Backend API: [https://eventra-an-event-ticket-booking-system.onrender.com](https://eventra-an-event-ticket-booking-system.onrender.com). The root path (`/`) returns `401 Unauthorized` by design because API routes require authentication.
 
 ## Stack choice
