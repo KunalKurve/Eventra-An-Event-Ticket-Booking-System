@@ -120,14 +120,14 @@ Authenticated users can book valid quantities for future events, and each confir
 - Use `EventRepository.reserveSeats` as a conditional decrement (`seatsAvailable >= :n`) and interpret zero affected rows as the reservation decision; never use check-then-act or a threaded test.
 - Persist booking and seat decrement in one transaction, with status `CONFIRMED`.
 
-### * Step 4: Implement cancellation
+### ✓ Step 4: Implement cancellation
 A user can cancel only their own booking before the event starts, and the confirmed booking's seats are restored exactly once.
 - Add one failing cancellation endpoint test first for `POST /api/bookings/{id}/cancel`; implement the route and response only after showing red, then show green and stop for the user's commit.
 - Add four separate focused tests in order: another user's cancellation returns 403; cancellation after event start is rejected; a second cancellation is rejected; and seats are restored exactly once. For each, run the test before any related implementation change, report the actual red or existing green honestly, and stop after its green for the user's commit before proceeding.
 - Use `BookingRepository.markCancelled` conditional on `CONFIRMED`; zero affected rows rejects a repeat cancellation, and restore seats in the same transaction.
 - Return HTTP 403 for another user's booking and a readable client error for an already-cancelled or not-yet-eligible booking.
 
-###   Step 5: Implement the current-user bookings endpoint
+### * Step 5: Implement the current-user bookings endpoint
 An authenticated user can retrieve only their own bookings through `GET /api/bookings/me`.
 - Add and run the endpoint test before implementation; verify it returns the caller's booking records and excludes another user's bookings.
 - Extract the UUID from the authenticated principal in the controller and pass it as a plain `UUID userId` to the service.
