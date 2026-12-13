@@ -28,6 +28,8 @@
     any new Spring concept used, including a concept to look up.
 13. Never start the next test until the explanation for the previous green test
     has been given.
+14. Write the simplest code that passes the test; plain loops and if statements
+    are fine, and avoid streams, lambdas, and clever one-liners.
 
 ## Conventions
 - Packages: com.incubyte.booking.{domain,repository,service,web,security,exception}
