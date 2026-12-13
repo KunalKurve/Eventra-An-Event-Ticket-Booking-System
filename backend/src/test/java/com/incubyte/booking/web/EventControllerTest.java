@@ -1,8 +1,11 @@
 package com.incubyte.booking.web;
 
 import com.incubyte.booking.BookingApplication;
+import com.incubyte.booking.domain.Event;
+import com.incubyte.booking.domain.EventCategory;
 import com.incubyte.booking.domain.User;
 import com.incubyte.booking.domain.UserRole;
+import com.incubyte.booking.repository.EventRepository;
 import com.incubyte.booking.security.JwtService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,11 +16,19 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.sql.Timestamp;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(classes = BookingApplication.class)
@@ -43,6 +54,12 @@ class EventControllerTest {
     @Autowired
     private JwtService jwtService;
 
+    @Autowired
+    private EventRepository eventRepository;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     @Test
     void createEvent_userForbidden_adminCreated() {
         String userToken = tokenFor(UserRole.USER);
@@ -60,6 +77,46 @@ class EventControllerTest {
                                 .content(EVENT_REQUEST))
                         .andExpect(status().isCreated())
         );
+    }
+
+    @Test
+    void listEvents_returnsOnlyFutureEvents() throws Exception {
+        eventRepository.deleteAll();
+        jdbcTemplate.update("""
+                        INSERT INTO events (id, event_code, name, venue, category, date_time,
+                                            ticket_price, seats_available, created_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                UUID.randomUUID(), "PAST-001", "Past Event", "Old Hall", "CONCERT",
+                Timestamp.valueOf(LocalDateTime.now().minusDays(1)), new BigDecimal("25.00"), 10,
+                Timestamp.valueOf(LocalDateTime.now()));
+        eventRepository.saveAndFlush(new Event(
+                "FUTURE-001", "Future Event", "New Hall", EventCategory.CONCERT,
+                LocalDateTime.now().plusDays(1), new BigDecimal("30.00"), 20));
+
+        mockMvc.perform(get("/api/events")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenFor(UserRole.USER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].name", is("Future Event")));
+    }
+
+    @Test
+    void searchEvents_byName_returnsMatchingEvents() throws Exception {
+        eventRepository.deleteAll();
+        eventRepository.saveAndFlush(new Event(
+                "JAZZ-001", "Jazz Night", "Blue Hall", EventCategory.CONCERT,
+                LocalDateTime.now().plusDays(1), new BigDecimal("40.00"), 50));
+        eventRepository.saveAndFlush(new Event(
+                "ROCK-001", "Rock Night", "Red Hall", EventCategory.CONCERT,
+                LocalDateTime.now().plusDays(2), new BigDecimal("60.00"), 75));
+
+        mockMvc.perform(get("/api/events/search")
+                        .queryParam("name", "Jazz")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenFor(UserRole.USER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].name", is("Jazz Night")));
     }
 
     private String tokenFor(UserRole role) {

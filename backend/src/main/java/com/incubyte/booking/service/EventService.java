@@ -8,6 +8,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 @Service
 public class EventService {
 
@@ -32,5 +35,15 @@ public class EventService {
                 request.ticketPrice(),
                 request.seatsAvailable());
         return eventRepository.save(event);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Event> listUpcoming() {
+        return eventRepository.findByDateTimeAfter(LocalDateTime.now());
+    }
+
+    @Transactional(readOnly = true)
+    public List<Event> searchByName(String name) {
+        return eventRepository.findByDateTimeAfterAndNameContainingIgnoreCase(LocalDateTime.now(), name);
     }
 }
