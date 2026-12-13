@@ -24,6 +24,8 @@
 10. If you are unsure about a requirement, ask me instead of assuming.
 11. Always run commands from the repository root. Never create or reference a
     path starting with `backend/` while inside `backend/`.
+12. After every green test, explain in simple words what the code does and name
+    any new Spring concept used, including a concept to look up.
 
 ## Conventions
 - Packages: com.incubyte.booking.{domain,repository,service,web,security,exception}
