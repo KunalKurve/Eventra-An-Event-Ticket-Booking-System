@@ -29,7 +29,7 @@ docker compose up -d
 
 The API is available at `http://localhost:8080/api`. The local database, username, and password are all `booking`. Runtime connection settings can be overridden with `BOOKING_DB_URL`, `BOOKING_DB_USERNAME`, and `BOOKING_DB_PASSWORD`; set `BOOKING_JWT_SECRET` to a secure signing key outside local development.
 
-On startup, a development admin account is created only if it does not already exist:
+On startup, a development-only seed creates this admin account only if it does not already exist:
 
 - Email: `admin@booking.test`
 - Password: `Admin@123`
@@ -96,6 +96,19 @@ The frontend test run emitted non-blocking React Router future-flag warnings.
 
 ## Screenshots
 
-No screenshots are included yet.
+![Registration page](screenshots/Screenshot%202026-12-13%20at%2020.50.35.png)
+Registration page for creating an event-booking account.
+
+![Login page](screenshots/Screenshot%202026-12-13%20at%2020.50.44.png)
+Login page for signing in to the application.
+
+![My Bookings page](screenshots/Screenshot%202026-12-13%20at%2020.52.04.png)
+My Bookings page showing a confirmed booking and its cancellation action.
+
+![Admin event management page](screenshots/Screenshot%202026-12-13%20at%2020.52.15.png)
+Admin page for creating events and managing existing event details and seats.
+
+![Events page](screenshots/Screenshot%202026-12-13%20at%2021.14.16.png)
+Events page showing event search filters and the upcoming-event grid.
 
 ## My AI Usage

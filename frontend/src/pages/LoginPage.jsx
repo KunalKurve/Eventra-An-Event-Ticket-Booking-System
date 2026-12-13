@@ -83,6 +83,10 @@ export default function LoginPage() {
           </button>
         </form>
 
+        <p className="mt-4 rounded-lg bg-indigo-50 px-3 py-2 text-sm text-indigo-700">
+          Demo admin credentials: admin@booking.test / Admin@123
+        </p>
+
         <p className="mt-6 text-center text-sm text-slate-600">
           Don&apos;t have an account?{" "}
           <Link className="font-semibold text-indigo-600 hover:text-indigo-700" to="/register">

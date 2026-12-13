@@ -183,3 +183,9 @@ Allow administrators to create, update, delete, and add seats to events using th
 Only users with the `ADMIN` role see the admin navigation link or admin page; a non-admin visiting `/admin` directly sees a not-authorized page.
 - Add one focused frontend test for hidden navigation and direct-route denial, run it red, implement the smallest role-aware auth and route changes, then run it green.
 - Keep the check in the frontend for user experience; backend authorization remains authoritative.
+
+### ✓ Step 15: Seed demo events only outside tests
+When the `demo` profile is active and `test` is not, seed 12 varied events without modifying existing event records.
+- Write and run one focused test before adding the seeder; verify all four categories and variation in venues, dates, and prices.
+- Implement the seeder as a `CommandLineRunner` with the profile expression `demo & !test`; skip event codes that already exist so demo restarts do not duplicate records.
+- Run the focused test and stop after the green for review.

@@ -47,4 +47,18 @@ describe("LoginPage", () => {
     });
     expect(await screen.findByText("Signed in")).toBeTruthy();
   });
+
+  it("showsDevelopmentAdminCredentials", () => {
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={["/login"]}>
+          <LoginPage />
+        </MemoryRouter>
+      </AuthProvider>,
+    );
+
+    expect(
+      screen.getByText(/Demo admin credentials: admin@booking\.test \/ Admin@123/),
+    ).toBeTruthy();
+  });
 });
