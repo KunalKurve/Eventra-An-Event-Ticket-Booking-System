@@ -23,10 +23,12 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -75,6 +77,33 @@ class BookingControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.tickets").value(2))
                 .andExpect(jsonPath("$.status").value("CONFIRMED"));
+    }
+
+    @Test
+    void book_validRequest_persistsCompleteBookingAndPriceSnapshot() throws Exception {
+        User user = userRepository.saveAndFlush(new User(
+                "Booking User", "booking-" + UUID.randomUUID() + "@example.com", "hashed-password", UserRole.USER));
+        Event event = eventRepository.saveAndFlush(new Event(
+                "BOOK-" + UUID.randomUUID(), "Booking Event", "Booking Hall", EventCategory.CONCERT,
+                LocalDateTime.now().plusDays(1), new BigDecimal("500.00"), 10));
+
+        mockMvc.perform(post("/api/events/{id}/book", event.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtService.generateToken(user))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"tickets\": 2}"))
+                .andExpect(status().isCreated());
+
+        Map<String, Object> booking = jdbcTemplate.queryForMap(
+                "SELECT user_id, event_id, tickets, total_price, booked_at, status FROM bookings WHERE event_id = ?",
+                event.getId());
+
+        assertAll(
+                () -> assertEquals(user.getId(), booking.get("user_id")),
+                () -> assertEquals(event.getId(), booking.get("event_id")),
+                () -> assertEquals(2, ((Number) booking.get("tickets")).intValue()),
+                () -> assertEquals(new BigDecimal("1000.00"), booking.get("total_price")),
+                () -> assertNotNull(booking.get("booked_at")),
+                () -> assertEquals("CONFIRMED", booking.get("status")));
     }
 
     @Test
