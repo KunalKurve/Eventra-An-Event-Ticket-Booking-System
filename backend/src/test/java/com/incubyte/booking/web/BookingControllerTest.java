@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(classes = BookingApplication.class)
@@ -34,6 +35,22 @@ class BookingControllerTest {
     void getCurrentUserBookings_withoutToken_returnsUnauthorized() throws Exception {
         mockMvc.perform(get("/api/bookings/me"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void unmappedRoute_returnsNotFoundWithStandardErrorJson() throws Exception {
+        User user = new User("Test User", "test@example.com", "hashed-password", UserRole.USER);
+        ReflectionTestUtils.setField(user, "id", UUID.randomUUID());
+        String token = jwtService.generateToken(user);
+
+        mockMvc.perform(get("/api/does-not-exist")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.timestamp").exists())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Not Found"))
+                .andExpect(jsonPath("$.message").isNotEmpty())
+                .andExpect(jsonPath("$.path").value("/api/does-not-exist"));
     }
 
     @Test
