@@ -20,7 +20,7 @@ Implement the complete backend API described in the assessment PDF, with test-fi
 - Runtime datasource uses the PostgreSQL service from `docker-compose.yml`; H2 is configured only for tests. Provision the development admin `admin@booking.test` / `Admin@123` with a stored password hash only when the account does not exist, and document these credentials in the root README under backend setup.
 - `Event` has a UUID ID, unique non-null event code, required name/venue/category/date-time/ticket price/available seats/creation timestamp; category is `CONCERT`, `CONFERENCE`, `SPORTS`, or `THEATRE`; price and seats cannot be negative.
 - `Booking` has required user/event references, positive whole-number tickets, non-null total price/booked timestamp/status, and only `CONFIRMED` or `CANCELLED` status. `User` has a UUID ID, unique email, password hash, name, and `USER`/`ADMIN` role.
-- Cover exactly six business rules with one focused test each: (1) event codes stay unique on create and update; (2) ticket quantity is a whole number of at least one; (3) tickets cannot exceed available seats and rejected booking leaves seats unchanged; (4) past events cannot be booked; (5) successful bookings persist user, event, tickets, booking time, status, and a `BigDecimal` price snapshot; (6) only the booking owner can cancel before event start, cancellation happens once, and seats are restored once. The price-snapshot test checks two tickets at `500` produce `1000.00`, two at `499.99` produce `999.98`, and changing the event price later does not change the stored total.
+- Cover exactly six business rules: (1) event codes stay unique on create and update; (2) ticket quantity is a whole number of at least one; (3) tickets cannot exceed available seats and rejected booking leaves seats unchanged; (4) past events cannot be booked; (5) successful bookings persist user, event, tickets, booking time, status, and a `BigDecimal` price snapshot; (6) only the booking owner can cancel before event start, cancellation happens once, and seats are restored once. For rule 6, use four separate focused cancellation tests in sequence: non-owner receives 403, cancellation after event start is rejected, repeat cancellation is rejected, and seats are restored exactly once. The price-snapshot test checks two tickets at `500` produce `1000.00`, two at `499.99` produce `999.98`, and changing the event price later does not change the stored total.
 - Use one test-first red/green cycle per endpoint contract and per designated business-rule test. Show each red before its implementation; after each green, show the result and stop for the user's commit before proceeding.
 - `POST /api/events` rejects a missing name and a `ticketPrice` of `499.999` with HTTP 400 and a message naming the field. `BookRequest` contains only `tickets`; an unknown client-supplied `totalPrice` is rejected with HTTP 400.
 - Return all errors using `{timestamp, status, error, message, path}`; validation and business-rule errors have human-readable messages.
@@ -91,7 +91,7 @@ SecurityConfig --> JwtAuthenticationFilter
 
 ### Validation Approach
 - Write and run one failing test before implementing each of the 11 endpoint contracts and each of the six designated business rules; a single focused test may count for both an endpoint and a rule when it directly verifies both, avoiding duplicate tests for the same behavior. Show red, implement only that slice, run its targeted green test, and stop for the user's commit.
-- Keep one focused designated test per rule: unique event code on create/update; tickets >= 1; tickets <= available seats with unchanged inventory on rejection; no booking past event time; complete booking record with a price snapshot; and owner-only, before-start, once-only cancellation with one seat restoration.
+- Keep focused tests for each designated rule: unique event code on create/update; tickets >= 1; tickets <= available seats with unchanged inventory on rejection; no booking past event time; complete booking record with a price snapshot; and cancellation ownership, before-start eligibility, repeat rejection, and one-time seat restoration. Test the four cancellation conditions in separate, sequential red/green cycles.
 - Endpoint tests cover registration, login/token issuance, event create/list/search, booking, cancellation, current-user bookings, admin update/delete, and admin add-seats, including authentication/role boundaries.
 - Retain the atomic `reserveSeats` predicate and zero-row decision; do not add a threaded concurrency test, extra strategy abstraction, scheduled job, or JaCoCo coverage gate.
 - Verify the filter is wired into `SecurityFilterChain` before `UsernamePasswordAuthenticationFilter` and that 401/403 responses share the required JSON shape; run targeted tests after each change and the complete backend suite after the implementation sequence is explicitly authorized to continue.
@@ -106,13 +106,13 @@ Registration and login issue and validate JWTs, and protected requests reach con
 - Ensure registration assigns `USER` and does not accept a caller-supplied role; permit register/login without a token and protect the remaining routes.
 - Add only the Flyway modules needed for versioned PostgreSQL schema constraints, with a one-line reason for each dependency.
 
-### * Step 2: Implement event create, list, and search endpoints
+### ✓ Step 2: Implement event create, list, and search endpoints
 Admins can create events, and authenticated users can list upcoming events and search by the PDF's supported criteria.
 - In the requested order, test-first implement `POST /api/events`, `GET /api/events`, then `GET /api/events/search`; for each endpoint, show one red, implement only that contract, show green, and stop for the user's commit.
 - Validate required event fields and return upcoming events from the list endpoint; support name, venue, category, date-range, and price-range search inputs.
 - Keep creation admin-only and map validation/business errors to the standard error response; defer the single event-code uniqueness-rule test until the update operation exists in Step 6.
 
-###   Step 3: Implement booking and the four booking rules
+### ✓ Step 3: Implement booking and the four booking rules
 Authenticated users can book valid quantities for future events, and each confirmed booking stores its booking-time price snapshot.
 - Add the `POST /api/events/{id}/book` endpoint test first and implement only its request/response contract before stopping at green.
 - Add one designated failing test for each of the four booking rules in order: positive whole ticket quantity; requested tickets not exceeding availability with no seat change on rejection; reject past events; persist the complete booking record and `BigDecimal` snapshot.
@@ -120,10 +120,10 @@ Authenticated users can book valid quantities for future events, and each confir
 - Use `EventRepository.reserveSeats` as a conditional decrement (`seatsAvailable >= :n`) and interpret zero affected rows as the reservation decision; never use check-then-act or a threaded test.
 - Persist booking and seat decrement in one transaction, with status `CONFIRMED`.
 
-###   Step 4: Implement cancellation
+### * Step 4: Implement cancellation
 A user can cancel only their own booking before the event starts, and the confirmed booking's seats are restored exactly once.
 - Add one failing cancellation endpoint test first for `POST /api/bookings/{id}/cancel`; implement the route and response only after showing red, then show green and stop for the user's commit.
-- Implement the sixth designated business-rule test to cover ownership, event-start eligibility, one-time status transition, and one-time seat restoration; report each observed result honestly.
+- Add four separate focused tests in order: another user's cancellation returns 403; cancellation after event start is rejected; a second cancellation is rejected; and seats are restored exactly once. For each, run the test before any related implementation change, report the actual red or existing green honestly, and stop after its green for the user's commit before proceeding.
 - Use `BookingRepository.markCancelled` conditional on `CONFIRMED`; zero affected rows rejects a repeat cancellation, and restore seats in the same transaction.
 - Return HTTP 403 for another user's booking and a readable client error for an already-cancelled or not-yet-eligible booking.
 

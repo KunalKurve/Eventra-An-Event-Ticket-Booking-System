@@ -220,6 +220,35 @@ class BookingControllerTest {
     }
 
     @Test
+    void cancelBooking_nonOwner_returnsForbidden() throws Exception {
+        User owner = userRepository.saveAndFlush(new User(
+                "Booking Owner", "owner-" + UUID.randomUUID() + "@example.com", "hashed-password", UserRole.USER));
+        User otherUser = userRepository.saveAndFlush(new User(
+                "Other User", "other-" + UUID.randomUUID() + "@example.com", "hashed-password", UserRole.USER));
+        Event event = eventRepository.saveAndFlush(new Event(
+                "BOOK-" + UUID.randomUUID(), "Booking Event", "Booking Hall", EventCategory.CONCERT,
+                LocalDateTime.now().plusDays(1), new BigDecimal("500.00"), 4));
+
+        mockMvc.perform(post("/api/events/{id}/book", event.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtService.generateToken(owner))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"tickets\": 2}"))
+                .andExpect(status().isCreated());
+
+        UUID bookingId = jdbcTemplate.queryForObject(
+                "SELECT id FROM bookings WHERE event_id = ?", UUID.class, event.getId());
+
+        mockMvc.perform(post("/api/bookings/{id}/cancel", bookingId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtService.generateToken(otherUser)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("You can only cancel your own booking"));
+
+        assertEquals("CONFIRMED", jdbcTemplate.queryForObject(
+                "SELECT status FROM bookings WHERE id = ?", String.class, bookingId));
+        assertEquals(2, eventRepository.findById(event.getId()).orElseThrow().getSeatsAvailable());
+    }
+
+    @Test
     void unmappedRoute_returnsNotFoundWithStandardErrorJson() throws Exception {
         User user = new User("Test User", "test@example.com", "hashed-password", UserRole.USER);
         ReflectionTestUtils.setField(user, "id", UUID.randomUUID());
